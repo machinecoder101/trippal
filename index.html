@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>TripPal · 随行旅伴</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>banban · 伴伴</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;min-width:0}
@@ -174,7 +174,7 @@ for(let e of ['pointerdown','keydown'])document.addEventListener(e,()=>{let s=sa
 setInterval(()=>{let s=safe();if(!s)return;if($('count'))$('count').textContent=remaining();if(s.due<=Date.now()&&!$('overlay').innerHTML&&s.seen!==s.due){s.seen=s.due;alertUser()}},1000)
 function profile(){
 let a=tasks().filter(j=>j.stage>=3),b=a.filter(j=>j.score),n=a.filter(j=>j.stage===3).length
-return `<h1>Tim · TripPal</h1><div class="card stack">${act(city()+' · '+t('切换场景','Switch trip')+icon('next',16),'scenes()','soft')}${act(t('购物问询','Shopping assistance'),'example(4)','outline')}${act(t('紧急联络卡','Emergency contacts'),'help()','outline')}</div><div class="card stack"><h2>${t('本次体验反馈','Session results')}</h2><div class="between">${t('任务完成率','Completion')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('平均满意度','Mean rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('完成率按已结束任务计算。满意度包含成功和失败任务，共收到 '+b.length+' 条评价。','Completion counts closed tasks. Ratings include failures. '+b.length+' reviews.')}</small></div><small>${t('仅供演示 · 当前场景数据刷新即清空','Demo only · Refresh resets session data')}</small>`
+return `<h1>Tim · banban</h1><div class="card stack">${act(city()+' · '+t('切换场景','Switch trip')+icon('next',16),'scenes()','soft')}${act(t('购物问询','Shopping assistance'),'example(4)','outline')}${act(t('紧急联络卡','Emergency contacts'),'help()','outline')}</div><div class="card stack"><h2>${t('本次体验反馈','Session results')}</h2><div class="between">${t('任务完成率','Completion')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('平均满意度','Mean rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('完成率按已结束任务计算。满意度包含成功和失败任务，共收到 '+b.length+' 条评价。','Completion counts closed tasks. Ratings include failures. '+b.length+' reviews.')}</small></div><small>${t('仅供演示 · 当前场景数据刷新即清空','Demo only · Refresh resets session data')}</small>`
 }Object.assign(paths,{menu:'M3 7H21M3 16H15',new:'M12 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V13M9 15L10 11 19 2 22 5 13 14Z',plus:'M5 12H19M12 5V19',arrow:'M19 18V5H6M19 5 5 19',chat:'M21 11a9 9 0 0 1-12 9L3 21 4 16A9 9 0 1 1 21 11'})
 const prompts=()=>t(['帮我打电话，订今晚的双人晚餐','联系接机司机，问在哪里见面','问问酒店能不能延迟退房','帮我问医院有没有中文导诊','问问商场今天几点关门'],['Call to book dinner for two tonight','Ask my driver where to meet','Ask my hotel about late checkout','Find English assistance at a hospital','Ask when the mall closes'])
 let chats=[[],[]],thread=null
@@ -183,18 +183,18 @@ const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label
 function change(v){en=v;document.documentElement.lang=en?'en':'zh-CN';openChat()}
 function openChat(i){removePhoto();batch=0;closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
 function menu(){
-modal('TripPal',act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('我的体验与评价','Session results'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
+modal('banban',act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('我的体验与评价','Session results'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
 $('overlay').className='drawer'
 }
 function settings(){closeSheet();modal(t('守护设置','Safety settings'),safety())}
-function stats(){closeSheet();modal('TripPal',profile())}
+function stats(){closeSheet();modal('banban',profile())}
 function more(){modal(t('帮我处理','Help me with'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`example(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 let batch=0
 const avatar=()=>`<svg class="mascot" aria-hidden="true" viewBox="0 0 110 110"><use href="#bird"/></svg>`
 function welcome(){
 const items=batch?[3,4,5]:[0,1,2]
-return `<div class="empty"><div class="landing"><div class="welcome">${avatar()}<div><h1>${t('嗨，我是小旅','Hi, I’m TripPal')}</h1><p>${t('在曼谷，我可以替你打电话、用泰语沟通。','I can make calls in Mandarin for you in Shanghai.')}</p></div></div><div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`example(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></div>`
+return `<div class="empty"><div class="landing"><div class="welcome">${avatar()}<div><h1>${t('嗨，我是伴伴','Hi, I’m Banban')}</h1><p>${t('在曼谷，我可以替你打电话、用泰语沟通。','I can make calls in Mandarin for you in Shanghai.')}</p></div></div><div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`example(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></div>`
 }
 let keyboard=false,voice=null,photo='',speechOK=false
 const glyph=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${k==='camera'?'<path d="M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z"/><circle cx="12" cy="12.6" r="3.5"/>':'<circle cx="12" cy="12" r="9.8"/>'+({plus:'<path d="M12 8.2v7.6M8.2 12h7.6"/>',keyboard:'<path d="M9.3 16h5.4"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/>',sound:'<path d="M8.1 12h.01M11 9.6q2 2.4 0 4.8M14 6.8q4.3 5.2 0 10.4"/>'})[k]}</svg>`
@@ -270,14 +270,15 @@ function composer(){return `<div class="dock"><div class="tools">${act(icon('pho
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" aria-label="${t('拍照','Camera')}" onclick="$('capture').click()">${glyph('camera')}</button>
 <button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
-<textarea rows="1" id="ask" aria-label="Message TripPal" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
+<textarea rows="1" id="ask" aria-label="${t('给伴伴发消息','Message Banban')}" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
 <button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
 <button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
 function render(){
 endSpeech(true)
+document.title=t('banban · 伴伴','banban · Travel assistant')
 let start=!thread
-$('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('TripPal'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('banban'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
 (start?welcome():`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${m.attachment?'<img alt="Photo" src="'+m.attachment+'">':''}${esc(m.text)}</div>`:`<div class="msg reply">${avatar()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
 composer()+`<footer>${t('体验版 · 通话与安全提醒均为模拟','Demo · Calls and safety reminders are simulated')}</footer>`
 setupBar();if($('stream'))$('stream').scrollTop=$('stream').scrollHeight
