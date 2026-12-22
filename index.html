@@ -74,13 +74,23 @@ header .bare:hover{background:#ffffff80}
 .tools{gap:9px;margin-bottom:12px;overflow:auto;scrollbar-width:none}
 .tools .chip{padding:7px 13px;border:1px solid #e6e9f0;background:white;font-weight:450;white-space:nowrap;font-size:14px}
 .tools .enabled{background:#e6f7ef;color:#087850}
-.composer{width:100%;display:flex;align-items:flex-end;border-radius:29px;padding:9px 10px;border-color:#e6eaf3;box-shadow:0 5px 24px #4065a610}
-.composer:focus-within{border-color:#92b9ff}
-.composer textarea{height:40px;padding:8px 9px;line-height:24px}
-textarea::placeholder{color:#9299a7}
-.composer button{width:40px;height:40px;flex:none;border:0}
-.composer .send{margin-left:4px}
-.composer textarea:placeholder-shown~.send,.composer textarea:not(:placeholder-shown)~.plus{display:none}
+.composer{width:100%;margin:0;display:flex;align-items:center;background:white;padding:0 5px;border:0;border-radius:15px;min-height:48px;color:#050505;box-shadow:0 5px 16px #00000015,0 1px 5px #00000005}
+.composer button{flex:none;display:grid;place-items:center;width:38px;height:48px;border-radius:14px}
+.composer button svg{margin:0}
+.composer button:hover{background:transparent}
+.composer [hidden]{display:none}
+.composer .hold{flex:1;width:auto;padding-left:38px;font-size:16px;font-weight:600;letter-spacing:.5px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.composer textarea{flex:1;min-width:0;height:48px;padding:12px 4px;line-height:24px;font-size:16px;touch-action:pan-y}
+.composer textarea::placeholder{color:#999;font-size:14px}
+.composer .send{height:32px;width:32px;margin:0 3px;background:#286afa;color:white;border-radius:50%}
+.composer .send:hover{background:#1b55df}
+.composer.recording{background:#e6efff;color:#1e55c9}
+.composer.recording textarea::placeholder{color:#1e55c9}
+.preview{position:relative;width:76px;margin:10px 0}
+.preview img,.me img{display:block;border-radius:12px;max-width:100%;max-height:180px}
+.preview img{height:72px;width:72px;object-fit:cover}
+.preview button{position:absolute;right:-4px;top:-6px;border-radius:50%;background:#202534;color:white}
+@media(max-width:700px){.dock{width:calc(100% - 22px)}}
 .reply .mascot{width:34px;height:34px}
 .reply>div{background:white;border-radius:6px 20px 20px 20px;padding:13px 16px;flex:initial;max-width:calc(100% - 43px)}
 .me{background:#dbe9ff}
@@ -140,7 +150,7 @@ const needs=()=>t(['今晚 19:00，2 位，尽量靠窗','我已到达机场，�
 let groups=[[],[]],guard=[null,null],draft='',job,scenario=0
 const tasks=()=>groups[+en],safe=()=>guard[+en],lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
 function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
-function closeSheet(){if(voice){voice.stop();voice=null}$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
+function closeSheet(){endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
 document.onkeydown=e=>{if(e.key==='Escape')closeSheet()}
 let timer
 function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
@@ -171,7 +181,7 @@ let chats=[[],[]],thread=null
 const list=()=>chats[+en],mobile=matchMedia('(max-width:700px)')
 const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label}" class="${cls}" onclick="${fn}">${icon(k)}</button>`
 function change(v){en=v;document.documentElement.lang=en?'en':'zh-CN';openChat()}
-function openChat(i){batch=0;closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
+function openChat(i){removePhoto();batch=0;closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
 function menu(){
 modal('TripPal',act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('我的体验与评价','Session results'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
 $('overlay').className='drawer'
@@ -186,34 +196,95 @@ function welcome(){
 const items=batch?[3,4,5]:[0,1,2]
 return `<div class="empty"><div class="landing"><div class="welcome">${avatar()}<div><h1>${t('嗨，我是小旅','Hi, I’m TripPal')}</h1><p>${t('在曼谷，我可以替你打电话、用泰语沟通。','I can make calls in Mandarin for you in Shanghai.')}</p></div></div><div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`example(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></div>`
 }
-function dictate(){
-if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return tip(t('浏览器不支持语音，请用键盘听写','Use keyboard dictation in this browser'))
-modal(t('语音输入','Voice input'),'<p>'+t('浏览器可能将音频发送给语音识别服务。转写后请核对文字，再手动发送。','Your browser may send audio to its speech service. Review the text before sending.')+'</p>'+act(t('开始听写','Start dictation'),'listen()'))
+let keyboard=false,voice=null,photo='',speechOK=false
+const glyph=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${k==='camera'?'<path d="M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z"/><circle cx="12" cy="12.6" r="3.5"/>':'<circle cx="12" cy="12" r="9.8"/>'+({plus:'<path d="M12 8.2v7.6M8.2 12h7.6"/>',keyboard:'<path d="M9.3 16h5.4"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/>',sound:'<path d="M8.1 12h.01M11 9.6q2 2.4 0 4.8M14 6.8q4.3 5.2 0 10.4"/>'})[k]}</svg>`
+function switchMode(text,focus=true){
+keyboard=text
+$('ask').hidden=!text
+$('hold').hidden=text
+$('toggle').innerHTML=glyph(text?'sound':'keyboard')
+$('toggle').setAttribute('aria-label',text?t('切换语音','Voice mode'):t('切换键盘','Keyboard'))
+resizeInput()
+if(focus&&text)$('ask').focus()
 }
-function listen(){
-const r=new (window.SpeechRecognition||window.webkitSpeechRecognition)(),a=$('ask')
-r.lang=en?'en-US':'zh-CN'
-r.onresult=e=>{if(a===$('ask')){a.value=draft=draft+e.results[0][0].transcript;resizeInput()}}
-r.onerror=()=>tip(t('未能听写，请检查麦克风权限或使用键盘','Dictation unavailable. Check microphone permissions.'))
-r.onend=()=>{if($('stopVoice'))closeSheet()}
-modal(t('正在听…','Listening…'),'<div id="stopVoice"></div>'+act(t('结束听写','Stop'),'closeSheet()'))
-$('overlay').querySelector('.between button').onclick=closeSheet
-voice=r
-try{r.start()}catch{closeSheet();tip(t('听写不可用','Dictation unavailable'))}
+function resizeInput(){
+const a=$('ask')
+a.style.height='0px';a.style.height=Math.max(48,a.scrollHeight)+'px'
+$('send').hidden=!(keyboard&&draft.trim()||photo)
+$('extras').hidden=!$('send').hidden
 }
-let voice
-function composer(){return `<div class="dock"><div class="tools">${act(icon('phone',17,'#3475ff')+t('代打电话','Call'),'phone()','chip')}${act(icon('shield',17,'#0c9e82')+(safe()?t('守护中','On'):t('安全守护','Safety')),'settings()',safe()?'chip enabled':'chip')}</div><form class="composer" onsubmit="event.preventDefault();submitText()"><button type="button" class="bare" aria-label="Voice" onclick="dictate()">${icon('mic',24)}</button><textarea rows="1" id="ask" aria-label="Message TripPal" placeholder="${t('发消息或说话…','Message TripPal…')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea><button type="button" class="bare plus" aria-label="More" onclick="more()">${icon('plus',25)}</button><button class="primary send" aria-label="Send">${icon('up')}</button></form></div>`}
-function resizeInput(){let a=$('ask');a.style.height="0px";a.style.height=Math.max(40,a.scrollHeight)+'px'}
+function removePhoto(){
+if(photo)URL.revokeObjectURL(photo)
+photo=''
+if($('preview')){$('preview').innerHTML='';resizeInput()}
+}
+function selectPhoto(file){
+if(!file)return
+if(!/^image\/(png|jpeg|webp|heic|heif|gif)$/.test(file.type))return tip(t('请选择照片','Choose a photo'))
+removePhoto();photo=URL.createObjectURL(file);keyboard=true;render()
+tip(t('照片仅在本页预览，不上传或识别','Local preview only. No upload or image analysis.'))
+}
+function endSpeech(cancel=false){
+if(!voice)return
+let r=voice
+if(cancel){voice=null;r.abort()}else r.stop()
+}
+function beginSpeech(){
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+if(!Speech){switchMode(true);return tip(t('此浏览器不支持听写，请使用键盘','Use keyboard dictation in this browser'))}
+if(!speechOK)return modal(t('开启听写','Enable dictation'),'<p>'+t('浏览器可能会将音频发送到语音识别服务。允许后再次按住说话，松开转为文字，核对后手动发送。','Your browser may send audio to a speech service. Hold again to dictate, then review before sending.')+'</p>'+act(t('允许本次会话听写','Enable for this session'),'speechOK=true;closeSheet()'))
+const r=new Speech(),a=$('ask'),h=$('hold'),bar=a.form,placeholder=a.placeholder
+voice=r;r.lang=en?'en-US':'zh-CN'
+h.textContent=a.placeholder=t('松开结束','Release to finish')
+bar.classList.add('recording')
+let result=''
+r.onresult=e=>{result=e.results[0][0].transcript}
+r.onerror=()=>{if(voice===r)tip(t('未识别到语音，请检查麦克风或使用键盘','Check the microphone or type instead'))}
+r.onend=()=>{
+bar.classList.remove('recording');h.textContent=t('按住说话','Hold to talk');a.placeholder=placeholder
+if(voice!==r)return
+voice=null
+if(result&&a===$('ask')){a.value=draft=draft+result;switchMode(true,false)}
+}
+try{r.start()}catch{r.onend();tip(t('听写不可用','Dictation unavailable'))}
+}
+function setupBar(){
+switchMode(keyboard,false)
+for(const el of [$('hold'),$('ask')]){
+let timer,held=false
+const clear=cancel=>{clearTimeout(timer);if(held)endSpeech(cancel);held=false}
+el.onpointerdown=e=>{
+if(e.button!==0||voice||el===$('ask')&&draft)return
+el.setPointerCapture(e.pointerId)
+timer=setTimeout(()=>{held=true;beginSpeech()},300)
+}
+el.onpointerup=()=>clear(false)
+el.onlostpointercapture=el.onpointercancel=()=>clear(true)
+el.oncontextmenu=e=>{if(held||el===$('hold'))e.preventDefault()}
+}
+$('hold').onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();beginSpeech()}}
+$('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
+}
+window.addEventListener('blur',()=>endSpeech(true))
+function composer(){return `<div class="dock"><div class="tools">${act(icon('phone',17,'#3475ff')+t('代打电话','Call'),'phone()','chip')}${act(icon('shield',17,'#0c9e82')+(safe()?t('守护中','On'):t('安全守护','Safety')),'settings()',safe()?'chip enabled':'chip')}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
+<input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
+<button type="button" aria-label="${t('拍照','Camera')}" onclick="$('capture').click()">${glyph('camera')}</button>
+<button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
+<textarea rows="1" id="ask" aria-label="Message TripPal" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
+<button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
+<button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
+<button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
 function render(){
+endSpeech(true)
 let start=!thread
 $('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('TripPal'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
-(start?welcome():`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${esc(m.text)}</div>`:`<div class="msg reply">${avatar()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
+(start?welcome():`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${m.attachment?'<img alt="Photo" src="'+m.attachment+'">':''}${esc(m.text)}</div>`:`<div class="msg reply">${avatar()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
 composer()+`<footer>${t('体验版 · 通话与安全提醒均为模拟','Demo · Calls and safety reminders are simulated')}</footer>`
-resizeInput();if($('stream'))$('stream').scrollTop=$('stream').scrollHeight
+setupBar();if($('stream'))$('stream').scrollTop=$('stream').scrollHeight
 }
 mobile.onchange=render
 function say(text,step='',html=''){thread.step=step;thread.log.push({text,html});render()}
-function user(text){closeSheet();if(!thread){thread={log:[]};list().unshift(thread)}thread.log.push({me:true,text});draft=''}
+function user(text,attachment){closeSheet();if(!thread){thread={log:[]};list().unshift(thread)}thread.log.push({me:true,text,attachment});draft=''}
 function actions(){
 let a=(x,y,f,c='outline')=>act(t(x,y),f,c),s=thread.step
 let b={
@@ -232,7 +303,15 @@ function example(i){submitText(prompts()[i],i)}
 function phone(){if(draft.trim())return submitText();user(t('帮我打个电话','Make a call for me'));say(t('想联系谁，帮你问什么？可以直接告诉我，也可以选一个常用场景。','Who should I call, and what should I ask?'),'choose')}
 function replyTime(h=7){submitText(t('今晚 '+(h+12)+':00',h+' PM tonight'))}
 function submitText(msg=draft,idx){
-let x=msg.trim();if(!x)return $('ask').focus()
+let x=msg.trim()
+if(photo&&idx===undefined&&thread?.step!=='calling'){
+let attachment=photo;photo='';user(x,attachment)
+if(!x)return say(t('照片仅在本页显示。请用文字描述需要帮忙的事。','Local preview only. Please describe what you need.'),thread.step)
+}else if(!x)return switchMode(true)
+else return processMessage(x,idx,false)
+processMessage(x,idx,true)
+}
+function processMessage(x,idx,attached){
 let step=thread?.step
 if(step==='calling')return tip(t('正在模拟通话，请稍候','Call in progress'))
 if(step==='result'&&/^(已办妥|办好了|完成|done|yes)$/i.test(x))return finish(3)
@@ -241,7 +320,7 @@ if(step==='failed'&&/^(再试一次|重试|retry)$/i.test(x))return retry()
 if(step==='rating'&&/^[1-5]星?$/.test(x))return rate(+x[0])
 if(step==='confirm'&&/^(授权模拟拨号|拨打|确认|确认拨打|simulate call|yes)$/i.test(x))return dial()
 if(step==='confirm'&&/^(更换对象|换一家|change recipient)$/i.test(x))return recipient()
-user(x)
+if(!attached)user(x)
 if(/急救|救命|ambulance|emergency/i.test(x))return say(t('如有紧急情况，请直接拨打泰国医疗急救电话 1669。','For an emergency in mainland China call 120 directly.'),'help')
 if(/平安|守护|安全提醒|safety|check.in reminder/i.test(x))return say(t('你可以按离线时长提醒，也可以要求自己定时报平安。提醒仅在当前页面模拟。','Choose an inactivity timer or manual check-ins. Reminders only work on this page.'),'safety')
 if(step==='recipient'){thread.name=x;return confirmCall()}
@@ -265,7 +344,7 @@ function confirmCall(){
 for(let m of thread.log)if(m.html?.includes('<details>'))m.html=m.html.split('<details>')[0]
 say(t('我会用泰语联系','I’ll call ')+thread.name+t('，表明 AI 助手身份，只转达下面的要求。费用或条件有变化时，我会先问你。',' in Mandarin, introduce myself as an AI and ask only about the following. I’ll check with you before accepting changes or charges.'), 'confirm',`<div class="card"><small>${t('模拟通话 · 不会实际拨号','Demo only · No real call')}</small><p>${esc(thread.need)}</p></div><details><summary class="muted">${t('演示选项','Demo options')}</summary><select id="outcome"><option>${t('接通并同意','Accepted')}</option><option>${t('无人接听','No answer')}</option><option>${t('对方拒绝','Declined')}</option></select></details>`.replace('id="outcome"','class="outcome"'))
 }
-function revise(){user(t('修改要求','Edit request'));say(t('好的，请在下方修改后发送。','Edit your message below and send it again.'),'edit');$('ask').value=draft=thread.need;resizeInput();$('ask').focus()}
+function revise(){user(t('修改要求','Edit request'));say(t('好的，请在下方修改后发送。','Edit your message below and send it again.'),'edit');$('ask').value=draft=thread.need;switchMode(true)}
 function askRecipient(){say(t('要联系哪一位？请输入示例名称或号码，请勿填写真实隐私信息。','Enter a fictional name or number for this demo.'),'recipient')}
 function recipient(){user(t('更换联系对象','Change recipient'));askRecipient()}
 function cancelCall(){user(t('取消','Cancel'));say(t('已取消，不会拨号。','Cancelled. No call will be placed.'))}
