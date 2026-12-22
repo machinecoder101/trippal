@@ -145,7 +145,18 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .joinBar{margin-bottom:10px}.qr svg{display:block;margin:auto;max-width:100%;height:auto}
 #inv{display:grid;gap:10px;min-width:0}#inv .full{width:100%}
 .account{background:linear-gradient(120deg,#2358c7,#378bfb);color:white}.account small{color:white}.account h2{font-size:25px}
-.account .between,.line{margin:9px 0}.memory img{width:100%;max-height:390px;object-fit:contain;background:#edf2fb;border-radius:14px;margin:10px 0}
+.account .between,.line{margin:9px 0}
+.simpleAlbum .primary{margin:12px auto 22px;padding:11px 22px;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tile,.mediaBubble{position:relative;overflow:hidden}
+.tile{aspect-ratio:1;border-radius:9px;background:#dae2ed}
+.tile img,.tile video{display:block;width:100%;height:100%;object-fit:cover}
+.bubble.mediaBubble{padding:0;background:#dae2ed}
+.bubble.mediaBubble img,.mediaBubble video{display:block;width:175px;max-width:100%;height:165px;object-fit:cover}
+.playTag{position:absolute;bottom:6px;left:6px;background:#0009;color:white;padding:2px 7px;border-radius:8px;font-size:12px}
+.sheet .stack>video,.sheet .stack>img{max-width:100%;max-height:65vh;justify-self:center}
+.sheet .stack>video{width:100%}
+
 #shares{display:flex;flex-wrap:wrap;gap:14px}#shares label{display:flex;align-items:center}#shares input{width:18px}
 @media(max-width:380px){.crew nav button{padding:7px 2px;font-size:13px}.crew nav{gap:8px}}
 .crew.talking{background:#eff3fa}
@@ -315,8 +326,8 @@ function counts(o){return [0,1,2].map(v=>group.people.flatMap((_,i)=>o.votes[i]=
 function crewPage(){
 let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
 return `<section class="crew ${chat?'talking':''}"><header>${act('‹ '+t('返回','Back'),'group=null;render()','bare')}<div><h2>${esc(g.name)} · ${g.people.length}</h2><small>${g.demo?t('示例群 · ','Sample · '):''}${live(g)?t('在线会话','Live session'):t('同机轮流体验','One device')}</small></div>${act(t('切换群','Groups'),'groupList()','bare')}</header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
-<div class="board">${onlineBar(g)}${chat||section===1||live(g)?'':'<small>'+t('当前身份 · 点昵称换人','Tap to switch participant')+'</small><div class="members">'+g.people.map((x,i)=>act(face(i)+esc(x)+(i===0?t(' · 组织者',' · Host'):''),`person=${i};render()`,person===i?'active':'')).join('')+'</div>'}
-${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${t('临时群 · 刷新清空 · 不共享私聊和安全状态','Temporary · Refresh clears data · Private chats excluded')}</footer>`}</section>`
+<div class="board">${section===4?'':onlineBar(g)}${chat||section===1||section===4||live(g)?'':'<small>'+t('当前身份 · 点昵称换人','Tap to switch participant')+'</small><div class="members">'+g.people.map((x,i)=>act(face(i)+esc(x)+(i===0?t(' · 组织者',' · Host'):''),`person=${i};render()`,person===i?'active':'')).join('')+'</div>'}
+${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${section===4?t('选中即共享至群聊 · 视频限 10 MB · 刷新清空','Shared to chat on selection · 10 MB per clip · Temporary'):t('临时群 · 刷新清空 · 不共享私聊和安全状态','Temporary · Refresh clears data · Private chats excluded')}</footer>`}</section>`
 }
 function verdict(){
 let ideas=group.p.ideas,ranked=ideas.map((o,i)=>({i,c:counts(o)})).filter(x=>!x.c[2].length&&x.c[0].length+x.c[1].length===group.people.length).sort((a,b)=>b.c[0].length-a.c[0].length)
@@ -387,7 +398,7 @@ return m.get(key)
 function chatTime(n){return n&&Number.isFinite(n)?new Date(n).toLocaleTimeString(en?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit'}):''}
 function quoted(i){
 let m=group.chat[i]
-return m?group.people[m[0]]+' · '+(m[4]?.photo?t('[照片]','[Photo]'):m[1].slice(0,60)):''
+return m?group.people[m[0]]+' · '+(m[4]?.photo?t('[图片或视频]','[Media]'):m[1].slice(0,60)):''
 }
 function addChat(g,member,body,quote=null,event=null){
 g.chat.push([member,body,Date.now(),Number.isInteger(quote)&&g.chat[quote]?quote:null,event])
@@ -403,15 +414,15 @@ let mine=i===person
 if(event?.plan){html+=chatCard(t('行程已确认 ›','Plan confirmed ›'),x,event.plan,'tab(1)');return}
 if(event?.poll){html+=chatCard(t('群投票 ›','Group poll ›'),x,g.p?.title===x?g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'):t('本轮已结束','Poll closed'),'tab(0)');return}
 let media=event?.photo&&g.photos.find(p=>p.id===event.photo)
-let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?'<img src="'+media.src+'" style="height:155px;object-fit:contain" alt="Photo">'+esc(media.caption):t('照片已删除','Photo removed')):esc(x))
-html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+face(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,'messageMenu('+index+')','bubble')+'</div></div>'
+let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?mediaPreview(media):t('内容已删除','Removed')):esc(x))
+html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+face(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
 })
 if(g.p&&!g.chat.some(m=>m[4]?.poll&&m[1]===g.p.title))html+=chatCard(t('正在投票 ›','Open poll ›'),g.p.title,g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'),'tab(0)')
 return html
 }
 function messageMenu(i){
 let [m,x,,q,event]=group.chat[i],media=group.photos.find(p=>p.id===event?.photo)
-modal(esc(group.people[m]),'<p style="overflow-wrap:anywhere">'+esc(event?.photo?media?.caption||t('[照片]','[Photo]'):x)+'</p>'+act(t('引用回复','Reply'),'quoteMessage('+i+')','soft')+
+modal(esc(group.people[m]),'<p style="overflow-wrap:anywhere">'+esc(event?.photo?t('[图片或视频]','[Media]'):x)+'</p>'+act(t('引用回复','Reply'),'quoteMessage('+i+')','soft')+
 (m===person?'':act('@'+esc(group.people[m]),'mention('+m+')','outline'))+
 (q!=null&&Number.isInteger(q)?act(t('查看原消息','Original message'),'findMessage('+q+')','outline'):'')+
 (media?act(t('查看群相册','Open album'),'closeSheet();tab(4)','outline'):'')+
@@ -449,9 +460,9 @@ x.innerHTML=x.innerHTML?'':'<div class="picker">'+['😀','🥰','😂','😅','
 readBottom()
 }
 function chatTools(){
-let opts=[['camera',t('发照片','Photo'),'photoForm()'],['check',t('投票','Poll'),group.p||guests.has(group)?'tab(0)':'newPoll()'],['list',t('记一笔','Expense'),'billForm()'],['pin',t('行程','Plans'),'tab(1)'],['people',t('群成员','Members'),'membersSheet()'],['chat',t('群助手','Assistant'),'chatHelper()'],['bag',t('回忆','Album'),'tab(4)']]
+let opts=[['camera',t('图片/视频','Media'),'chooseMedia()'],['check',t('投票','Poll'),group.p||guests.has(group)?'tab(0)':'newPoll()'],['list',t('记一笔','Expense'),'billForm()'],['pin',t('行程','Plans'),'tab(1)'],['people',t('群成员','Members'),'membersSheet()'],['chat',t('群助手','Assistant'),'chatHelper()'],['bag',t('回忆','Album'),'tab(4)']]
 if(!guests.has(group))opts.push(['plus',t('邀请','Invite'),'invite()'])
-modal(t('群工具','Group tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。群内发图会同步到回忆。刷新清空，请及时导出。','Tap a message to reply. Photos go to the album. Export before refreshing.')+'</small>')
+modal(t('群工具','Group tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。图片和视频会同步到回忆，刷新清空。','Tap a message to reply. Media syncs to the album. Save before refreshing.')+'</small>')
 }
 function membersSheet(){
 modal(t('群成员','Members'),group.people.map((x,i)=>'<div class="between"><div class="row">'+face(i)+esc(x)+'</div>'+act('@','mention('+i+')','chip')+(!live(group)?act(t('切换体验','Switch'),'closeSheet();person='+i+';render()','outline'):'')+'</div>').join(''))
@@ -662,10 +673,15 @@ if(g.p)g.p.id??=token()
 function syncGroup(g){
 let h=hosts.get(g)
 if(!h)return
-let s=JSON.stringify(g)
+let s=JSON.stringify({...g,photos:g.photos.map(p=>p.id)})
 if(s===h.last)return
 h.last=s
-for(let [c,id] of h.members)if(c.open)c.send(JSON.stringify({type:'state',id,g}))
+for(let [c,id] of h.members)if(c.open){
+let sent=c.sentMedia??=new Set()
+let photos=g.photos.map(p=>sent.has(p.id)?{id:p.id}:p)
+c.send(JSON.stringify({type:'state',id,g:{...g,photos}}))
+c.sentMedia=new Set(g.photos.map(p=>p.id))
+}
 }
 function refreshGroup(g){
 if(g!==group)return
@@ -713,7 +729,7 @@ const timeout=setTimeout(()=>{if(!h.members.has(c))c.close()},90000)
 c.on('close',()=>{clearTimeout(timeout);h.pending.delete(c);h.members.delete(c);showHost(g)})
 c.on('data',raw=>{
 try{
-if(!textOK(raw,400000))return
+if(!textOK(raw,14000000))return
 let {type,key,name,data}=JSON.parse(raw)
 if(!h.members.has(c)){
 if(type!=='join'||key!==h.key||Date.now()>=h.until||!textOK(name,14)||!name.trim()||g.people.includes(name)||h.pending.size>=10){c.send('{"type":"reject"}');return}
@@ -725,8 +741,10 @@ else if(type==='vote'&&g.p&&data.poll===g.p.id&&Number.isInteger(data.i)&&g.p.id
 if(data.v===null)delete g.p.ideas[data.i].votes[who];else g.p.ideas[data.i].votes[who]=data.v
 }else if(type==='idea'&&g.p&&data.poll===g.p.id&&textOK(data.name,50)&&textOK(data.info,100))g.p.ideas.push({name:data.name,info:data.info,votes:{}})
 else if(type==='bill'&&validBill(data,g)&&data.payer===who&&!data.transfer&&!g.bills.some(b=>b.id===data.id))g.bills.push({...data,author:who})
-else if(type==='photo'&&validPic(data)&&g.photos.length<12){g.photos.unshift({...data,author:who,hearts:[]});addChat(g,who,'',null,{photo:data.id})}
-else if(type==='heart')likePic(g,data,who)
+else if(type==='photo'&&validPic(data)&&!g.photos.some(p=>p.id===data.id)){
+if(!hasSpace(g,data)){c.send('{"type":"full"}');return}
+addMedia(g,data,who)
+}
 else if(type==='remove')g.photos=g.photos.filter(p=>p.id!==data||p.author!==who)
 else return
 syncGroup(g);refreshGroup(g)
@@ -770,6 +788,8 @@ c.on('data',raw=>{
 try{
 let data=JSON.parse(raw)
 if(data.type==='reject')return fail()
+if(data.type==='full')return tip(t('相册空间不足','Album full'))
+if(data.type==='state')data.g.photos=data.g.photos.map(p=>p.src?p:g.photos?.find(x=>x.id===p.id))
 if(data.type!=='state'||!Number.isInteger(data.id)||!validGroup(data.g))return
 Object.assign(g,data.g)
 if(!received){
@@ -782,7 +802,7 @@ received=true;joining=null;guests.set(g,{c,id:data.id});rooms().push(g);enterGro
 }
 function validGroup(g){
 let idx=i=>Number.isInteger(i)&&i>=0&&i<g.people.length
-return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x,tm,q,ev])=>idx(i)&&textOK(x)&&(q==null||Number.isInteger(q))&&(!ev?.plan||textOK(ev.plan)))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author)&&Array.isArray(p.hearts))
+return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x,tm,q,ev])=>idx(i)&&textOK(x)&&(q==null||Number.isInteger(q))&&(!ev?.plan||textOK(ev.plan)))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author))
 }
 const currencies=['THB','CNY','USD','EUR','HKD','SGD','GBP']
 const money=(n,c)=>c+' '+(n/100).toFixed(2)
@@ -881,53 +901,66 @@ closeSheet();render()
 function undoBill(i){
 modal(t('撤销这笔记录？','Undo this record?'),'<p>'+esc(group.bills[i].name)+'</p>'+act(t('确认撤销','Undo'),'group.bills.splice('+i+',1);closeSheet();render()'))
 }
-function validPic(p){return typeof p.id==='string'&&/^[a-f0-9]{32}$/.test(p.id)&&textOK(p.src,360000)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src)&&textOK(p.caption,90)&&textOK(p.place,50)&&textOK(p.date,12)}
-function likePic(g,id,i){
-let p=g.photos.find(x=>x.id===id)
-if(p)p.hearts=p.hearts.includes(i)?p.hearts.filter(x=>x!==i):p.hearts.concat(i)
+const maxClip=10*1024*1024, maxAlbum=32*1024*1024
+function validPic(p){
+return typeof p.id==='string'&&/^[a-f0-9]{32}$/.test(p.id)&&textOK(p.src,Math.ceil(maxClip/3)*4+48)&&/^data:(?:image\/jpeg|video\/(?:mp4|webm|quicktime));base64,[A-Za-z0-9+/]+={0,2}$/.test(p.src)
 }
-function heart(i){
-let id=group.photos[i].id
-if(!sendAction('heart',id))likePic(group,id,person)
-render()
+const isClip=p=>p.src.startsWith('data:video/')
+function mediaPreview(p){
+return isClip(p)?'<video muted playsinline preload="metadata" src="'+p.src+'#t=0.1"></video><span class="playTag">▶ '+t('视频','Video')+'</span>':'<img alt="'+t('群照片','Group photo')+'" src="'+p.src+'">'
 }
 function memories(){
-let g=group
-return '<div class="between"><h2>'+t('共同回忆','Memories')+'</h2>'+act(t('＋ 加照片','＋ Photo'),'photoForm()','primary')+'</div>'+
-(g.photos.length?'<div class="paper account"><h3>'+esc(g.name)+'</h3><div>'+new Set(g.photos.map(p=>p.date)).size+t(' 天 · ',' days · ')+g.photos.length+t(' 个瞬间',' moments')+'</div>'+act(t('保存回忆册','Save album'),'exportAlbum()','outline')+'</div>':'<div class="paper"><h3>'+t('把第一张合照放在这里','Add your first group photo')+'</h3><p>'+t('记录地点和一句故事。分享前先征得照片里的人同意。','Add a place and a story. Ask before sharing photos.')+'</p></div>')+
-g.photos.map((p,i)=>'<article class="paper memory"><div class="between"><b>'+esc(g.people[p.author])+'</b><small>'+esc(p.date)+'</small></div><img src="'+p.src+'" alt="'+esc(p.caption)+'"><h3>'+esc(p.place)+'</h3><p>'+esc(p.caption)+'</p><div class="between">'+act((p.hearts.includes(person)?'❤️':'♡')+' '+p.hearts.length,'heart('+i+')','soft')+(!guests.has(g)||p.author===person?act(t('删除','Remove'),"removePic('"+p.id+"')",'bare muted'):'')+'</div></article>').join('')
+return '<div class="simpleAlbum">'+act(icon('plus',20)+t('上传图片或视频','Upload photos or videos'),'chooseMedia()','primary')+'<div class="tiles">'+group.photos.map(p=>act(mediaPreview(p),"viewMedia('"+p.id+"')",'tile')).join('')+'</div></div>'
 }
-let imageDraft=''
-function photoForm(){
-if(group.photos.length>=12)return tip(t('体验版每群限 12 张','Demo limit: 12 photos'))
-imageDraft=''
-modal(t('记录一个瞬间','Add a memory'),'<input id="albumFile" type="file" accept="image/*" onchange="prepareImage(this)"><div id="picPreview"></div>'+field('place',t('地点或活动','Place or event'),group.plans.at(-1)?.name||'',50)+field('caption',t('一句故事','A short story'),'',90)+'<input type="date" id="day" value="'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)+'"><small>'+t('照片会发到群聊和回忆，相册对现有及之后加入的成员可见。离开前请保存回忆册。','Sent to chat and album for all current and future members. Save before leaving.')+'</small>'+act(t('分享到群','Share with group'),'publishPic()'))
+function viewMedia(id){
+let p=group.photos.find(x=>x.id===id)
+if(!p)return tip(t('内容已删除','No longer available'))
+let ext=isClip(p)?p.src.split(';')[0].split('/')[1].replace('quicktime','mov'):'jpg'
+modal(esc(group.people[p.author]),(isClip(p)?'<video controls playsinline autoplay src="'+p.src+'"></video>':'<img alt="Photo" src="'+p.src+'">')+'<div class="between"><a download="banban-'+p.id+'.'+ext+'" href="'+p.src+'">'+t('保存','Save')+'</a>'+(!guests.has(group)||p.author===person?act(t('删除','Remove'),"removePic('"+p.id+"')",'bare muted'):'')+'</div>')
 }
-async function prepareImage(el){
-imageDraft=''
-let url=URL.createObjectURL(el.files[0])
+function chooseMedia(){
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('连接已断开，无法上传','Offline. Cannot upload.'))
+let input=document.createElement('input'),g=group,who=person
+input.type='file';input.accept='image/*,video/*';input.multiple=true
+input.onchange=async()=>{
+let errors=[]
+for(let f of input.files){
+if(group!==g||person!==who)break
+try{
+let src=await readMedia(f)
+if(group!==g||person!==who)break
+let p={id:token(),author:who,src}
+if(!validPic(p)||!hasSpace(g,p))throw Error(t('相册已满，请先删除部分内容','Album full. Remove items first.'))
+if(!sendAction('photo',p)){addMedia(g,p,who);render()}
+}catch(e){errors.push(e.message)}
+}
+if(errors.length)tip(errors[0])
+}
+input.click()
+}
+function hasSpace(g,p){return g.photos.reduce((n,x)=>n+x.src.length,p.src.length)<=maxAlbum}
+async function readMedia(f){
+if(f.type.startsWith('video/')){
+if(f.size>maxClip)throw Error(t('请选择 10 MB 以内的短视频','Choose a video up to 10 MB'))
+if(!['video/mp4','video/webm','video/quicktime'].includes(f.type))throw Error(t('请选择 MP4、MOV 或 WebM 视频','Choose MP4, MOV or WebM'))
+return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error(t('无法读取视频','Cannot read video')));r.readAsDataURL(f)})
+}
+if(!f.type.startsWith('image/'))throw Error(t('请选择图片或视频','Select a photo or video'))
+let url=URL.createObjectURL(f)
 try{
 let img=new Image();img.src=url;await img.decode()
-if(el!==$('albumFile'))return
-let c=document.createElement('canvas'),ratio=Math.min(1,960/Math.max(img.width,img.height))
+let c=document.createElement('canvas'),ratio=Math.min(1,1280/Math.max(img.width,img.height))
 c.width=Math.max(1,img.width*ratio);c.height=Math.max(1,img.height*ratio);c.getContext('2d').drawImage(img,0,0,c.width,c.height)
-for(let q of [.8,.58,.38,.2]){imageDraft=c.toDataURL('image/jpeg',q);if(imageDraft.length<=360000)break}
-$('picPreview').innerHTML='<img style="max-height:160px;max-width:100%" src="'+imageDraft+'">'
-}catch{tip(t('请换一张可读取的照片','Try a different photo'))}finally{URL.revokeObjectURL(url)}
+return c.toDataURL('image/jpeg',.82)
+}catch{throw Error(t('请换一张可读取的照片','Try a different photo'))}finally{URL.revokeObjectURL(url)}
 }
-function publishPic(){
-let p={id:token(),src:imageDraft,place:val('place'),caption:val('caption'),date:val('day'),author:person,hearts:[]}
-if(!validPic(p)||!p.date||group.photos.length>=12)return tip(t('请检查照片、日期或相册容量','Check photo, date or capacity'))
-if(!sendAction('photo',p)){group.photos.unshift(p);addChat(group,person,'',null,{photo:p.id})}
-imageDraft='';closeSheet();render()
+function addMedia(g,p,author){
+g.photos.unshift({id:p.id,src:p.src,author})
+addChat(g,author,'',null,{photo:p.id})
 }
 function removePic(id){
-modal(t('删除这张照片？','Delete photo?'),'<small>'+t('已保存的副本不受影响。','Saved copies remain.')+'</small>'+act(t('确认删除','Delete'),"deletePic('"+id+"')"))
+modal(t('从群聊和回忆中删除？','Remove from chat and album?'),'<small>'+t('已保存的副本不受影响。','Saved copies remain.')+'</small>'+act(t('确认删除','Delete'),"deletePic('"+id+"')"))
 }
 function deletePic(id){if(!sendAction('remove',id))group.photos=group.photos.filter(p=>p.id!==id);closeSheet();render()}
-function exportAlbum(){
-let html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{max-width:670px;margin:auto;padding:20px;font:17px/1.6 sans-serif}img{max-width:100%;border-radius:18px}article{margin-bottom:35px}</style><h1>'+esc(group.name)+'</h1>'+[...group.photos].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>'<article><img src="'+p.src+'"><h2>'+esc(p.place)+'</h2>'+esc(p.date)+' · '+esc(group.people[p.author])+'<p>'+esc(p.caption)+'</p></article>').join('')
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='banban-album.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-}
 render();joinPrompt()
 </script></html>
