@@ -148,6 +148,45 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .account .between,.line{margin:9px 0}.memory img{width:100%;max-height:390px;object-fit:contain;background:#edf2fb;border-radius:14px;margin:10px 0}
 #shares{display:flex;flex-wrap:wrap;gap:14px}#shares label{display:flex;align-items:center}#shares input{width:18px}
 @media(max-width:380px){.crew nav button{padding:7px 2px;font-size:13px}.crew nav{gap:8px}}
+.crew.talking{background:#eff3fa}
+.talking header,.talking nav{background:#fafcff}
+.talking header{padding-top:9px;padding-bottom:6px}
+.talking nav{border-bottom:1px solid #e3e9f3}
+.talking .board{padding-top:12px;padding-bottom:8px;overscroll-behavior:contain}
+.talking .joinBar{padding:6px 0;margin:0}
+.talking .joinBar .chip{background:white;padding:4px 10px}
+.chatline{display:flex;align-items:flex-start;gap:9px;margin:15px 0;scroll-margin-top:12px}
+.chatline.mine{flex-direction:row-reverse}
+.chatline .face{width:37px;height:37px;border-radius:13px;font-size:16px}
+.words{max-width:75%;min-width:0}
+.words small{display:block;color:#717f95;font-size:12px;margin:0 0 4px}
+.mine .words small{text-align:right}
+.bubble{display:block;white-space:pre-wrap;text-align:left;font-size:16px;color:#192336;background:white;box-shadow:0 1px 3px #3c5d8909;font-weight:400;border-radius:4px 15px 15px;padding:10px 13px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.mine .bubble{border-radius:15px 4px 15px 15px;background:#cfe3ff;margin-left:auto}
+.bubble:hover{background:#e6edfa}
+.chatquote{display:block;white-space:pre-wrap;border-left:3px solid #8caddc;margin-bottom:6px;padding-left:7px;color:#50617c;font-size:13px}
+.bubble img{display:block;max-width:100%;max-height:200px;border-radius:9px}
+.chatbar{background:#fbfcff;border-top:1px solid #e1e6ee;padding:8px max(9px,calc((100% - 640px)/2)) calc(9px + env(safe-area-inset-bottom))}
+.chatbar form{align-items:flex-end;gap:6px}
+.chatbar textarea{min-width:0;background:white;border:1px solid #e4e9f2;font-size:16px;line-height:22px;flex:1;padding:10px 11px;border-radius:13px;max-height:114px;height:44px}
+.chatbar .round{display:grid;place-items:center;height:44px;width:34px;color:#273751}
+.chatbar .primary{margin:0;min-height:43px;padding:6px 12px;border-radius:13px}
+.chatbar [hidden]{display:none}
+.chatbar .mascot{width:32px;height:32px}
+.chatbar .chatquote{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.quicktools{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 5px;padding-top:11px}
+.quicktools button{display:grid;justify-items:center;gap:5px;font-size:13px}
+.quicktools button span{background:#edf4ff;color:#2766d3;padding:12px;border-radius:17px}
+.pollcard{background:white;color:#233052;text-align:left;border-radius:16px;padding:13px;width:100%;font-weight:400}
+.pollcard strong{font-size:16px;display:block;margin:5px 0}
+.pollcard b{font-size:13px;color:#2867ce}
+.chatline .mascot{width:36px;height:36px}
+.readMark{font-size:12px;background:#e33c43;color:#fff;padding:1px 5px;border-radius:12px}
+#jumpChat{margin:-44px auto 6px;z-index:1;box-shadow:0 2px 9px #28509a30;background:white;padding:5px 16px;color:#245bc9;border-radius:22px}
+#jumpChat[hidden]{display:none}
+.chatbar .picker{display:grid;grid-template-columns:repeat(8,1fr);margin-top:8px}
+.picker button{font-size:23px}
+.chatline:target .bubble,.flash .bubble{outline:2px solid #8cb3f9}
 </style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="snow" cx=".4" cy=".3" r=".72"><stop stop-color="#fff"/><stop offset=".66" stop-color="#fffdf9"/><stop offset="1" stop-color="#b6d1fd"/></radialGradient>
 <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#80caff"/><stop offset=".56" stop-color="#4584ff"/><stop offset="1" stop-color="#1f48c4"/></linearGradient>
@@ -251,9 +290,10 @@ let p=poll(t('明晚怎么玩？','Tomorrow evening?'),t([
 ['河边餐厅慢慢吃','18:30 · 打车直达 · 约 600 泰铢/人']
 ],[['Bund cruise and dinner','17:30 · Cruise + meal · ¥300 each'],['Night market','18:00 · Metro · 2 hours on foot'],['Riverside dinner','18:30 · Taxi · ¥160 each']]))
 p.ideas[0].votes={1:0,2:1,3:0};p.ideas[1].votes={1:2,2:0,3:0};p.ideas[2].votes={1:0,2:1,3:1}
-rooms().push({name:t('曼谷一家人','Shanghai together'),people:t(['Tim','妈妈','小林','阿宁'],['Tim','Mia','Lin','Alex']),chat:[[1,t('我想看河景，尽量少走路。','I’d love a river view without much walking.')],[2,t('我都能安排，晚上想逛逛夜市。','I’d like to see the night market.')]],p,plans:[],demo:true})
+rooms().push({name:t('曼谷一家人','Shanghai together'),people:t(['Tim','妈妈','小林','阿宁'],['Tim','Mia','Lin','Alex']),chat:[[1,t('我想看河景，尽量少走路。','I’d love a river view without much walking.')],[2,t('我都能安排，晚上想逛逛夜市。','I’d like to see the night market.')],[0,t('那我们先看看大家都方便的方案？','Let’s find something that works for everyone.')],[3,t('我想坐船看日落！🌅','I’d love a sunset cruise! 🌅')]],p,plans:[],demo:true})
+rooms()[0].chat.forEach((m,i)=>m[2]=Date.now()-(5-i)*60000);addChat(rooms()[0],0,p.title,null,{poll:true})
 }
-lastGroup[+en]=index;group=rooms()[index];person=guests.get(group)?.id||0;section=group.p?0:1;render()
+lastGroup[+en]=index;group=rooms()[index];person=guests.get(group)?.id||0;section=2;render()
 }
 function groupList(){
 modal(t('我的同行群','My groups'),rooms().map((g,i)=>act(icon('people')+esc(g.name)+' · '+g.people.length,`enterGroup(${i})`,'outline')).join('')+act(t('＋ 创建同行群','＋ Create group'),'createGroup()'))
@@ -266,17 +306,17 @@ const val=id=>$(id).value.trim()
 function saveGroup(){
 let name=val('roomName'),people=[val('host'),...val('peers').split(/[,，、]/).map(v=>v.trim()).filter(Boolean)]
 if(!name||!people[0]||new Set(people).size!==people.length)return tip(t('请填写群名和不重复的昵称','Enter a name and unique nicknames'))
-rooms().push({name,people,chat:[],plans:[]});enterGroup(rooms().length-1);tab(0)
+rooms().push({name,people,chat:[],plans:[]});enterGroup(rooms().length-1)
 }
 function tab(i){section=i;render()}
 function face(i){return `<span class="face" style="background:${['#d6e9ff','#ffe5bc','#e5dcff','#cbf4e6'][i%4]}">${esc(Array.from(group.people[i])[0])}</span>`}
 function namesOf(a){return a.map(i=>group.people[i]).join(t('、',', '))}
 function counts(o){return [0,1,2].map(v=>group.people.flatMap((_,i)=>o.votes[i]===v?[i]:[]))}
 function crewPage(){
-let g=group
-return `<section class="crew"><header>${act('‹ '+t('返回','Back'),'group=null;render()','bare')}<div><h2>${esc(g.name)} · ${g.people.length}</h2><small>${g.demo?t('示例群 · ','Sample · '):''}${live(g)?t('在线会话','Live session'):t('同机轮流体验','One device')}</small></div>${act(t('切换群','Groups'),'groupList()','bare')}</header><nav>${t(['一起选','行程','讨论','账本','回忆'],['Vote','Plans','Chat','Split','Album']).map((x,i)=>act(x+(i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
-<div class="board">${onlineBar(g)}${section===1||live(g)?'':'<small>'+t('当前身份 · 点昵称换人','Tap to switch participant')+'</small><div class="members">'+g.people.map((x,i)=>act(face(i)+esc(x)+(i===0?t(' · 组织者',' · Host'):''),`person=${i};render()`,person===i?'active':'')).join('')+'</div>'}
-${[voting,itinerary,discussion,ledger,memories][section]()}</div><footer>${t('临时群 · 刷新清空 · 不共享私聊和安全状态','Temporary · Refresh clears data · Private chats excluded')}</footer></section>`
+let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
+return `<section class="crew ${chat?'talking':''}"><header>${act('‹ '+t('返回','Back'),'group=null;render()','bare')}<div><h2>${esc(g.name)} · ${g.people.length}</h2><small>${g.demo?t('示例群 · ','Sample · '):''}${live(g)?t('在线会话','Live session'):t('同机轮流体验','One device')}</small></div>${act(t('切换群','Groups'),'groupList()','bare')}</header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
+<div class="board">${onlineBar(g)}${chat||section===1||live(g)?'':'<small>'+t('当前身份 · 点昵称换人','Tap to switch participant')+'</small><div class="members">'+g.people.map((x,i)=>act(face(i)+esc(x)+(i===0?t(' · 组织者',' · Host'):''),`person=${i};render()`,person===i?'active':'')).join('')+'</div>'}
+${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${t('临时群 · 刷新清空 · 不共享私聊和安全状态','Temporary · Refresh clears data · Private chats excluded')}</footer>`}</section>`
 }
 function verdict(){
 let ideas=group.p.ideas,ranked=ideas.map((o,i)=>({i,c:counts(o)})).filter(x=>!x.c[2].length&&x.c[0].length+x.c[1].length===group.people.length).sort((a,b)=>b.c[0].length-a.c[0].length)
@@ -307,7 +347,7 @@ modal(t('发起投票','Start a poll'),field('question',t('大家要决定什么
 function savePoll(){
 let a=val('one'),b=val('two'),q=val('question')
 if(!q||!a||!b||a===b)return tip(t('填写问题和两个不同方案','Enter a question and two different options'))
-group.p=poll(q,[[a,''],[b,'']]);closeSheet();tab(0)
+group.p=poll(q,[[a,''],[b,'']]);addChat(group,person,q,null,{poll:true});closeSheet();tab(0)
 }
 function addIdea(){modal(t('加个提议','Add an idea'),field('idea',t('去哪儿、怎么玩？','What should we do?'))+field('info',t('时间、交通或人均预算','Time, transport or budget'),'',100)+act(t('加入投票','Add option'),'saveIdea()'))}
 function saveIdea(){
@@ -322,7 +362,7 @@ modal(t('确认行程','Confirm plan'),'<h3>'+esc(o.name)+'</h3><small>'+esc(o.i
 function savePlan(i){
 if(!group.p||!group.p.ideas[i]||counts(group.p.ideas[i])[2].length||Object.keys(group.p.ideas[i].votes).length!==group.people.length)return tip(t('请重新核对投票','Recheck the vote'))
 if(!val('when')||!val('where'))return tip(t('请填写时间和集合地点','Enter meeting time and place'))
-let o=group.p.ideas[i];group.plans.push({name:o.name,info:val('planInfo'),when:val('when'),where:val('where')});group.p=null;closeSheet();tab(1)
+let o=group.p.ideas[i];group.plans.push({name:o.name,info:val('planInfo'),when:val('when'),where:val('where')});addChat(group,person,o.name,null,{plan:val('when')+' · '+val('where')});group.p=null;closeSheet();tab(1)
 }
 function planText(p){return [p.name,p.when,p.where,p.info,group.people.length+t(' 人',' travelers')].filter(Boolean).join('\n')}
 function itinerary(){
@@ -337,11 +377,102 @@ if(!val('provider')||!val('request'))return tip(t('请补充联系对象和要�
 let p=group.plans[i],name=val('provider'),need=[p.name,p.when,group.people.length+t(' 人',' travelers'),val('request')].join(' · ')
 group=null;openChat();user(need);Object.assign(thread,{name,need,i:5});confirmCall()
 }
-function discussion(){
-return group.chat.map(([i,x])=>`<div class="paper"><div class="row">${face(i)}<b>${esc(group.people[i])}</b></div><p class="notes">${esc(x)}</p></div>`).join('')+`<form onsubmit="event.preventDefault();postNote()"><input id="note" maxlength="300" placeholder="${t('说说想法或顾虑…','Any preferences?')}"><button class="primary">${t('发送','Send')}</button></form>`
+const chatDrafts=new WeakMap(),readCounts=new WeakMap()
+function draftForMember(){
+if(!chatDrafts.has(group))chatDrafts.set(group,new Map())
+let m=chatDrafts.get(group),key=(live(group)?'live':'local')+person
+if(!m.has(key))m.set(key,{text:'',quote:null})
+return m.get(key)
 }
-function postNote(){if(val('note')){if(!sendAction('chat',val('note')))group.chat.push([person,val('note')]);render();$('note').scrollIntoView();$('note').focus()}}
-
+function chatTime(n){return n&&Number.isFinite(n)?new Date(n).toLocaleTimeString(en?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit'}):''}
+function quoted(i){
+let m=group.chat[i]
+return m?group.people[m[0]]+' · '+(m[4]?.photo?t('[照片]','[Photo]'):m[1].slice(0,60)):''
+}
+function addChat(g,member,body,quote=null,event=null){
+g.chat.push([member,body,Date.now(),Number.isInteger(quote)&&g.chat[quote]?quote:null,event])
+}
+function chatCard(heading,title,sub,action){
+return '<div class="chatline">'+avatar()+'<div class="words" style="width:75%"><small>'+t('伴伴 · 群助手','Banban · Assistant')+'</small>'+act('<b>'+esc(heading)+'</b><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small>',action,'pollcard')+'</div></div>'
+}
+function discussion(){
+let g=group,html=''
+if(!g.chat.length)html='<center class="muted">'+t('和同行人打个招呼吧','Say hello to your group')+'</center>'
+g.chat.forEach(([i,x,time,q,event],index)=>{
+let mine=i===person
+if(event?.plan){html+=chatCard(t('行程已确认 ›','Plan confirmed ›'),x,event.plan,'tab(1)');return}
+if(event?.poll){html+=chatCard(t('群投票 ›','Group poll ›'),x,g.p?.title===x?g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'):t('本轮已结束','Poll closed'),'tab(0)');return}
+let media=event?.photo&&g.photos.find(p=>p.id===event.photo)
+let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?'<img src="'+media.src+'" style="height:155px;object-fit:contain" alt="Photo">'+esc(media.caption):t('照片已删除','Photo removed')):esc(x))
+html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+face(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,'messageMenu('+index+')','bubble')+'</div></div>'
+})
+if(g.p&&!g.chat.some(m=>m[4]?.poll&&m[1]===g.p.title))html+=chatCard(t('正在投票 ›','Open poll ›'),g.p.title,g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'),'tab(0)')
+return html
+}
+function messageMenu(i){
+let [m,x,,q,event]=group.chat[i],media=group.photos.find(p=>p.id===event?.photo)
+modal(esc(group.people[m]),'<p style="overflow-wrap:anywhere">'+esc(event?.photo?media?.caption||t('[照片]','[Photo]'):x)+'</p>'+act(t('引用回复','Reply'),'quoteMessage('+i+')','soft')+
+(m===person?'':act('@'+esc(group.people[m]),'mention('+m+')','outline'))+
+(q!=null&&Number.isInteger(q)?act(t('查看原消息','Original message'),'findMessage('+q+')','outline'):'')+
+(media?act(t('查看群相册','Open album'),'closeSheet();tab(4)','outline'):'')+
+(!event?.photo?act(t('复制文字','Copy text'),'copyMessage('+i+')','outline'):''))
+}
+async function copyMessage(i){
+let s=group.chat[i][1]
+try{await navigator.clipboard.writeText(s);closeSheet();tip(t('已复制','Copied'))}catch{modal(t('复制文字','Copy text'),'<textarea readonly>'+esc(s)+'</textarea>')}
+}
+function findMessage(i){closeSheet();let el=$('line'+i);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}}
+function quoteMessage(i){closeSheet();draftForMember().quote=i;updateComposer();$('note').focus()}
+function mention(i){closeSheet();insertText('@'+group.people[i]+' ')}
+function insertText(x){
+let n=$('note');n.setRangeText(x,n.selectionStart,n.selectionEnd,'end');n.value=n.value.slice(0,300);updateComposer();n.focus()
+}
+function updateComposer(){
+let n=$('note'),d=draftForMember()
+d.text=n.value;n.style.height='0px';n.style.height=Math.max(n.scrollHeight+2,44)+'px'
+$('groupSend').hidden=!d.text.trim()
+$('groupPlus').hidden=!!d.text.trim()
+$('quoteLine').innerHTML=d.quote==null?'':'<span class="chatquote">'+esc(quoted(d.quote))+'</span>'+act(icon('close',16),'draftForMember().quote=null;updateComposer()','bare')
+}
+function chatBar(){
+let d=draftForMember()
+return `<button id="jumpChat" hidden onclick="readBottom()">${t('新消息 ↓','New messages ↓')}</button><div class="chatbar"><div class="between" id="quoteLine"></div><form onsubmit="event.preventDefault();postNote()">
+<button type="button" class="round" aria-label="${t('群助手','Group assistant')}" onclick="chatHelper()">${avatar()}</button>
+<textarea rows="1" maxlength="300" id="note" aria-label="${t('群消息','Group message')}" placeholder="${t('发群消息…','Message group…')}" oninput="updateComposer()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();postNote()}">${esc(d.text)}</textarea>
+<button type="button" aria-label="${t('表情','Emoji')}" class="round" onclick="emojiPanel()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 6 8 0M9 9v1m6-1v1"/></svg></button>
+<button type="button" aria-label="${t('群工具','Group tools')}" id="groupPlus" class="round" onclick="chatTools()">${glyph('plus')}</button>
+<button class="primary" id="groupSend">${t('发送','Send')}</button></form><div id="pickers"></div></div>`
+}
+function emojiPanel(){
+let x=$('pickers')
+x.innerHTML=x.innerHTML?'':'<div class="picker">'+['😀','🥰','😂','😅','🥳','🤔','😋','🥹','👍','👌','❤️','👏','🙏','🎉','📍','✈️'].map(e=>act(e,"insertText('"+e+"')",'')).join('')+'</div>'
+readBottom()
+}
+function chatTools(){
+let opts=[['camera',t('发照片','Photo'),'photoForm()'],['check',t('投票','Poll'),group.p||guests.has(group)?'tab(0)':'newPoll()'],['list',t('记一笔','Expense'),'billForm()'],['pin',t('行程','Plans'),'tab(1)'],['people',t('群成员','Members'),'membersSheet()'],['chat',t('群助手','Assistant'),'chatHelper()'],['bag',t('回忆','Album'),'tab(4)']]
+if(!guests.has(group))opts.push(['plus',t('邀请','Invite'),'invite()'])
+modal(t('群工具','Group tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。群内发图会同步到回忆。刷新清空，请及时导出。','Tap a message to reply. Photos go to the album. Export before refreshing.')+'</small>')
+}
+function membersSheet(){
+modal(t('群成员','Members'),group.people.map((x,i)=>'<div class="between"><div class="row">'+face(i)+esc(x)+'</div>'+act('@','mention('+i+')','chip')+(!live(group)?act(t('切换体验','Switch'),'closeSheet();person='+i+';render()','outline'):'')+'</div>').join(''))
+}
+function chatHelper(){
+let p=group.p,plan=group.plans.at(-1)
+modal(t('伴伴 · 群助手','Banban · Trip assistant'),(p?'<p>'+esc(verdict())+'</p>'+act(t('打开投票','Open poll'),'closeSheet();tab(0)','soft'):guests.has(group)?'':act(t('发起投票','New poll'),'newPoll()','soft'))+(plan?'<p>'+esc(plan.name+' · '+plan.when+' · '+plan.where)+'</p>'+act(t('查看行程','View plans'),'closeSheet();tab(1)','outline'):'')+act(t('帮我记账','Add expense'),'billForm()','outline')+act(t('看看谁还需要结算','Check balances'),'closeSheet();tab(3)','outline')+'<small>'+t('根据群投票、行程和账本整理。仅你可见。','Based on group polls, plans and expenses. Only you see this summary.')+'</small>')
+}
+function readBottom(){
+let board=document.querySelector('.board')
+if(!board||!$('note'))return
+board.scrollTop=board.scrollHeight;$('jumpChat').hidden=true;readCounts.set(group,group.chat.length)
+}
+function postNote(){
+let d=draftForMember(),x=val('note')
+if(!x)return
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，消息未发送','Offline. Message not sent.'))
+if(!sendAction('chat',{body:x,quote:d.quote}))addChat(group,person,x,d.quote)
+d.text='';d.quote=null
+render();$('note').focus({preventScroll:true})
+}
 let keyboard=false,voice=null,photo='',speechOK=false
 const glyph=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${k==='camera'?'<path d="M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z"/><circle cx="12" cy="12.6" r="3.5"/>':'<circle cx="12" cy="12" r="9.8"/>'+({plus:'<path d="M12 8.2v7.6M8.2 12h7.6"/>',keyboard:'<path d="M9.3 16h5.4"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/>',sound:'<path d="M8.1 12h.01M11 9.6q2 2.4 0 4.8M14 6.8q4.3 5.2 0 10.4"/>'})[k]}</svg>`
 function switchMode(text,focus=true){
@@ -423,7 +554,12 @@ function composer(){return `<div class="dock"><div class="tools">${act(icon('pho
 function render(){
 endSpeech(true)
 document.title=t('banban · 伴伴','banban · Travel assistant')
-if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();document.querySelector('.members .active')?.scrollIntoView({block:'nearest',inline:'nearest'});return}
+if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
+updateComposer();readBottom()
+let board=document.querySelector('.board')
+board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
+}else document.querySelector('.members .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+return}
 let start=!thread
 $('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('banban'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
 (start?welcome():`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${m.attachment?'<img alt="Photo" src="'+m.attachment+'">':''}${esc(m.text)}</div>`:`<div class="msg reply">${avatar()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
@@ -533,10 +669,11 @@ for(let [c,id] of h.members)if(c.open)c.send(JSON.stringify({type:'state',id,g})
 }
 function refreshGroup(g){
 if(g!==group)return
-let board=document.querySelector('.board'),top=board?.scrollTop||0,n=$('note')?.value,focused=document.activeElement===$('note')
+let board=document.querySelector('.board'),top=board?.scrollTop||0,n=$('note')?.value,focused=document.activeElement===$('note'),start=$('note')?.selectionStart,end=$('note')?.selectionEnd,nearEnd=section===2&&board&&board.scrollHeight-board.clientHeight-top<85
 render()
 if($('note')&&n){$('note').value=n;if(focused)$('note').focus()}
-if(document.querySelector('.board'))document.querySelector('.board').scrollTop=top
+if(!nearEnd&&document.querySelector('.board')){document.querySelector('.board').scrollTop=top;if($('jumpChat'))$('jumpChat').hidden=false}
+if(focused&&$('note'))$('note').setSelectionRange(start,end)
 }
 function sendAction(type,data){
 let r=guests.get(group)
@@ -583,12 +720,12 @@ if(type!=='join'||key!==h.key||Date.now()>=h.until||!textOK(name,14)||!name.trim
 h.pending.set(c,{name});showHost(g);if(g===group&&!$('inv'))tip(t('有入群申请，请打开邀请同行','Open Invite to review a request'));return
 }
 let who=h.members.get(c)
-if(type==='chat'&&textOK(data))g.chat.push([who,data])
+if(type==='chat'&&textOK(data?.body)&&data.body.trim())addChat(g,who,data.body,data.quote)
 else if(type==='vote'&&g.p&&data.poll===g.p.id&&Number.isInteger(data.i)&&g.p.ideas[data.i]?.name===data.name&&[0,1,2,null].includes(data.v)){
 if(data.v===null)delete g.p.ideas[data.i].votes[who];else g.p.ideas[data.i].votes[who]=data.v
 }else if(type==='idea'&&g.p&&data.poll===g.p.id&&textOK(data.name,50)&&textOK(data.info,100))g.p.ideas.push({name:data.name,info:data.info,votes:{}})
 else if(type==='bill'&&validBill(data,g)&&data.payer===who&&!data.transfer&&!g.bills.some(b=>b.id===data.id))g.bills.push({...data,author:who})
-else if(type==='photo'&&validPic(data)&&g.photos.length<12)g.photos.unshift({...data,author:who,hearts:[]})
+else if(type==='photo'&&validPic(data)&&g.photos.length<12){g.photos.unshift({...data,author:who,hearts:[]});addChat(g,who,'',null,{photo:data.id})}
 else if(type==='heart')likePic(g,data,who)
 else if(type==='remove')g.photos=g.photos.filter(p=>p.id!==data||p.author!==who)
 else return
@@ -645,7 +782,7 @@ received=true;joining=null;guests.set(g,{c,id:data.id});rooms().push(g);enterGro
 }
 function validGroup(g){
 let idx=i=>Number.isInteger(i)&&i>=0&&i<g.people.length
-return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x])=>idx(i)&&textOK(x))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author)&&Array.isArray(p.hearts))
+return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x,tm,q,ev])=>idx(i)&&textOK(x)&&(q==null||Number.isInteger(q))&&(!ev?.plan||textOK(ev.plan)))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author)&&Array.isArray(p.hearts))
 }
 const currencies=['THB','CNY','USD','EUR','HKD','SGD','GBP']
 const money=(n,c)=>c+' '+(n/100).toFixed(2)
@@ -764,7 +901,7 @@ let imageDraft=''
 function photoForm(){
 if(group.photos.length>=12)return tip(t('体验版每群限 12 张','Demo limit: 12 photos'))
 imageDraft=''
-modal(t('记录一个瞬间','Add a memory'),'<input id="albumFile" type="file" accept="image/*" onchange="prepareImage(this)"><div id="picPreview"></div>'+field('place',t('地点或活动','Place or event'),group.plans.at(-1)?.name||'',50)+field('caption',t('一句故事','A short story'),'',90)+'<input type="date" id="day" value="'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)+'"><small>'+t('压缩后分享给现有和之后获准加入的群友。离开前请保存回忆册。','Shared compressed with current and future approved members. Save before leaving.')+'</small>'+act(t('分享到群','Share with group'),'publishPic()'))
+modal(t('记录一个瞬间','Add a memory'),'<input id="albumFile" type="file" accept="image/*" onchange="prepareImage(this)"><div id="picPreview"></div>'+field('place',t('地点或活动','Place or event'),group.plans.at(-1)?.name||'',50)+field('caption',t('一句故事','A short story'),'',90)+'<input type="date" id="day" value="'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)+'"><small>'+t('照片会发到群聊和回忆，相册对现有及之后加入的成员可见。离开前请保存回忆册。','Sent to chat and album for all current and future members. Save before leaving.')+'</small>'+act(t('分享到群','Share with group'),'publishPic()'))
 }
 async function prepareImage(el){
 imageDraft=''
@@ -781,7 +918,7 @@ $('picPreview').innerHTML='<img style="max-height:160px;max-width:100%" src="'+i
 function publishPic(){
 let p={id:token(),src:imageDraft,place:val('place'),caption:val('caption'),date:val('day'),author:person,hearts:[]}
 if(!validPic(p)||!p.date||group.photos.length>=12)return tip(t('请检查照片、日期或相册容量','Check photo, date or capacity'))
-if(!sendAction('photo',p))group.photos.unshift(p)
+if(!sendAction('photo',p)){group.photos.unshift(p);addChat(group,person,'',null,{photo:p.id})}
 imageDraft='';closeSheet();render()
 }
 function removePic(id){
