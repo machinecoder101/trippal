@@ -179,17 +179,12 @@ $('overlay').className='drawer'
 function settings(){closeSheet();modal(t('守护设置','Safety settings'),safety())}
 function stats(){closeSheet();modal('TripPal',profile())}
 function more(){modal(t('帮我处理','Help me with'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`example(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
-Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10',language:'M2 5h12M8 2v3M4 8q2 6 8 9M12 5q-2 9-10 13M12 22l5-13 5 13M14 18h6'})
+Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 let batch=0
 const avatar=()=>`<svg class="mascot" aria-hidden="true" viewBox="0 0 110 110"><use href="#bird"/></svg>`
 function welcome(){
 const items=batch?[3,4,5]:[0,1,2]
 return `<div class="empty"><div class="landing"><div class="welcome">${avatar()}<div><h1>${t('嗨，我是小旅','Hi, I’m TripPal')}</h1><p>${t('在曼谷，我可以替你打电话、用泰语沟通。','I can make calls in Mandarin for you in Shanghai.')}</p></div></div><div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`example(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></div>`
-}
-function phrases(){
-let a=t(['我想预订两个人的座位。','请问在哪里见面？','可以延迟退房吗？','请帮我叫救护车。'],['A table for two, please.','Where should we meet?','Can I check out late?','Please call an ambulance.'])
-let b=t(['ขอจองโต๊ะสำหรับสองคน','เจอกันที่ไหน','ขอเช็กเอาต์ช้าได้ไหม','ช่วยเรียกรถพยาบาลให้หน่อย'],['我想预订两个人的座位。','请问在哪里见面？','可以延迟退房吗？','请帮我叫救护车。'])
-modal(t('常用语 · 泰语','Useful Mandarin'),a.map((x,i)=>'<div><small>'+x+'</small><h2>'+b[i]+'</h2></div>').join(''))
 }
 function dictate(){
 if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return tip(t('浏览器不支持语音，请用键盘听写','Use keyboard dictation in this browser'))
@@ -207,7 +202,7 @@ voice=r
 try{r.start()}catch{closeSheet();tip(t('听写不可用','Dictation unavailable'))}
 }
 let voice
-function composer(){return `<div class="dock"><div class="tools">${act(icon('phone',17,'#3475ff')+t('代打电话','Call'),'phone()','chip')}${act(icon('language',17,'#8355e7')+t('常用语','Phrases'),'phrases()','chip')}${act(icon('shield',17,'#0c9e82')+(safe()?t('守护中','On'):t('安全守护','Safety')),'settings()',safe()?'chip enabled':'chip')}</div><form class="composer" onsubmit="event.preventDefault();submitText()"><button type="button" class="bare" aria-label="Voice" onclick="dictate()">${icon('mic',24)}</button><textarea rows="1" id="ask" aria-label="Message TripPal" placeholder="${t('发消息或说话…','Message TripPal…')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea><button type="button" class="bare plus" aria-label="More" onclick="more()">${icon('plus',25)}</button><button class="primary send" aria-label="Send">${icon('up')}</button></form></div>`}
+function composer(){return `<div class="dock"><div class="tools">${act(icon('phone',17,'#3475ff')+t('代打电话','Call'),'phone()','chip')}${act(icon('shield',17,'#0c9e82')+(safe()?t('守护中','On'):t('安全守护','Safety')),'settings()',safe()?'chip enabled':'chip')}</div><form class="composer" onsubmit="event.preventDefault();submitText()"><button type="button" class="bare" aria-label="Voice" onclick="dictate()">${icon('mic',24)}</button><textarea rows="1" id="ask" aria-label="Message TripPal" placeholder="${t('发消息或说话…','Message TripPal…')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea><button type="button" class="bare plus" aria-label="More" onclick="more()">${icon('plus',25)}</button><button class="primary send" aria-label="Send">${icon('up')}</button></form></div>`}
 function resizeInput(){let a=$('ask');a.style.height="0px";a.style.height=Math.max(40,a.scrollHeight)+'px'}
 function render(){
 let start=!thread
