@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>TripPal · 随行旅伴</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button{cursor:pointer;padding:0;font-weight:550}button:active{transform:scale(.98)}button:hover{filter:brightness(.96)}
+svg{vertical-align:middle;flex:none}button svg{margin:0 3px}
+.sheet{background:white;width:min(100%,460px);border-radius:26px 26px 0 0;padding:21px 20px calc(24px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#overlay{position:fixed;inset:0;background:#071e3e66;z-index:5;display:flex;align-items:end;justify-content:center}
+#overlay:empty{display:none}
+#toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%);background:#112a48;color:white;border-radius:14px;padding:10px 15px;z-index:10;width:max-content;max-width:86%;pointer-events:none}#toast:empty{display:none}
+body{margin:0;color:#202323;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",Arial,sans-serif;--teal:#008772;--line:#e6e9e8}
+h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px;line-height:1.35;font-weight:600}h2{font-size:19px}h3{font-size:16px}
+#app{height:100dvh;display:flex;flex-direction:column}
+header,.row,.between,.primary,.soft,.outline,.tools,.chip,.suggest,.bare{display:flex;align-items:center;gap:8px}
+.between,header{justify-content:space-between}
+header{padding:14px 22px;flex:none;background:white}
+.bare{padding:7px;border-radius:12px;justify-content:center;font-size:14px}
+button{font-weight:500}button:hover{background:#f3f5f4;filter:none}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.6px;gap:3px}
+.chip,.soft,.outline,.primary{border:1px solid var(--line);border-radius:24px;padding:8px 14px;font-size:14px;justify-content:center;gap:4px}
+.primary{background:#1a1e1d;color:white;border-color:transparent}.primary:hover{background:#323936}
+.soft,.enabled{background:#e8f8f3;color:#007862;border-color:transparent}
+small,.muted{color:#707774;font-size:13px}
+#stream{overflow:auto;flex:1;scroll-behavior:smooth}
+.inner,.landing,.composer{width:min(710px,calc(100% - 36px));margin:auto}
+.landing{text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+.empty{flex:auto;display:flex;overflow:auto;padding:12px 0 7vh}
+.plane{display:block;margin:auto auto 13px}
+.composer{border-radius:28px;border:1px solid #dfe4e2;background:white;box-shadow:0 4px 19px #183d3310,0 1px 4px #183d330a;padding:15px 13px 11px;text-align:left}
+.landing .composer{width:100%;margin:6px 0 0}
+textarea{width:100%;resize:none;display:block;padding:0 7px;outline:none;line-height:25px;height:43px;max-height:130px}
+.composer:focus-within{border-color:#9bc6bc}
+.tools{gap:7px}.tools .chip{font-size:13px;padding:6px 11px}
+.plus,.send{width:37px;height:37px;padding:0;border-radius:50%}.plus{border:1px solid var(--line)}
+.send{margin-left:auto}
+.suggestions{width:min(100%,490px);text-align:left}
+.suggest{color:#454c49;width:100%;padding:14px 6px;font-size:15px;text-align:left;gap:12px;font-weight:400}
+.suggest+.suggest{border-top:1px solid #eef0ef}
+.suggest svg:first-child{color:var(--teal)}.suggest svg:last-child{margin-left:auto;color:#a3aaa6}
+footer{text-align:center;color:#828986;padding:10px 8px calc(12px + env(safe-area-inset-bottom));font-size:12px}
+.inner{padding:22px 0}
+.msg{margin:0 0 26px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{background:#f1f3f3;padding:11px 17px;border-radius:22px;width:fit-content;max-width:85%;margin-left:auto}
+.reply{display:flex;gap:12px}.reply>div{min-width:0;flex:1}
+.reply .plane{margin:1px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.card{padding:15px;border:1px solid var(--line);border-radius:17px;margin:12px 0}
+.stack,label{display:grid;gap:12px}select{padding:11px;border-radius:12px;background:#f4f6f5;width:100%}
+.sheet>.between{margin-bottom:15px}.guard{text-align:center}.sheet h1{font-size:22px}.stars{color:#e99315;font-size:29px}
+#overlay.drawer{justify-content:flex-start}.drawer .sheet{height:100%;max-height:100%;width:min(335px,90vw);border-radius:0;background:#f8f9f9}
+.drawer .bare{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+@media(min-width:701px){#overlay:not(.drawer){align-items:center}.sheet{border-radius:24px}}
+@media(max-width:700px){header{padding:11px 10px}header .row{gap:2px}.brand{font-size:18px}header .chip{font-size:13px;padding:6px 9px}h1{font-size:25px}.empty{padding-bottom:18px}.landing{gap:29px}.suggest{font-size:14px;padding:14px 1px;gap:6px}.composer{width:calc(100% - 26px)}.inner{padding-top:10px}.reply{gap:7px}.reply .plane{width:23px}.actions button{font-size:13px}.tools{gap:5px}.tools .chip{padding:6px 8px}}
+@media(max-height:650px){.landing{gap:10px}.landing .plane{height:54px}.suggest{padding:9px 1px}}
+</style>
+<div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
+<script>
+const paths={
+home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
+list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
+shield:'M12 2 21 6V12Q20 19 12 22Q4 19 3 12V6Z M8 12 11 15 16 9',
+user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+phone:'M5 3H8L10 8 7.5 10Q9 14 14 16.5L16 14 21 16V19Q21 22 17 21Q5 19 3 7Q2 3 5 3Z',
+pin:'M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10M15 10A3 3 0 1 1 9 10 3 3 0 1 1 15 10',
+down:'M6 9 12 15 18 9',next:'M9 6 15 12 9 18',close:'M6 6 18 18M6 18 18 6',up:'M12 20V4M5 11 12 4 19 11',
+food:'M4 3V9Q4 12 8 12Q12 12 12 9V3M8 3V21M20 21V3Q15 6 16 14H20',
+car:'M3 17V11L6 5H18L21 11V17ZM3 11H21M6 14H8M16 14H18M6 18V20M18 18V20',
+bed:'M2 5V20M22 20V13Q22 9 18 9H10V15M2 15H22M7 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+med:'M9 3H15V9H21V15H15V21H9V15H3V9H9Z',check:'M4 12 10 18 20 6',bag:'M4 7H20L21 21H3ZM8 10V6A4 4 0 0 1 16 6V10'}
+const icon=(k,s=21,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const $=id=>document.getElementById(id)
+let en=false,page=0,stars=0
+const t=(a,b)=>en?b:a
+const act=(label,fn,cls='primary')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
+const titles=()=>t(['餐厅订位','接机联络','酒店沟通','就医咨询','购物问询','其他需求'],['Dining','Pickup','Hotel','Medical','Shopping','Custom'])
+const names=()=>t(['河畔泰餐厅','机场接机司机','暹罗酒店前台','国际医院服务台','中央商场服务台','指定服务方'],['Bund Bistro','Airport driver','Shanghai Hotel','Hospital front desk','Mall concierge','Service provider'])
+const needs=()=>t(['今晚 19:00，2 位，尽量靠窗','我已到达机场，请确认见面地点。','请问明天可以延迟到 14:00 退房吗？','请问明早有中文导诊吗？','请问今天几点关门？',''],['Table for two at 7 PM tonight, preferably by the window.','I have arrived. Where should we meet?','Can I check out at 2 PM tomorrow?','Is English assistance available tomorrow morning?','When do you close today?',''])
+let groups=[[],[]],guard=[null,null],draft='',job,scenario=0
+const tasks=()=>groups[+en],safe=()=>guard[+en],lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
+function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
+function closeSheet(){$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
+document.onkeydown=e=>{if(e.key==='Escape')closeSheet()}
+let timer
+function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
+function scenes(){modal(t('切换体验场景','Choose a demo trip'),act('曼谷 · 中文 → 泰语','change(false)',en?'outline':'primary')+act('Shanghai · English → Mandarin','change(true)',en?'primary':'outline')+`<small>${t('切换后，界面语言、服务地点与通话语言一起变化。','This changes the interface, destination and call language.')}</small>`)}
+function remaining(){let s=safe(),m=Math.ceil((s.due-Date.now())/60000);return m<=0?t('等待报平安','Check in now'):t('距提醒还有 '+Math.floor(m/60)+' 小时 '+m%60+' 分',Math.floor(m/60)+'h '+m%60+'m until reminder')}
+function safety(){
+let s=safe()
+return `<h1>${t('安全守护','Safety check')}</h1><div class="card guard safe">${icon('shield',56,'#09a47a')}<h2 id="count">${s?remaining():t('尚未开启','Off')}</h2><p class="muted">${t('仅限本页面演示，不提供真实安全保障','In-page demo only. No real monitoring.')}</p></div>
+<div class="card stack"><label>${t('何时提醒我？','Remind me after')}<select id="mode"><option>${t('连续未在线（未操作本页面）','No activity on this page')}</option><option ${s?.manual?'selected':''}>${t('未主动点击「我平安」','No manual check-in')}</option></select></label>
+<label>${t('间隔时间','Interval')}<select id="hours">${[1,2,3,4,6,8,12,24].map(n=>`<option value="${n}" ${(s?.h||3)===n?'selected':''}>${n}${t(' 小时',' hours')}</option>`).join('')}</select></label>
+<small>${t('到时会在本页询问你是否平安。不会联系他人或报警。关闭页面后提醒失效。','You’ll see a prompt here. No contacts or emergency services will be notified. Closing the page stops reminders.')}</small>
+${act(s?t('保存并重新计时','Save and restart'):t('开启模拟提醒','Enable demo reminder'),'enable()')}
+${s?act(t('我平安','I’m safe'),'checkin()','soft')+act(t('模拟超时提醒','Preview overdue alert'),'alertUser()','outline')+act(t('关闭提醒','Turn off'),'disable()','muted'):''}</div>`
+}
+function enable(){let h=+$('hours').value;guard[+en]={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('模拟提醒已开启','Demo reminder on'))}
+function disable(){guard[+en]=null;closeSheet();render()}
+function checkin(){let s=safe();s.due=Date.now()+s.h*3600000;closeSheet();render();tip(t('已报平安，重新开始计时','Checked in. Timer restarted.'))}
+function alertUser(){modal(t('Tim，你还好吗？','Tim, are you safe?'),`<p>${t('到了约定的确认时间，请报个平安。','Time for your scheduled check-in.')}</p>${act(t('我平安','I’m safe'),'checkin()')}${act(t('我需要帮助','I need help'),'help()','soft')}<small>${t('模拟消息 · 仅本页面可见','Simulated in-page message')}</small>`)}
+function help(){modal(t('紧急联络','Emergency contacts'),`<h3>${t('泰国 · 医疗急救 1669 · 报警 191','Mainland China · Ambulance 120 · Police 110')}</h3><p>${t('请直接用手机拨号，告知对方你的位置。可向身边人出示下方求助语。','Call directly and give your location. Show this message to someone nearby.')}</p><div class="card">${t('กรุณาช่วยโทรเรียกรถพยาบาลให้ฉันด้วย','请帮我打电话叫救护车。')}</div><small>${t('请帮我叫救护车。此处不会自动呼救。','Please call an ambulance. No call has been placed.')}</small>`)}
+for(let e of ['pointerdown','keydown'])document.addEventListener(e,()=>{let s=safe();if(s&&!s.manual&&s.due>Date.now())s.due=Date.now()+s.h*3600000})
+setInterval(()=>{let s=safe();if(!s)return;if($('count'))$('count').textContent=remaining();if(s.due<=Date.now()&&!$('overlay').innerHTML&&s.seen!==s.due){s.seen=s.due;alertUser()}},1000)
+function profile(){
+let a=tasks().filter(j=>j.stage>=3),b=a.filter(j=>j.score),n=a.filter(j=>j.stage===3).length
+return `<h1>Tim · TripPal</h1><div class="card stack">${act(city()+' · '+t('切换场景','Switch trip')+icon('next',16),'scenes()','soft')}${act(t('购物问询','Shopping assistance'),'example(4)','outline')}${act(t('紧急联络卡','Emergency contacts'),'help()','outline')}</div><div class="card stack"><h2>${t('本次体验反馈','Session results')}</h2><div class="between">${t('任务完成率','Completion')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('平均满意度','Mean rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('完成率按已结束任务计算。满意度包含成功和失败任务，共收到 '+b.length+' 条评价。','Completion counts closed tasks. Ratings include failures. '+b.length+' reviews.')}</small></div><small>${t('仅供演示 · 当前场景数据刷新即清空','Demo only · Refresh resets session data')}</small>`
+}Object.assign(paths,{menu:'M3 7H21M3 16H15',new:'M12 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V13M9 15L10 11 19 2 22 5 13 14Z',plus:'M5 12H19M12 5V19',arrow:'M19 18V5H6M19 5 5 19',chat:'M21 11a9 9 0 0 1-12 9L3 21 4 16A9 9 0 1 1 21 11'})
+const plane=(big=false)=>`<svg class="plane" width="${big?146:29}" height="${big?93:29}" viewBox="${big?'0 0 146 93':'49 8 82 82'}">${big?'<path d="M3 72C39 95 55 47 28 56S41 100 77 64" fill="none" stroke="#79cdb9" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/><path d="M40 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffc058"/><circle cx="130" cy="56" r="3" fill="#78dec1"/>':''}<path d="M51 42 125 12 100 82 82 61 69 73 70 51Z" fill="#05a486"/><path d="M51 42 125 12 70 51Z" fill="#58d9b9"/><path d="M70 51 125 12 79 57 69 73Z" fill="#007365"/><path d="M79 57 82 61 69 73Z" fill="#004e4a"/></svg>`
+const prompts=()=>t(['帮我打电话，订今晚的双人晚餐','联系接机司机，问在哪里见面','问问酒店能不能延迟退房','帮我问医院有没有中文导诊','问问商场今天几点关门'],['Call to book dinner for two tonight','Ask my driver where to meet','Ask my hotel about late checkout','Find English assistance at a hospital','Ask when the mall closes'])
+let chats=[[],[]],thread=null
+const list=()=>chats[+en],mobile=matchMedia('(max-width:700px)')
+const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label}" class="${cls}" onclick="${fn}">${icon(k)}</button>`
+function change(v){en=v;document.documentElement.lang=en?'en':'zh-CN';openChat()}
+function openChat(i){closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
+function menu(){
+modal('TripPal',act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('我的体验与评价','Session results'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
+$('overlay').className='drawer'
+}
+function settings(){closeSheet();modal(t('守护设置','Safety settings'),safety())}
+function stats(){closeSheet();modal('TripPal',profile())}
+function more(){modal(t('帮我处理','Help me with'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`example(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
+function composer(){return `<form class="composer" onsubmit="event.preventDefault();submitText()"><textarea id="ask" aria-label="Message TripPal" placeholder="${t('有事尽管问，或让我帮你办…','Ask anything or give me a task…')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea><div class="tools"><button type="button" aria-label="More" class="bare plus" onclick="more()">${icon('plus')}</button><button type="button" class="chip" onclick="phone() ">${icon('phone',16)}${t('代打电话','Call')}</button><button type="button" class="chip" onclick="scenes()">${icon('pin',16)}${t('曼谷','Shanghai')}${icon('down',13)}</button><button class="primary send" aria-label="Send">${icon('up')}</button></div></form>`}
+function resizeInput(){let a=$('ask');a.style.height='auto';a.style.height=Math.max(43,a.scrollHeight)+'px'}
+function render(){
+let start=!thread
+$('app').innerHTML=`<header><div class="row">${btn('menu','menu()',t('历史对话','Chats'))}${act('TripPal'+icon('down',15),'scenes()','bare brand')}</div><div class="row">${act(icon('shield',17)+ (safe()?t('守护中','On'):t('安全守护','Safety')),'settings()',safe()?'chip enabled':'chip')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
+(start?`<div class="empty"><div class="landing"><div>${plane(true)}<h1>${t('在曼谷，想让我帮什么忙？','How can I help in Shanghai?')}</h1></div>${mobile.matches?'':composer()}<div class="suggestions">${prompts().slice(0,3).map((x,i)=>act(icon(['phone','car','bed'][i],19)+x+icon('arrow',16),`example(${i})`,'suggest')).join('')}</div></div></div>`:`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${esc(m.text)}</div>`:`<div class="msg reply">${plane()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
+(!start||mobile.matches?composer():'')+`<footer>${t('体验版 · 通话与安全提醒均为模拟','Demo · Calls and safety reminders are simulated')}</footer>`
+resizeInput();if($('stream'))$('stream').scrollTop=$('stream').scrollHeight
+}
+mobile.onchange=render
+function say(text,step='',html=''){thread.step=step;thread.log.push({text,html});render()}
+function user(text){closeSheet();if(!thread){thread={log:[]};list().unshift(thread)}thread.log.push({me:true,text});draft=''}
+function actions(){
+let a=(x,y,f,c='outline')=>act(t(x,y),f,c),s=thread.step
+let b={
+time:a('今晚 19:00','7 PM tonight','replyTime()')+a('今晚 20:00','8 PM tonight','replyTime(8)'),
+confirm:a('授权模拟拨号','Simulate call','dial()','primary')+a('修改要求','Edit request','revise()')+a('更换对象','Change recipient','recipient()')+a('取消','Cancel','cancelCall()'),
+result:a('已办妥','Done','finish(3)','primary')+a('未办妥','Unresolved','finish(4)'),
+failed:a('重新拨打','Retry','retry()','primary')+a('更换对象','Change recipient','recipient()')+a('结束任务','End task','finish(4)'),
+rating:[1,2,3,4,5].map(n=>act('★',`rate(${n})`,'stars')).join(''),
+safety:a('设置守护','Safety settings','settings()','soft')+(safe()?a('我平安','Check in','checkin()'):''),
+help:a('紧急联络卡','Emergency contacts','help()'),
+choose:a('选择服务','Choose a service','more()')
+}[s]
+return b?'<div class="actions">'+b+'</div>':''
+}
+function example(i){submitText(prompts()[i],i)}
+function phone(){if(draft.trim())return submitText();user(t('帮我打个电话','Make a call for me'));say(t('想联系谁，帮你问什么？可以直接告诉我，也可以选一个常用场景。','Who should I call, and what should I ask?'),'choose')}
+function replyTime(h=7){submitText(t('今晚 '+(h+12)+':00',h+' PM tonight'))}
+function submitText(msg=draft,idx){
+let x=msg.trim();if(!x)return $('ask').focus()
+let step=thread?.step
+if(step==='calling')return tip(t('正在模拟通话，请稍候','Call in progress'))
+if(step==='result'&&/^(已办妥|办好了|完成|done|yes)$/i.test(x))return finish(3)
+if(['failed','result'].includes(step)&&/^(未办妥|结束任务|没成功|no|unresolved)$/i.test(x))return finish(4)
+if(step==='failed'&&/^(再试一次|重试|retry)$/i.test(x))return retry()
+if(step==='rating'&&/^[1-5]星?$/.test(x))return rate(+x[0])
+if(step==='confirm'&&/^(授权模拟拨号|拨打|确认|确认拨打|simulate call|yes)$/i.test(x))return dial()
+if(step==='confirm'&&/^(更换对象|换一家|change recipient)$/i.test(x))return recipient()
+user(x)
+if(/急救|救命|ambulance|emergency/i.test(x))return say(t('如有紧急情况，请直接拨打泰国医疗急救电话 1669。','For an emergency in mainland China call 120 directly.'),'help')
+if(/平安|守护|安全提醒|safety|check.in reminder/i.test(x))return say(t('你可以按离线时长提醒，也可以要求自己定时报平安。提醒仅在当前页面模拟。','Choose an inactivity timer or manual check-ins. Reminders only work on this page.'),'safety')
+if(step==='recipient'){thread.name=x;return confirmCall()}
+if(step==='time'||step==='edit'){thread.need=step==='edit'?x:thread.need+' · '+x;return confirmCall()}
+if(step==='confirm'&&idx===undefined){
+if(/^(取消|cancel)$/i.test(x))return cancelCall()
+thread.need+=' · '+x;return confirmCall()
+}
+let i=idx??[/餐|吃|订位|table|dinner|food|restaurant/i,/司机|接机|机场|driver|airport|pickup/i,/酒店|退房|hotel|checkout/i,/医院|医生|clinic|hospital/i,/购物|商场|shop|mall/i].findIndex(r=>r.test(x))
+if(i<0&&step==='confirm'){
+if(/^(取消|cancel)$/i.test(x))return cancelCall()
+thread.need+=' · '+x;return confirmCall()
+}
+if(i<0&&!/电话|联系|call/i.test(x)&&step!=='choose')return say(t('当前演示支持电话委托和安全提醒。你可以试试「帮我订今晚的餐厅」，或告诉我需要联系谁。','This demo handles calls and safety reminders. Try “Book dinner tonight” or tell me who to contact.'),'choose')
+thread.i=i<0?5:i;thread.need=x;thread.name=names()[thread.i];thread.task=null
+if(i<0)return askRecipient()
+if(i===0&&!/点|:|pm|am/i.test(x))return say(t('可以。我先用河畔泰餐厅做示例。你想订几点？有座位偏好也可以一起告诉我。','Let’s try Bund Bistro as a sample. What time would you like? Any seating preferences?'),'time')
+confirmCall()
+}
+function confirmCall(){
+for(let m of thread.log)if(m.html?.includes('<details>'))m.html=m.html.split('<details>')[0]
+say(t('我会用泰语联系','I’ll call ')+thread.name+t('，表明 AI 助手身份，只转达下面的要求。费用或条件有变化时，我会先问你。',' in Mandarin, introduce myself as an AI and ask only about the following. I’ll check with you before accepting changes or charges.'), 'confirm',`<div class="card"><small>${t('模拟通话 · 不会实际拨号','Demo only · No real call')}</small><p>${esc(thread.need)}</p></div><details><summary class="muted">${t('演示选项','Demo options')}</summary><select id="outcome"><option>${t('接通并同意','Accepted')}</option><option>${t('无人接听','No answer')}</option><option>${t('对方拒绝','Declined')}</option></select></details>`.replace('id="outcome"','class="outcome"'))
+}
+function revise(){user(t('修改要求','Edit request'));say(t('好的，请在下方修改后发送。','Edit your message below and send it again.'),'edit');$('ask').value=draft=thread.need;resizeInput();$('ask').focus()}
+function askRecipient(){say(t('要联系哪一位？请输入示例名称或号码，请勿填写真实隐私信息。','Enter a fictional name or number for this demo.'),'recipient')}
+function recipient(){user(t('更换联系对象','Change recipient'));askRecipient()}
+function cancelCall(){user(t('取消','Cancel'));say(t('已取消，不会拨号。','Cancelled. No call will be placed.'))}
+function retry(){user(t('再试一次','Try again'));confirmCall()}
+function dial(){
+let o=[...document.querySelectorAll('.outcome')].at(-1);let n=o.selectedIndex;o.disabled=true
+user(t('授权模拟拨号','Simulate call'))
+if(!thread.task){thread.task={stage:0};tasks().push(thread.task)}
+let c=thread,locale=en
+say(t('正在用泰语联系','Calling ')+c.name+'…','calling')
+setTimeout(()=>{
+let answer=locale?['The restaurant accepted your request.','Meet at Exit 6, Terminal 2.','Late checkout until 2 PM is free.','An English-speaking guide is available tomorrow morning.','The mall closes at 10 PM.','They agreed to your request.']:['餐厅同意按你的要求订位。','司机约你在 2 号航站楼 6 号出口见。','酒店同意免费延迟到下午两点退房。','明早有中文导诊。','商场今晚十点关门。','对方同意了你的要求。']
+let raw=locale?['可以按要求订位。','请到二号航站楼六号出口。','可以免费延迟到下午两点退房。','明早有英文导诊。','晚上十点关门。','可以安排。']:['จองโต๊ะตามที่ขอได้ค่ะ','พบกันที่ทางออก 6 อาคาร 2','เช็กเอาต์ได้ถึงบ่ายสองโมงโดยไม่มีค่าใช้จ่าย','พรุ่งนี้เช้ามีเจ้าหน้าที่พูดภาษาจีน','ปิดสี่ทุ่ม','ได้ค่ะ']
+c.log.pop()
+c.step=n?'failed':'result';c.log.push({text:n===1?(locale?'No answer. Your request hasn’t been delivered.':'没有接通，需求还没传达。要再试一次吗？'):n===2?(locale?'They declined the request. Try another provider?':'对方无法满足要求，要换一家吗？'):(locale?'Simulated reply · ':'模拟回执 · ')+answer[c.i],html:n?'':'<div class="card"><small>'+(locale?'Mandarin':'泰语原文')+'</small><p>'+raw[c.i]+'</p></div>'})
+if(c===thread)render()
+},950)
+}
+function finish(n){thread.task.stage=n;user(n===3?t('已办妥','Done'):t('未办妥','Unresolved'));say(t('这次服务你满意吗？','How was the service?'),'rating')}
+function rate(n){thread.task.score=n;user('★'.repeat(n));say(t('谢谢，已记下这次评价。','Thanks for your feedback.'))}
+render()
+</script></html>
