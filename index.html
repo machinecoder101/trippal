@@ -316,7 +316,7 @@ header{padding:10px 8px}
 </g></defs></svg>
 
 <div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
-<script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+<link rel="stylesheet" href="account.css"><script src="vendor/phone.js"></script><script src="account.js"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
 const paths={
 home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
 list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
@@ -340,8 +340,8 @@ const titles=()=>t(['餐厅订位','接机联络','酒店沟通','就医咨询',
 let groups=[[],[]],reminder=null,draft='',nickname=''
 const tasks=()=>groups[+en],safe=()=>reminder,lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
 function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
-function closeSheet(){if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
-document.onkeydown=e=>{if(e.key==='Escape')closeSheet()}
+function closeSheet(){if(location.hash==='#login'&&$('overlay').className==='accountLayer')history.replaceState(null,'',location.pathname+location.search);account.reset();if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
+document.onkeydown=e=>{if(e.key==='Escape')$('overlay').className==='accountLayer'?account.leave():closeSheet()}
 let timer
 function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
 function scenes(){modal(t('目的地与语言','Destination and language'),act('曼谷 · 中文 → 泰语','change(false)',en?'outline':'primary')+act('Shanghai · English → Mandarin','change(true)',en?'primary':'outline')+`<small>${t('切换后，界面语言、服务地点与通话语言一起变化。','This changes the interface, destination and call language.')}</small>`)}
@@ -500,7 +500,7 @@ if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
 modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+act(icon('refresh',18)+t('恢复上次会话','Resume last chat')+' · '+(remember?t('开','On'):t('关','Off')),'resumeSettings()','bare')+drawerRooms()+'<small>'+t('与伴伴的对话','Personal chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
-$('overlay').className='drawer'
+$('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
 function settings(){closeSheet();modal(t('守护设置','Safety settings'),safety())}
 function stats(){closeSheet();modal('banban',profile())}
@@ -599,13 +599,15 @@ modal(t('创建同行群','Create a group'),`<form class="stack" onsubmit="event
 <label>${t('群名','Group name')}<input id="roomName" maxlength="28" required autocomplete="off" placeholder="${t('输入群名','Enter a group name')}" oninput="$('createQR').disabled=!this.value.trim()"></label>
 <div class="inviteHint">${icon('people',23,'#3067df')}<div>${t('建群后，把二维码或链接发给朋友','Share a QR code or link with friends')}<br><small>${t('可分享到微信等应用，朋友入群前由你确认。','Use your messaging app. You approve each guest.')}</small></div></div>
 <small>${t('邀请 30 分钟内有效，请保持本页在线。使用 PeerJS 和 WebRTC 连接，网络地址可能对服务方和成员可见。','Invites last 30 minutes. Keep this page open. PeerJS and WebRTC may expose network addresses.')}</small>
-<button class="primary" id="createQR" disabled>${t('创建并生成群二维码','Create group and QR code')}</button></form>`)
+${account.signed?'':act(t('登录后建群','Sign in to create'),"account.start('create')",'bare authLink').replace('<button','<button type="button"')}
+<button class="primary" id="createQR"  disabled>${t('创建并生成群二维码','Create group and QR code')}</button></form>`)
 $('roomName').focus()
 }
 const val=id=>$(id).value.trim()
 function saveGroup(){
 let name=val('roomName')
 if(!name)return
+if(account.required)return account.start('create')
 groupSearch='';listScroll=0
 rooms().push({name,people:[hostName()],chat:[],plans:[],created:Date.now()})
 enterGroup(rooms().length-1)
@@ -1424,10 +1426,11 @@ const invitation=location.hash.match(/^#join=(bb-[a-f0-9]{32})\.([a-f0-9]{32})\.
 function joinPrompt(){
 if(!invitation)return
 en=invitation[3]==='1';document.documentElement.lang=en?'en':'zh-CN';render()
-modal(t('加入同行群','Join trip'),'<h2 style="overflow-wrap:anywhere">'+esc(readInviteName(invitation[4]))+'</h2>'+field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),'',14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
+modal(t('加入同行群','Join trip'),'<h2 style="overflow-wrap:anywhere">'+esc(readInviteName(invitation[4]))+'</h2>'+(account.signed?'':act(t('登录后继续入群','Sign in to join'),"account.start('join')",'soft'))+field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),nickname,14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
 }
 let joining
 function joinNow(){
+if(account.required)return account.start('join')
 let name=val('joinName')
 if(reserved(name))return tip(t('请换一个昵称','Choose another name'))
 if(!name)return tip(t('请填写昵称','Enter a name'))
@@ -1696,5 +1699,5 @@ clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveSession(),300)
 window.addEventListener('pagehide',()=>saveSession())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSession()})
 restoreSession()
-render();joinPrompt()
+render();joinPrompt();account.init()
 </script></html>

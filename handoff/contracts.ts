@@ -82,3 +82,24 @@ export interface GroupAssistantRoutes {
  'POST /groups/:id/assistant/:card/handoff':Route<{confirmCopy:true},{privateThreadId:ID}>
  'PUT /me/navigation':Route<{pinnedGroupId:ID|null; resumeEnabled:boolean},Resource>
 }
+
+// V1.2. First-party adapter for account.js. Keep provider credentials server-side.
+type ChannelId = 'wechat'|'apple'|'google'|'phone'|'email'
+type Purpose = 'login'|'recover'|'link'
+type AccountProfile = {nickname:string; language:'en'|'zh'; avatarIndex:number}
+type IdentityView = AccountProfile & {
+ id:ID; newUser:boolean; links:Partial<Record<ChannelId,string>>
+ devices:Array<{id:ID; name:string; current:boolean}>
+}
+type AuthFault = {code:'invalid'|'expired'|'limited'|'cancelled'|'conflict'|'offline'; retryAt?:number}
+interface SignInContext {method:ChannelId; flow:Purpose; accepted:boolean}
+export interface BanbanAuth {
+ methods:ChannelId[]; session?:IdentityView; last?:ChannelId
+ termsURL:string; privacyURL:string
+ authorize(input:SignInContext & {origin:''|'join'|'create'}):Promise<IdentityView>
+ sendCode(input:SignInContext & {value:string}):Promise<{id:ID;masked:string;retryAt:number}>
+ verify(input:{challengeId:ID;code:string}):Promise<IdentityView>
+ profile(input:AccountProfile):Promise<IdentityView>
+ manage(input:{kind:'unlink'|'revoke';target:string}):Promise<IdentityView>
+ manage(input:{kind:'delete'|'logout';target:''}):Promise<void>
+}
