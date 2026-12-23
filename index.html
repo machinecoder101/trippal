@@ -245,7 +245,28 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .speaking .audioClip{color:#1565f1}
 .speaking .audioClip svg{animation:voicePulse .7s alternate infinite}
 @keyframes voicePulse{to{opacity:.32}}
-</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+.roster{min-width:0;display:grid;gap:0}
+.rosterAdd,.memberEntry{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-width:0;padding:12px 0;border-bottom:1px solid #edf0f5}
+.rosterAdd{color:#2465dc;font-size:16px}
+.rosterAdd>span{background:#eaf2ff;display:grid;place-items:center}
+.rosterAdd>span,.roster .portrait{width:42px;height:42px;border-radius:13px;flex:none}
+.memberEntry .name{min-width:0;flex:1;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px}
+.memberEntry .name small{display:block;font-size:12px}
+.memberEntry .dmLink{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:14px;border-radius:18px;background:#edf4ff;color:#2863cd;padding:6px 11px}
+.memberEntry:disabled{cursor:default}
+.rosterAdd:hover,.memberEntry:hover{background:#f8faff}
+.roster .readMark{margin-left:auto}
+.crew .dmTitle{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.dmTitle h2{max-width:62vw}
+.dmTip{text-align:center;font-size:12px;color:#6c7d95;margin:10px 0 22px}
+.chatbar .dmForm{display:flex;gap:7px}
+.dmForm textarea{flex:1}
+.memberOpener{position:relative}
+.memberOpener .readMark{position:absolute;top:-1px;right:0}
+.dmEmpty{text-align:center;margin:14vh auto 0}
+.dmEmpty .portrait{margin:auto;width:76px;height:76px;border-radius:23px}
+.dmEmpty h3{margin:10px auto 4px}
+.memberOpener .readMark:empty{display:none}</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="snow" cx=".4" cy=".3" r=".72"><stop stop-color="#fff"/><stop offset=".66" stop-color="#fffdf9"/><stop offset="1" stop-color="#b6d1fd"/></radialGradient>
 <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#80caff"/><stop offset=".56" stop-color="#4584ff"/><stop offset="1" stop-color="#1f48c4"/></linearGradient>
 <linearGradient id="beak" x2="0" y2="1"><stop stop-color="#ffdc64"/><stop offset="1" stop-color="#ff8a24"/></linearGradient>
@@ -319,7 +340,7 @@ let chats=[[],[]],thread=null
 const list=()=>chats[+en],mobile=matchMedia('(max-width:700px)')
 const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label}" class="${cls}" onclick="${fn}">${icon(k)}</button>`
 function change(v){en=v;document.documentElement.lang=en?'en':'zh-CN';openChat()}
-function openChat(i){group=null;listing=false;removePhoto();batch=0;closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
+function openChat(i){direct=null;group=null;listing=false;removePhoto();batch=0;closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
 function menu(){
 modal('banban',act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('我的体验与评价','Session results'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
 $('overlay').className='drawer'
@@ -371,7 +392,7 @@ let g={name,people,chat:lines.map((x,i)=>[(i+1)%people.length,x,Date.now()-(age+
 rooms().push(g);readCounts.set(g,g.chat.length-count)
 }
 }
-function enterGroup(index){
+function enterGroup(index){direct=null;
 closeSheet();listing=false;group=rooms()[index];person=guests.get(group)?.id||0;section=2;render()
 }
 let listing=false,groupSearch='',listScroll=0
@@ -406,7 +427,7 @@ ${n===1||n===3?'<path stroke="#fff5d4" stroke-width="3.5" stroke-linecap="round"
 function mosaic(g,count){
 return '<span class="mosaic '+(g.people.length===1?'one':g.people.length>4?'crowd':'')+'">'+g.people.slice(0,9).map((_,i)=>portrait(g,i)).join('')+(count?'<span class="count">'+Math.min(99,count)+'</span>':'')+'</span>'
 }
-function groupList(){
+function groupList(){direct=null;
 closeSheet()
 if(!group){groupSearch='';listScroll=0}
 group=null;listing=true;seedRooms();render()
@@ -420,6 +441,7 @@ today.setDate(today.getDate()-1)
 return d>=today?t('昨天','Yesterday'):(d.getMonth()+1)+'/'+d.getDate()
 }
 function recent(g){
+if(dmCount(g,dmSelf(g)))return t('[私聊] 有新消息','[Private] New message')
 if(hosts.get(g)?.pending.size)return t('[入群申请] 点击进入审核','[Join request] Open to review')
 let [i,x,,q,event]=g.chat.at(-1)||[]
 if(!g.chat.length)return t('邀请朋友，一起计划旅行','Invite friends to plan your trip')
@@ -431,7 +453,7 @@ return g.people[i]+' · '+(event?.photo?(media?(isClip(media)?t('[视频]','[Vid
 function roomRows(){
 let rows=rooms().map((g,i)=>({g,i,time:g.chat.at(-1)?.[2]||g.created||0})).filter(({g})=>[g.name,...g.people].some(x=>x.toLowerCase().includes(groupSearch.toLowerCase().trim()))).sort((a,b)=>b.time-a.time||b.i-a.i)
 return rows.map(({g,i,time})=>{
-let unread=Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
+let unread=dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
 return act(mosaic(g,unread)+'<span class="roomDetails"><span><b>'+esc(g.name)+'</b><span class="amount">('+g.people.length+')</span><time>'+relativeDay(time)+'</time></span><span class="snippet">'+esc(recent(g))+'</span></span>','enterGroup('+i+')','roomRow')
 }).join('')||'<center class="muted" style="margin:40px">'+t('没有匹配的群或成员','No group or member found')+'</center>'
 }
@@ -469,7 +491,7 @@ function namesOf(a){return a.map(i=>group.people[i]).join(t('、',', '))}
 function counts(o){return [0,1,2].map(v=>group.people.flatMap((_,i)=>o.votes[i]===v?[i]:[]))}
 function crewPage(){
 let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
-return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回同行群','Back to groups'))}<div><h2>${esc(g.name)} · ${g.people.length}</h2><small>${g.demo?t('示例群 · ','Sample · '):''}${live(g)?t('在线会话','Live session'):t('同机轮流体验','One device')}</small></div>${btn('people','tab(2);membersSheet()',t('群成员','Members'))}</header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
+return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回同行群','Back to groups'))}<div><h2>${esc(g.name)} · ${g.people.length}</h2><small>${g.demo?t('示例群 · ','Sample · '):''}${live(g)?t('在线会话','Live session'):t('同机轮流体验','One device')}</small></div><span class="memberOpener">${btn('people','tab(2);membersSheet()',t('群成员','Members'))}<span id="dmBadge" class="readMark">${dmCount(g,person)||''}</span></span></header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
 <div class="board">${section===4?'':onlineBar(g)}${chat||section===1||section===4||live(g)?'':'<small>'+t('当前身份 · 点昵称换人','Tap to switch participant')+'</small><div class="members">'+g.people.map((x,i)=>act(face(i)+esc(x)+(i===0?t(' · 组织者',' · Host'):''),`person=${i};render()`,person===i?'active':'')).join('')+'</div>'}
 ${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${section===4?t('选中即共享至群聊 · 视频限 10 MB · 刷新清空','Shared to chat on selection · 10 MB per clip · Temporary'):t('临时群 · 刷新清空 · 不共享私聊和安全状态','Temporary · Refresh clears data · Private chats excluded')}</footer>`}</section>`
 }
@@ -709,8 +731,137 @@ let opts=[['camera',t('图片/视频','Media'),'chooseMedia()'],['check',t('投�
 if(!guests.has(group))opts.push(['plus',t('邀请','Invite'),'invite()'])
 modal(t('群工具','Group tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。图片和视频会同步到回忆，刷新清空。','Tap a message to reply. Media syncs to the album. Save before refreshing.')+'</small>')
 }
+// Direct conversations live outside the serialized group object.
+let direct=null
+const inboxes=new WeakMap()
+const dmSelf=g=>guests.get(g)?.id??0
+function mail(g){
+let key=live(g)||g
+if(!inboxes.has(key))inboxes.set(key,new Map())
+return inboxes.get(key)
+}
+function dialog(g,me,other){
+let key=[me,other].sort((a,b)=>a-b).join('-'),box=mail(g)
+if(!box.has(key))box.set(key,{messages:[],draft:{},unread:{}})
+return box.get(key)
+}
+function dmCount(g,me){
+return [...mail(g).values()].reduce((n,b)=>n+(b.unread[me]||0),0)
+}
 function membersSheet(){
-modal(t('群成员','Members'),group.people.map((x,i)=>'<div class="between"><div class="row">'+face(i)+esc(x)+'</div>'+act('@','mention('+i+')','chip')+(!live(group)?act(t('切换体验','Switch'),'closeSheet();person='+i+';render()','outline'):'')+'</div>').join(''))
+let g=group
+let pending=hosts.get(g)?.pending.size
+modal(t('群成员','Members')+' · '+g.people.length,`<div class="roster">${act('<span>'+icon('plus',23)+'</span>'+t('添加群成员','Add members')+(pending?'<b class="readMark">'+pending+'</b>':''),'inviteMember()','rosterAdd')}
+${g.people.map((name,i)=>{
+let self=i===person,newCount=self?0:dialog(g,person,i).unread[person]
+let sub=[i===0?t('群主','Host'):'',self?t('我','Me'):live(g)?online(g,i)?t('在线','Online'):t('离线','Offline'):''].filter(Boolean).join(' · ')
+return `<button class="memberEntry" ${self?'disabled':'onclick="openDirect('+i+')"'}>${face(i)}<span class="name">${esc(name)}${sub?'<small>'+sub+'</small>':''}</span>${newCount?'<span class="readMark">'+newCount+'</span>':''}${self?'':'<span class="dmLink">'+icon('chat',15)+t('私聊','Message')+'</span>'}</button>`
+}).join('')}</div>`+(!live(g)?act(t('切换体验身份','Switch demo member'),'switchIdentity()','bare muted'):''))
+}
+function switchIdentity(){
+modal(t('切换体验身份','Switch demo member'),group.people.map((x,i)=>act(face(i)+esc(x),'closeSheet();person='+i+';render()','outline')).join(''))
+}
+function inviteMember(){
+if(!guests.has(group))return invite()
+let r=guests.get(group)
+if(!r.c.open||!r.share||Date.now()>=r.share.until)return tip(t('请群主重新生成邀请','Ask the host for a new invite'))
+let link=location.origin+location.pathname+'#join='+r.c.peer+'.'+r.share.key+'.'+Number(en)+'.'+inviteName(group.name)
+modal(t('添加群成员','Add members'),'<div class="passCard"><h2>'+esc(group.name)+'</h2><div class="qr">'+qrFor(link).createSvgTag(5,20)+'</div><small>'+t('群主确认后加入','Requires host approval')+'</small></div><input hidden readonly id="inviteURL" onclick="this.select()" value="'+esc(link)+'">'+act(t('分享给朋友','Share with friends'),'shareInvite()')+act(t('复制链接','Copy link'),'copyInvite()','outline'))
+}
+function online(g,i){
+let h=hosts.get(g),r=guests.get(g)
+if(h)return [...h.members].some(([c,id])=>c.open&&id===i)
+if(r)return r.c.open&&(i===0||r.roster.has(i))
+return true
+}
+function directChannel(g,i){
+let h=hosts.get(g),r=guests.get(g)
+return h?[...h.members].find(([c,id])=>id===i&&c.open)?.[0]:i===0?r?.c:r?.links.get(i)
+}
+function openDirect(i){
+if(person===i)return
+closeSheet();direct=i;render()
+let r=guests.get(group)
+if(r&&i!==0&&online(group,i)&&!r.links.get(i)?.open)connectDirect(group,i)
+}
+function leaveDirect(){direct=null;render();membersSheet()}
+function dmPage(){
+let g=group,b=dialog(g,person,direct),name=esc(g.people[direct])
+b.unread[person]=0
+let state=!live(g)?t('同机模拟 · 切换身份可见','Shared-device demo'):!online(g,direct)?t('对方离线','Offline'):directChannel(g,direct)?.open?t('在线','Online'):t('正在连接…','Connecting…')
+return `<section class="crew talking"><header>${btn('back','leaveDirect()',t('返回成员','Back to members'))}<div class="dmTitle"><h2>${name}</h2><small>${t('私聊','Direct')} · ${state}</small></div>${face(direct)}</header>
+<div class="board" id="dmBoard"><div class="dmTip">${t('消息不会发到群聊，刷新页面后清空','Not shared with the group. Refresh clears messages.')}</div>
+${b.messages.map(m=>`<div class="chatline ${m.from===person?'mine':''}">${face(m.from)}<div class="words"><small>${chatTime(m.time)}</small><div class="bubble">${esc(m.body)}</div></div></div>`).join('')||'<div class="dmEmpty">'+face(direct)+'<h3>'+name+'</h3><small>'+t('发条消息，打个招呼吧','Send a message to say hello')+'</small></div>'}</div>
+<div class="chatbar"><form class="dmForm" onsubmit="event.preventDefault();sendDirect()"><textarea rows="1" maxlength="500" id="dmText" placeholder="${t('发私聊消息…','Private message…')}" oninput="saveDmText()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendDirect()}">${esc(b.draft[person]||'')}</textarea><button class="primary">${t('发送','Send')}</button></form></div></section>`
+}
+function saveDmText(){
+let el=$('dmText')
+dialog(group,person,direct).draft[person]=el.value
+el.style.height='0px';el.style.height=Math.max(44,el.scrollHeight+2)+'px'
+}
+function dmRefresh(g){
+if(group!==g)return
+if(direct!==null){
+let focused=document.activeElement===$('dmText'),start=$('dmText')?.selectionStart,end=$('dmText')?.selectionEnd
+render()
+if(focused){$('dmText').focus();$('dmText').setSelectionRange(start,end)}
+}else{
+let badge=$('dmBadge')
+if(badge)badge.textContent=dmCount(g,person)||''
+if(document.querySelector('.roster'))membersSheet()
+}
+}
+function sendDirect(){
+let body=val('dmText')
+if(!body)return
+let b=dialog(group,person,direct)
+if(live(group)){
+let c=directChannel(group,direct)
+if(!online(group,direct)||!c?.open){
+if(online(group,direct))connectDirect(group,direct)
+return tip(t('尚未连接，消息未发送，草稿已保留','Not connected. Draft kept.'))
+}
+c.send(JSON.stringify({type:'dm',body}))
+}
+b.messages.push({body,from:person,time:Date.now()});b.draft[person]=''
+render();$('dmText').focus()
+}
+function receiveDirect(g,i,body){
+if(!textOK(body,500)||!body.trim()||!online(g,i))return
+let me=dmSelf(g),b=dialog(g,me,i)
+b.messages.push({body,from:i,time:Date.now()})
+if(group!==g||direct!==i){b.unread[me]=(b.unread[me]||0)+1;tip(t('收到一条私聊消息','New direct message'))}
+dmRefresh(g)
+}
+function publishRoster(g,h){
+if(hosts.get(g)!==h)return
+const roster=[...h.members].filter(([c])=>c.open).map(([c,id])=>[id,c.peer])
+for(let [c] of h.members)if(c.open)c.send(JSON.stringify({type:'members',roster,key:h.key,until:h.until}))
+}
+// Guest-to-guest messages use a separate direct WebRTC channel, never the group broadcast.
+function connectDirect(g,i){
+let r=guests.get(g)
+if(!r?.roster.has(i)||!r.c.open||r.links.has(i))return
+let c=r.peer.connect(r.roster.get(i),{reliable:true,metadata:{direct:true}})
+if(c)bindDirect(g,c)
+}
+function bindDirect(g,c){
+let r=guests.get(g),i=r&&[...r.roster].find(([id,peer])=>peer===c.peer&&id!==r.id)?.[0]
+if(!i||!r.c.open||!c.metadata?.direct){c.close();return}
+let prior=r.links.get(i)
+if(prior){
+if(prior.open||prior.connectionId<c.connectionId){c.close();return}
+prior.close()
+}
+r.links.set(i,c)
+c.on('open',()=>dmRefresh(g))
+c.on('data',raw=>{
+if(r.links.get(i)!==c||!r.c.open||r.roster.get(i)!==c.peer||!textOK(raw,4096))return
+try{let m=JSON.parse(raw);if(m.type==='dm')receiveDirect(g,i,m.body)}catch{}
+})
+let drop=()=>{if(r.links.get(i)===c){r.links.delete(i);dmRefresh(g)}}
+c.on('close',drop);c.on('error',drop)
+setTimeout(()=>{if(!c.open){drop();c.close()}},12000)
 }
 function chatHelper(){
 let p=group.p,plan=group.plans.at(-1)
@@ -811,6 +962,7 @@ function render(){
 finishRecording(true);stopPlayback();endSpeech(true)
 document.title=t('banban · 伴伴','banban · Travel assistant')
 if(listing){$('app').innerHTML=listPage();$('roomRows').scrollTop=listScroll;return}
+if(group&&direct!==null){$('app').innerHTML=dmPage();saveDmText();$('dmBoard').scrollTop=$('dmBoard').scrollHeight;return}
 if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
 wireGroupMic();updateComposer();readBottom()
 let board=document.querySelector('.board')
@@ -933,6 +1085,7 @@ function refreshGroup(g){
 if(recording?.g===g){recording.pending=true;return}
 if(listing&&$('roomRows')){$('roomRows').innerHTML=roomRows();return}
 if(g!==group)return
+if(direct!==null)return dmRefresh(g)
 let board=document.querySelector('.board'),top=board?.scrollTop||0,n=$('note')?.value,focused=document.activeElement===$('note'),start=$('note')?.selectionStart,end=$('note')?.selectionEnd,nearEnd=section===2&&board&&board.scrollHeight-board.clientHeight-top<85
 render()
 if($('note')&&n){$('note').value=n;if(focused)$('note').focus()}
@@ -985,6 +1138,8 @@ ${act(icon('share',18)+t('分享给朋友','Share with friends'),'shareInvite()'
 <div class="between">${act(t('结束共享','End sharing'),'stopHost()','bare muted')}${act(t('进入群聊','Open chat'),'closeSheet();tab(2)','soft')}</div></div>`)
 }
 function activeInvite(){
+let guest=guests.get(group)
+if(guest){if(guest.c.open&&guest.share?.until>Date.now())return guest.share;tip(t('邀请已过期','Invite expired'));return false}
 let h=hosts.get(group)
 if(!h?.ready||Date.now()>=h.until){invite();return false}
 return h
@@ -1033,7 +1188,7 @@ let h=hosts.get(group)
 if(!h.peer.open){stopHost();startHost();return}
 h.pending.forEach((v,c)=>{if(c.open)c.send('{"type":"reject"}')})
 h.pending.clear();h.key=token();h.ready=true;h.retry=false
-setExpiry(group,h);showHost(group)
+setExpiry(group,h);publishRoster(group,h);showHost(group)
 }
 function setExpiry(g,h){
 clearTimeout(h.timer)
@@ -1052,7 +1207,7 @@ peer.on('error',()=>{h.status=t('连接失败，请结束共享并重试','Conne
 peer.on('disconnected',()=>{h.ready=false;h.retry=true;h.status=t('邀请连接中断','Invite service offline');showHost(g)})
 peer.on('connection',c=>{
 const timeout=setTimeout(()=>{if(!h.members.has(c))c.close()},90000)
-c.on('close',()=>{clearTimeout(timeout);h.pending.delete(c);h.members.delete(c);showHost(g)})
+c.on('close',()=>{clearTimeout(timeout);h.pending.delete(c);h.members.delete(c);publishRoster(g,h);showHost(g)})
 c.on('data',raw=>{
 try{
 if(!textOK(raw,14000000))return
@@ -1062,6 +1217,7 @@ if(type!=='join'||key!==h.key||Date.now()>=h.until||!textOK(name,14)||!name.trim
 h.pending.set(c,{name});showHost(g);if(g===group&&!$('inv'))tip(t('有入群申请，请打开邀请同行','Open Invite to review a request'));return
 }
 let who=h.members.get(c)
+if(type==='dm'){receiveDirect(g,who,JSON.parse(raw).body);return}
 if(type==='chat'&&textOK(data?.body)&&data.body.trim())addChat(g,who,data.body,data.quote)
 else if(type==='audio'&&validVoice(data?.voice))addChat(g,who,t('[语音]','[Voice]'),data.quote,{voice:{src:data.voice.src,seconds:data.voice.seconds}})
 else if(type==='vote'&&g.p&&data.poll===g.p.id&&Number.isInteger(data.i)&&g.p.ideas[data.i]?.name===data.name&&[0,1,2,null].includes(data.v)){
@@ -1084,7 +1240,7 @@ let h=hosts.get(group),[c,v]=[...h.pending][i]||[]
 if(!c)return
 h.pending.delete(c)
 if(!ok||!c.open||group.people.includes(v.name)||Date.now()>h.until)c.send('{"type":"reject"}')
-else {let id=group.people.push(v.name)-1;h.members.set(c,id);syncGroup(group)}
+else {let id=group.people.push(v.name)-1;h.members.set(c,id);syncGroup(group);publishRoster(group,h)}
 showHost(group)
 }
 const invitation=location.hash.match(/^#join=(bb-[a-f0-9]{32})\.([a-f0-9]{32})\.([01])(?:\.([A-Za-z0-9_-]{1,160}))?$/)
@@ -1114,6 +1270,14 @@ c.on('close',()=>{if(received){peer.destroy();refreshGroup(g)}else fail()})
 c.on('data',raw=>{
 try{
 let data=JSON.parse(raw)
+if(received&&data.type==='dm')return receiveDirect(g,0,data.body)
+if(received&&data.type==='members'){
+let r=guests.get(g)
+r.roster=new Map(data.roster)
+if(/^[a-f0-9]{32}$/.test(data.key))r.share={key:data.key,until:data.until}
+for(let [i,link] of r.links)if(r.roster.get(i)!==link.peer)link.close()
+dmRefresh(g);return
+}
 if(data.type==='reject')return fail()
 if(data.type==='full')return tip(t('相册空间不足','Album full'))
 if(data.type==='state')data.g.photos=data.g.photos.map(p=>p.src?p:g.photos?.find(x=>x.id===p.id))
@@ -1121,7 +1285,7 @@ if(data.type!=='state'||!Number.isInteger(data.id)||!validGroup(data.g))return
 Object.assign(g,data.g)
 if(!received){
 if(joining!==peer)return
-received=true;joining=null;guests.set(g,{c,id:data.id});rooms().push(g);enterGroup(rooms().length-1)
+received=true;joining=null;guests.set(g,{c,id:data.id,peer,roster:new Map(),links:new Map()});peer.on('connection',link=>bindDirect(g,link));rooms().push(g);enterGroup(rooms().length-1)
 }else refreshGroup(g)
 }catch{}
 })
