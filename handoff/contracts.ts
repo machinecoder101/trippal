@@ -79,8 +79,8 @@ export type GroupCard = Resource & {
 export interface GroupAssistantRoutes {
  'POST /groups/:id/assistant':Route<{sourceMessageId:ID},GroupCard>
  'GET /groups/:id/assistant/:card':Route<void,GroupCard>
- 'POST /groups/:id/assistant/:card/handoff':Route<{confirmCopy:true},{privateThreadId:ID}>
- 'PUT /me/navigation':Route<{pinnedGroupId:ID|null; resumeEnabled:boolean},Resource>
+ 'POST /groups/:id/assistant/:card/handoff':Route<{confirmCopy:true},{privateTaskId:ID}>
+ 'PUT /me/navigation':Route<{pinnedGroupId:ID|null; saveGroupData:boolean},Resource>
 }
 
 // V1.2. First-party adapter for account.js. Keep provider credentials server-side.
