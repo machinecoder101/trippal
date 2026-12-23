@@ -66,3 +66,19 @@ export type Event = { cursor:string; eventId:ID; at:UTC } & (
  | {kind:'message'; channel:Channel; value:Resource & Message; senderId:ID}
  | {kind:'group'|'ledger'|'poll'; groupId:ID; revision:number}
 )
+
+// V1.1. The server derives the caller from the authenticated session.
+// Only explicitly addressed group messages can create an assistant card.
+export type GroupIntent = 'poll'|'plans'|'expense'|'balances'|'private_call'|'private_safety'|'help'
+export type GroupCard = Resource & {
+  groupId:ID; sourceMessageId:ID; actor:'banban'; intent:GroupIntent
+  status:'draft'|'ready'|'closed'|'unavailable'
+  audience:'group'; resourceId?:ID; summary:string
+  actionFor:'host'|'requester'|'member'
+}
+export interface GroupAssistantRoutes {
+ 'POST /groups/:id/assistant':Route<{sourceMessageId:ID},GroupCard>
+ 'GET /groups/:id/assistant/:card':Route<void,GroupCard>
+ 'POST /groups/:id/assistant/:card/handoff':Route<{confirmCopy:true},{privateThreadId:ID}>
+ 'PUT /me/navigation':Route<{pinnedGroupId:ID|null; resumeEnabled:boolean},Resource>
+}
