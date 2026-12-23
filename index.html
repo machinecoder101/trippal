@@ -54,10 +54,11 @@ footer{text-align:center;color:#828986;padding:10px 8px calc(12px + env(safe-are
 @media(max-width:700px){header{padding:11px 10px}header .row{gap:2px}.brand{font-size:18px}header .chip{font-size:13px;padding:6px 9px}h1{font-size:25px}.empty{padding-bottom:18px}.landing{gap:29px}.suggest{font-size:14px;padding:14px 1px;gap:6px}.composer{width:calc(100% - 26px)}.inner{padding-top:10px}.reply{gap:7px}.reply .plane{width:23px}.actions button{font-size:13px}.tools{gap:5px}.tools .chip{padding:6px 8px}}
 @media(max-height:650px){.landing{gap:10px}.landing .plane{height:54px}.suggest{padding:9px 1px}}
 #app{background:radial-gradient(ellipse at 86% 12%,#e2f6ff 0,transparent 50%),linear-gradient(158deg,#e3eaff,#f5f8ff 54%,#f8f9fd 85%);color:#1d2536}
-header{background:transparent;display:grid;grid-template-columns:1fr auto 1fr;padding:16px 24px}
+header{background:transparent;display:flex;padding:16px 24px}
 header>button:first-child{justify-self:start}
 header>.row{justify-self:end;gap:0}
-header .brand{font-size:19px;letter-spacing:-.4px}
+#app>header .bare{min-width:44px;min-height:44px}
+.drawer .brand{display:flex;align-items:center;min-height:44px}
 header .bare:hover{background:#ffffff80}
 .primary{background:#296aff}.primary:hover{background:#1b55df}.soft,.enabled{color:#235edb;background:#e7efff}
 .landing{width:min(700px,calc(100% - 42px));margin:0 auto;text-align:left;align-items:flex-start;gap:0}
@@ -97,7 +98,7 @@ header .bare:hover{background:#ffffff80}
 #stream{min-height:0}
 footer{color:#7b8496}
 @media(max-width:700px){
-header{padding:10px 8px}header .brand{font-size:18px}
+header{padding:10px 8px}
 .empty{padding-top:clamp(24px,9vh,90px)}
 .welcome{display:block;margin-bottom:22px}
 .welcome h1{font-size:25px}.welcome p{font-size:15px}
@@ -346,7 +347,7 @@ const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label
 function change(v){en=v;document.documentElement.lang=en?'en':'zh-CN';openChat()}
 function openChat(i){direct=null;group=null;listing=false;removePhoto();batch=0;closeSheet();thread=list()[i];draft='';$('toast').textContent='';render()}
 function menu(){
-modal('banban',act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
+modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,act(icon('new')+t('新对话','New chat'),'openChat()','bare')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'<small>'+t('最近对话','Recent chats')+'</small>'+ (list().map((x,i)=>act(icon('chat',17)+esc(x.log[0].text.slice(0,34)),`openChat(${i})`,'bare')).join('')||'<small>'+t('还没有对话','No conversations yet')+'</small>'))
 $('overlay').className='drawer'
 }
 function settings(){closeSheet();modal(t('守护设置','Safety settings'),safety())}
@@ -987,7 +988,7 @@ board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)
 }
 return}
 let start=!thread
-$('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('banban'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
 (start?welcome():`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${m.attachment?'<img alt="Photo" src="'+m.attachment+'">':''}${esc(m.text)}</div>`:`<div class="msg reply">${avatar()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
 composer()
 setupBar();if($('stream'))$('stream').scrollTop=$('stream').scrollHeight

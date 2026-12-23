@@ -1,14 +1,14 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>banban · 设计交付</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;max-width:1390px;padding:4vw;color:#1d2536;background:linear-gradient(145deg,#e3eaff,#f5f8ff 580px);font:16px/1.6 system-ui,sans-serif}header,nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(28px,4vw,52px);letter-spacing:-1px;margin:0}h2{margin:44px 0 16px}a{color:#205acd;text-decoration:none}main,section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(258px,100%),1fr));gap:24px}article,figure{margin:0;padding:18px;background:white;border-radius:22px;box-shadow:0 10px 22px #18305f08}img{display:block;width:100%;border-radius:14px}figcaption{margin-bottom:12px;font-weight:600}figure:last-child{grid-column:1/-1}small{color:#506487}p{color:#536178}article{display:flex;flex-direction:column;align-items:start}article p{flex:1}b{font-size:20px;margin-top:12px}span{color:white;background:#296aff;padding:9px 16px;border-radius:30px;font-size:14px}article:last-child span{background:#087850}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1390px;padding:4vw;color:#1d2536;background:linear-gradient(145deg,#e3eaff,#f5f8ff 580px);font:16px/1.6 system-ui,sans-serif}header,nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(28px,4vw,52px);letter-spacing:-1px;margin:0}h2{margin:44px 0 16px}a{color:#205acd;text-decoration:none}main,section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(258px,100%),1fr));gap:24px}article,figure{margin:0;padding:18px;background:white;border-radius:22px;box-shadow:0 10px 22px #18305f08}img{display:block;width:100%;border-radius:14px}figcaption{margin-bottom:12px;font-weight:600}figure:nth-child(13){grid-column:1/-1;order:1}small{color:#506487}p{color:#536178}article{display:flex;flex-direction:column;align-items:start}article p{flex:1}b{font-size:20px;margin-top:12px}span{color:white;background:#296aff;padding:9px 16px;border-radius:30px;font-size:14px}article:last-child span{background:#087850}
 </style>
 <header><h1>banban · 伴伴</h1><nav><a href="../index.html">打开交互页面 ↗</a><a href="../design.md">开发规范</a><a href="contracts.ts">接口约定</a></nav></header>
 <p>旅行助理　/　移动端与桌面端　/　V1.0</p>
 <h2>核心页面</h2><main></main>
 <h2>服务接入后的组件状态</h2><p>由服务端事件驱动。花括号内为动态字段，按钮标注下一步操作。</p><section></section>
 <script>
-let names=['首页','同行群 · 首次进入','创建同行群','群聊','发起投票','账本','新增支出','回忆','守护设置','通话核对','自行拨号','英文首页','桌面首页']
-'home groups create chat poll ledger expense album safety call number en desktop'.split(' ').forEach((x,i)=>{
+let names=['首页','同行群 · 首次进入','创建同行群','群聊','发起投票','账本','新增支出','回忆','守护设置','通话核对','自行拨号','英文首页','桌面首页','左侧菜单']
+'home groups create chat poll ledger expense album safety call number en desktop menu'.split(' ').forEach((x,i)=>{
 let n=String(i+1).padStart(2,'0'),src='screens/'+n+'-'+x+'.png'
 document.querySelector('main').innerHTML+='<figure><figcaption>'+n+'　'+names[i]+'</figcaption><a href="'+src+'"><img alt="'+names[i]+'" src="'+src+'"></a></figure>'
 })
