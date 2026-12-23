@@ -236,6 +236,15 @@ header{padding:10px 8px}header .brand{font-size:18px}
 #inv .primary{font-size:16px;padding:11px}
 #inv .outline{padding:10px 4px}
 #inv .paper{margin:0;overflow-wrap:anywhere}
+#groupHold{flex:1;min-width:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;height:44px;border:1px solid #e4e9f2;border-radius:13px;font-size:16px;font-weight:600;background:white}
+#groupHold.listening{background:#d9e8ff;color:#1954b9}
+#groupHold.canceling{background:#ffe6e7;color:#ac2534}
+#recHint{position:fixed;left:50%;bottom:145px;transform:translateX(-50%);background:#182639e6;color:white;padding:15px 23px;border-radius:20px;white-space:nowrap;pointer-events:none}
+#groupMode svg{width:27px;height:27px}
+.audioClip{display:flex;align-items:center;gap:10px;min-width:90px;justify-content:space-between}
+.speaking .audioClip{color:#1565f1}
+.speaking .audioClip svg{animation:voicePulse .7s alternate infinite}
+@keyframes voicePulse{to{opacity:.32}}
 </style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="snow" cx=".4" cy=".3" r=".72"><stop stop-color="#fff"/><stop offset=".66" stop-color="#fffdf9"/><stop offset="1" stop-color="#b6d1fd"/></radialGradient>
 <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#80caff"/><stop offset=".56" stop-color="#4584ff"/><stop offset="1" stop-color="#1f48c4"/></linearGradient>
@@ -550,7 +559,8 @@ if(event?.plan){html+=chatCard(t('行程已确认 ›','Plan confirmed ›'),x,e
 if(event?.poll){html+=chatCard(t('群投票 ›','Group poll ›'),x,g.p?.title===x?g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'):t('本轮已结束','Poll closed'),'tab(0)');return}
 let media=event?.photo&&g.photos.find(p=>p.id===event.photo)
 let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?mediaPreview(media):t('内容已删除','Removed')):esc(x))
-html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+face(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
+if(event?.voice)body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+'<span class="audioClip">'+glyph('sound')+event.voice.seconds+'″</span>'
+html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+face(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,event?.voice?'playNote('+index+',this)':media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
 })
 if(g.p&&!g.chat.some(m=>m[4]?.poll&&m[1]===g.p.title))html+=chatCard(t('正在投票 ›','Open poll ›'),g.p.title,g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'),'tab(0)')
 return html
@@ -568,28 +578,128 @@ let s=group.chat[i][1]
 try{await navigator.clipboard.writeText(s);closeSheet();tip(t('已复制','Copied'))}catch{modal(t('复制文字','Copy text'),'<textarea readonly>'+esc(s)+'</textarea>')}
 }
 function findMessage(i){closeSheet();let el=$('line'+i);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}}
-function quoteMessage(i){closeSheet();draftForMember().quote=i;updateComposer();$('note').focus()}
+function quoteMessage(i){closeSheet();toggleChatVoice(false);draftForMember().quote=i;updateComposer();$('note').focus()}
 function mention(i){closeSheet();insertText('@'+group.people[i]+' ')}
 function insertText(x){
+if(draftForMember().voice)toggleChatVoice(false)
 let n=$('note');n.setRangeText(x,n.selectionStart,n.selectionEnd,'end');n.value=n.value.slice(0,300);updateComposer();n.focus()
 }
+let recording=null,playing=null
+function toggleChatVoice(on){
+if(recording)finishRecording(true)
+draftForMember().voice=on
+$('pickers').innerHTML=''
+updateComposer()
+if(!on)$('note').focus()
+}
+function validVoice(v){
+return v&&textOK(v.src,1500000)&&/^data:audio\/(webm|mp4|ogg);base64,[a-zA-Z0-9+/]+={0,2}$/.test(v.src)&&Number.isInteger(v.seconds)&&v.seconds>0&&v.seconds<=60
+}
+function playNote(i,button){
+const same=playing?.button===button
+stopPlayback()
+if(same)return
+let audio=new Audio(group.chat[i][4].voice.src)
+playing={audio,button};button.classList.add('speaking')
+audio.onended=stopPlayback
+audio.play().catch(()=>{if(playing?.audio===audio){stopPlayback();tip(t('当前浏览器无法播放此语音','Audio format not supported'))}})
+}
+function stopPlayback(){
+if(playing){playing.audio.pause();playing.button.classList.remove('speaking');playing=null}
+}
+function finishRecording(cancel){
+let r=recording
+if(!r)return
+recording=null;clearInterval(r.tick)
+r.cancel=cancel||r.cancel||!r.start
+r.duration=performance.now()-r.start
+if(r.rec?.state==='recording')r.rec.stop()
+r.stream?.getTracks().forEach(track=>track.stop())
+if($('groupHold')){$('groupHold').textContent=t('按住说话','Hold to talk');$('groupHold').className='';$('recHint').hidden=true}
+if(r.pending&&group===r.g)refreshGroup(r.g)
+}
+async function startRecording(e){
+if(recording||e.button!==0)return
+e.preventDefault()
+if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return tip(t('此浏览器不支持语音，请使用文字','Recording unavailable. Type instead.'))
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，无法发送','Disconnected'))
+stopPlayback()
+let el=e.currentTarget
+el.setPointerCapture(e.pointerId)
+let r=recording={g:group,who:person,y:e.clientY,id:e.pointerId,d:draftForMember(),cancel:false}
+el.textContent=t('正在开启麦克风…','Opening mic…')
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true})
+if(recording!==r){stream.getTracks().forEach(track=>track.stop());return}
+r.stream=stream
+let rec=r.rec=new MediaRecorder(stream,{audioBitsPerSecond:32000}),parts=[]
+rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+rec.onerror=()=>{r.cancel=true;if(recording===r)finishRecording(true);tip(t('录音失败','Recording failed'))}
+rec.onstop=()=>{
+if(r.cancel||r.g!==group||r.who!==person)return
+if(r.duration<450||!parts.length)return tip(t('说话时间太短','Hold longer to record'))
+let reader=new FileReader()
+reader.onload=()=>{
+if(r.g!==group||r.who!==person)return
+let voice={src:reader.result,seconds:Math.min(60,Math.ceil(r.duration/1000))}
+if(!validVoice(voice))return tip(t('录音过大或格式不支持','Unsupported or oversized audio'))
+if(!sendAction('audio',{voice,quote:r.d.quote}))addChat(group,person,t('[语音]','[Voice]'),r.d.quote,{voice})
+r.d.quote=null;render()
+}
+reader.readAsDataURL(new Blob(parts,{type:rec.mimeType.split(';')[0]}))
+}
+rec.start();r.start=performance.now()
+el.className='listening';el.textContent=t('松开发送','Release to send')
+$('recHint').hidden=false
+function tick(){
+if(recording!==r)return
+let left=60-Math.floor((performance.now()-r.start)/1000)
+$('recHint').textContent=r.cancel?t('松开取消发送','Release to cancel'):t('上滑取消 · ','Slide up to cancel · ')+left+'s'
+if(left<=0)finishRecording(false)
+}
+tick();r.tick=setInterval(tick,200)
+}catch{if(recording===r){finishRecording(true);tip(t('请允许麦克风权限后再试','Allow microphone access to record'))}}
+}
+function wireGroupMic(){
+let b=$('groupHold')
+b.oncontextmenu=e=>e.preventDefault()
+b.onpointerdown=startRecording
+b.onpointermove=e=>{
+let r=recording
+if(!r||r.id!==e.pointerId)return
+r.cancel=e.clientY<r.y-48
+if(r.start){b.className=r.cancel?'canceling':'listening';b.textContent=r.cancel?t('松开取消','Release to cancel'):t('松开发送','Release to send')}
+}
+b.onpointerup=e=>{if(recording?.id===e.pointerId)finishRecording(false)}
+b.onlostpointercapture=b.onpointercancel=e=>{if(recording?.id===e.pointerId)finishRecording(true)}
+}
+window.addEventListener('blur',()=>finishRecording(true))
+document.addEventListener('visibilitychange',()=>{if(document.hidden){finishRecording(true);stopPlayback()}})
+
 function updateComposer(){
 let n=$('note'),d=draftForMember()
 d.text=n.value;n.style.height='0px';n.style.height=Math.max(n.scrollHeight+2,44)+'px'
-$('groupSend').hidden=!d.text.trim()
-$('groupPlus').hidden=!!d.text.trim()
+n.hidden=!!d.voice
+$('groupHold').hidden=!d.voice
+$('groupMode').innerHTML=glyph(d.voice?'keyboard':'sound')
+$('groupMode').setAttribute('aria-label',d.voice?t('切换键盘','Keyboard'):t('切换语音','Voice'))
+$('groupSend').hidden=!!d.voice||!d.text.trim()
+$('groupPlus').hidden=!$('groupSend').hidden
 $('quoteLine').innerHTML=d.quote==null?'':'<span class="chatquote">'+esc(quoted(d.quote))+'</span>'+act(icon('close',16),'draftForMember().quote=null;updateComposer()','bare')
 }
 function chatBar(){
 let d=draftForMember()
 return `<button id="jumpChat" hidden onclick="readBottom()">${t('新消息 ↓','New messages ↓')}</button><div class="chatbar"><div class="between" id="quoteLine"></div><form onsubmit="event.preventDefault();postNote()">
-<button type="button" class="round" aria-label="${t('群助手','Group assistant')}" onclick="chatHelper()">${avatar()}</button>
+<button type="button" id="groupMode" class="round" onclick="toggleChatVoice(!draftForMember().voice)"></button>
+<button type="button" id="groupHold" hidden>${t('按住说话','Hold to talk')}</button>
+<span id="recHint" role="status" hidden></span>
 <textarea rows="1" maxlength="300" id="note" aria-label="${t('群消息','Group message')}" placeholder="${t('发群消息…','Message group…')}" oninput="updateComposer()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();postNote()}">${esc(d.text)}</textarea>
 <button type="button" aria-label="${t('表情','Emoji')}" class="round" onclick="emojiPanel()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 6 8 0M9 9v1m6-1v1"/></svg></button>
 <button type="button" aria-label="${t('群工具','Group tools')}" id="groupPlus" class="round" onclick="chatTools()">${glyph('plus')}</button>
 <button class="primary" id="groupSend">${t('发送','Send')}</button></form><div id="pickers"></div></div>`
 }
 function emojiPanel(){
+if(draftForMember().voice)toggleChatVoice(false)
 let x=$('pickers')
 x.innerHTML=x.innerHTML?'':'<div class="picker">'+['😀','🥰','😂','😅','🥳','🤔','😋','🥹','👍','👌','❤️','👏','🙏','🎉','📍','✈️'].map(e=>act(e,"insertText('"+e+"')",'')).join('')+'</div>'
 readBottom()
@@ -698,11 +808,11 @@ function composer(){return `<div class="dock"><div class="tools">${act(icon('pho
 <button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
 <button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
 function render(){
-endSpeech(true)
+finishRecording(true);stopPlayback();endSpeech(true)
 document.title=t('banban · 伴伴','banban · Travel assistant')
 if(listing){$('app').innerHTML=listPage();$('roomRows').scrollTop=listScroll;return}
 if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
-updateComposer();readBottom()
+wireGroupMic();updateComposer();readBottom()
 let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }else document.querySelector('.members .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -820,6 +930,7 @@ c.sentMedia=new Set(g.photos.map(p=>p.id))
 }
 }
 function refreshGroup(g){
+if(recording?.g===g){recording.pending=true;return}
 if(listing&&$('roomRows')){$('roomRows').innerHTML=roomRows();return}
 if(g!==group)return
 let board=document.querySelector('.board'),top=board?.scrollTop||0,n=$('note')?.value,focused=document.activeElement===$('note'),start=$('note')?.selectionStart,end=$('note')?.selectionEnd,nearEnd=section===2&&board&&board.scrollHeight-board.clientHeight-top<85
@@ -952,6 +1063,7 @@ h.pending.set(c,{name});showHost(g);if(g===group&&!$('inv'))tip(t('有入群申�
 }
 let who=h.members.get(c)
 if(type==='chat'&&textOK(data?.body)&&data.body.trim())addChat(g,who,data.body,data.quote)
+else if(type==='audio'&&validVoice(data?.voice))addChat(g,who,t('[语音]','[Voice]'),data.quote,{voice:{src:data.voice.src,seconds:data.voice.seconds}})
 else if(type==='vote'&&g.p&&data.poll===g.p.id&&Number.isInteger(data.i)&&g.p.ideas[data.i]?.name===data.name&&[0,1,2,null].includes(data.v)){
 if(data.v===null)delete g.p.ideas[data.i].votes[who];else g.p.ideas[data.i].votes[who]=data.v
 }else if(type==='idea'&&g.p&&data.poll===g.p.id&&textOK(data.name,50)&&textOK(data.info,100))g.p.ideas.push({name:data.name,info:data.info,votes:{}})
@@ -1017,7 +1129,7 @@ received=true;joining=null;guests.set(g,{c,id:data.id});rooms().push(g);enterGro
 }
 function validGroup(g){
 let idx=i=>Number.isInteger(i)&&i>=0&&i<g.people.length
-return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x,tm,q,ev])=>idx(i)&&textOK(x)&&(q==null||Number.isInteger(q))&&(!ev?.plan||textOK(ev.plan)))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author))
+return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x,tm,q,ev])=>idx(i)&&textOK(x)&&(q==null||Number.isInteger(q))&&(!ev?.voice||validVoice(ev.voice))&&(!ev?.plan||textOK(ev.plan)))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author))
 }
 const currencies=['THB','CNY','USD','EUR','HKD','SGD','GBP']
 const money=(n,c)=>c+' '+(n/100).toFixed(2)
