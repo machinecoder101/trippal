@@ -11,3 +11,9 @@
 [登录入口](index.html#login) · [账号开发说明](handoff/auth.md) · [账号界面](handoff/index.html#identity)
 
 手机号是唯一登录方式，也可点击「跳过注册，直接体验」或打开 #guest 进入游客模式。当前公开页面没有接入短信服务，登录后的完整设计请查看 handoff/index.html。启用前按 handoff/auth.md 接入服务端认证与业务权限校验。
+
+## 项目资料
+
+- [30 天用户验证与获客执行手册（PDF）](output/pdf/banban-30-day-plan.pdf) 包含赴日旅客试点计划、每周清单和指标复盘表。下载后可在支持表单的 PDF 阅读器中勾选。
+- [手册生成脚本](scripts/build_30_day_plan.py) 使用 macOS 的 STHeiti 字体，依赖 Python、reportlab 和 pypdf。从仓库根目录运行 `python3 scripts/build_30_day_plan.py` 会覆盖手册，请先另存已填写的副本。
+- 历史设计交付包包括 [v1](banban-design-v1.zip)、[v1.1](banban-design-v1.1.zip)、[v1.2](banban-design-v1.2.zip)、[v1.3](banban-design-v1.3.zip)、[v1.4](banban-design-v1.4.zip) 和 [v1.5](banban-design-v1.5.zip)。当前开发请以主分支源码和 handoff 目录为准。
