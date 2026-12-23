@@ -120,9 +120,6 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .paper{padding:16px;background:white;border-radius:20px;box-shadow:0 4px 18px #1d478609;margin-bottom:12px}
 .crew .mascot{width:38px;height:38px}
 .crew .chip{font-size:13px;padding:6px 10px}
-.crew .members{display:flex;gap:7px;overflow:auto;padding:10px 0 13px}
-.members button{white-space:nowrap;display:flex;align-items:center;gap:5px;border-radius:20px;background:white;padding:4px 10px 4px 4px;border:1px solid transparent;font-size:13px}
-.members .active{border-color:#3274fb;color:#1857d5}
 .face{display:inline-grid;place-items:center;border-radius:50%;width:29px;height:29px;color:#263c64;font-weight:600;flex:none;font-size:13px}
 .vote{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
 .vote button{padding:7px 0;border-radius:10px;font-size:13px;background:#f4f6fa;color:#586378}
@@ -225,7 +222,6 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .mosaic .count{position:absolute;right:-7px;top:-6px;min-width:20px;height:20px;border-radius:12px;border:2px solid white;background:#fc5056;font:600 11px/16px Arial;text-align:center;color:white;padding:0 4px}
 .crew .portrait{width:32px;height:32px;border-radius:10px}
 .chatline .portrait{width:38px;height:38px;border-radius:12px}
-.members .portrait{width:27px;height:27px;border-radius:50%}
 .inviteHint{display:flex;align-items:center;gap:12px;background:#f1f6ff;padding:16px 12px;border-radius:16px;font-size:14px}
 #createQR:disabled{opacity:.45;cursor:default}
 .passCard{text-align:center;background:linear-gradient(155deg,#eaf3ff,#f5f9ff);padding:15px;border-radius:20px;overflow-wrap:anywhere}
@@ -491,8 +487,8 @@ function namesOf(a){return a.map(i=>group.people[i]).join(t('、',', '))}
 function counts(o){return [0,1,2].map(v=>group.people.flatMap((_,i)=>o.votes[i]===v?[i]:[]))}
 function crewPage(){
 let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
-return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回同行群','Back to groups'))}<div><h2>${esc(g.name)} · ${g.people.length}</h2><small>${g.demo?t('示例群 · ','Sample · '):''}${live(g)?t('在线会话','Live session'):t('同机轮流体验','One device')}</small></div><span class="memberOpener">${btn('people','tab(2);membersSheet()',t('群成员','Members'))}<span id="dmBadge" class="readMark">${dmCount(g,person)||''}</span></span></header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
-<div class="board">${section===4?'':onlineBar(g)}${chat||section===1||section===4||live(g)?'':'<small>'+t('当前身份 · 点昵称换人','Tap to switch participant')+'</small><div class="members">'+g.people.map((x,i)=>act(face(i)+esc(x)+(i===0?t(' · 组织者',' · Host'):''),`person=${i};render()`,person===i?'active':'')).join('')+'</div>'}
+return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回同行群','Back to groups'))}<div><h2>${esc(g.name)} · ${g.people.length}</h2></div><span class="memberOpener">${btn('people','membersSheet()',t('群成员','Members'))}<span id="dmBadge" class="readMark">${dmCount(g,person)||''}</span></span></header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
+<div class="board">${chat?onlineBar(g):''}
 ${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${section===4?t('选中即共享至群聊 · 视频限 10 MB · 刷新清空','Shared to chat on selection · 10 MB per clip · Temporary'):t('临时群 · 刷新清空 · 不共享私聊和安全状态','Temporary · Refresh clears data · Private chats excluded')}</footer>`}</section>`
 }
 function verdict(){
@@ -1012,7 +1008,7 @@ if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($(
 wireGroupMic();updateComposer();readBottom()
 let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
-}else document.querySelector('.members .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
 return}
 let start=!thread
 $('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('banban'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
@@ -1146,7 +1142,7 @@ return true
 }
 function onlineBar(g){
 let h=hosts.get(g),r=guests.get(g)
-return '<div class="between joinBar"><small>'+ (r?(r.c.open?t('已连接 · ','Connected · '):t('已断开 · ','Offline · '))+esc(g.people[r.id]):h?t('在线成员 ','Online ')+(1+h.members.size)+' / '+g.people.length:t('同机体验或邀请朋友加入','Local or invite friends'))+'</small>'+ (r?act(t('断开','Disconnect'),'guests.get(group).c.close();render()','chip'):act(icon('people',16)+t('邀请同行','Invite')+(h?.pending.size?' ('+h.pending.size+')':''),'invite()','chip'))+'</div>'
+return '<div class="between joinBar"><small>'+ (r?(r.c.open?t('已连接 · ','Connected · '):t('已断开 · ','Offline · '))+esc(g.people[r.id]):h?t('在线成员 ','Online ')+(1+h.members.size)+' / '+g.people.length:(g.demo?t('示例群','Sample group'):t('临时群','Temporary group')))+'</small>'+ (r?act(t('断开','Disconnect'),'guests.get(group).c.close();render()','chip'):act(icon('people',16)+t('邀请同行','Invite')+(h?.pending.size?' ('+h.pending.size+')':''),'invite()','chip'))+'</div>'
 }
 function inviteName(name){
 return btoa(Array.from(new TextEncoder().encode(name),n=>String.fromCharCode(n)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
