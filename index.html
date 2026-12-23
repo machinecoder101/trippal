@@ -259,8 +259,6 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .crew .dmTitle{display:flex;flex-direction:column;justify-content:center;align-items:center}
 .dmTitle h2{max-width:62vw}
 .dmTip{text-align:center;font-size:12px;color:#6c7d95;margin:10px 0 22px}
-.chatbar .dmForm{display:flex;gap:7px}
-.dmForm textarea{flex:1}
 .memberOpener{position:relative}
 .memberOpener .readMark{position:absolute;top:-1px;right:0}
 .dmEmpty{text-align:center;margin:14vh auto 0}
@@ -556,6 +554,8 @@ group=null;openChat();user(need);Object.assign(thread,{name,need,i:5});confirmCa
 }
 const chatDrafts=new WeakMap(),readCounts=new WeakMap()
 function draftForMember(){
+if(direct!==null)return dialog(group,person,direct).draft[person]??={text:'',quote:null}
+
 if(!chatDrafts.has(group))chatDrafts.set(group,new Map())
 let m=chatDrafts.get(group),key=(live(group)?'live':'local')+person
 if(!m.has(key))m.set(key,{text:'',quote:null})
@@ -621,7 +621,7 @@ function playNote(i,button){
 const same=playing?.button===button
 stopPlayback()
 if(same)return
-let audio=new Audio(group.chat[i][4].voice.src)
+let audio=new Audio(direct===null?group.chat[i][4].voice.src:dialog(group,person,direct).messages[i].voice.src)
 playing={audio,button};button.classList.add('speaking')
 audio.onended=stopPlayback
 audio.play().catch(()=>{if(playing?.audio===audio){stopPlayback();tip(t('当前浏览器无法播放此语音','Audio format not supported'))}})
@@ -648,7 +648,7 @@ if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，无法
 stopPlayback()
 let el=e.currentTarget
 el.setPointerCapture(e.pointerId)
-let r=recording={g:group,who:person,y:e.clientY,id:e.pointerId,d:draftForMember(),cancel:false}
+let r=recording={g:group,who:person,recipient:direct,y:e.clientY,id:e.pointerId,d:draftForMember(),cancel:false}
 el.textContent=t('正在开启麦克风…','Opening mic…')
 try{
 let stream=await navigator.mediaDevices.getUserMedia({audio:true})
@@ -658,13 +658,14 @@ let rec=r.rec=new MediaRecorder(stream,{audioBitsPerSecond:32000}),parts=[]
 rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
 rec.onerror=()=>{r.cancel=true;if(recording===r)finishRecording(true);tip(t('录音失败','Recording failed'))}
 rec.onstop=()=>{
-if(r.cancel||r.g!==group||r.who!==person)return
+if(r.cancel||r.g!==group||r.who!==person||direct!==r.recipient)return
 if(r.duration<450||!parts.length)return tip(t('说话时间太短','Hold longer to record'))
 let reader=new FileReader()
 reader.onload=()=>{
-if(r.g!==group||r.who!==person)return
+if(r.g!==group||r.who!==person||direct!==r.recipient)return
 let voice={src:reader.result,seconds:Math.min(60,Math.ceil(r.duration/1000))}
 if(!validVoice(voice))return tip(t('录音过大或格式不支持','Unsupported or oversized audio'))
+if(r.recipient!==null)return sendDirect({voice})
 if(!sendAction('audio',{voice,quote:r.d.quote}))addChat(group,person,t('[语音]','[Voice]'),r.d.quote,{voice})
 r.d.quote=null;render()
 }
@@ -715,9 +716,9 @@ return `<button id="jumpChat" hidden onclick="readBottom()">${t('新消息 ↓',
 <button type="button" id="groupMode" class="round" onclick="toggleChatVoice(!draftForMember().voice)"></button>
 <button type="button" id="groupHold" hidden>${t('按住说话','Hold to talk')}</button>
 <span id="recHint" role="status" hidden></span>
-<textarea rows="1" maxlength="300" id="note" aria-label="${t('群消息','Group message')}" placeholder="${t('发群消息…','Message group…')}" oninput="updateComposer()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();postNote()}">${esc(d.text)}</textarea>
+<textarea rows="1" maxlength="300" id="note" aria-label="${direct===null?t('群消息','Group message'):t('私聊消息','Private message')}" placeholder="${direct===null?t('发群消息…','Message group…'):t('发私聊消息…','Private message…')}" oninput="updateComposer()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();postNote()}">${esc(d.text)}</textarea>
 <button type="button" aria-label="${t('表情','Emoji')}" class="round" onclick="emojiPanel()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 6 8 0M9 9v1m6-1v1"/></svg></button>
-<button type="button" aria-label="${t('群工具','Group tools')}" id="groupPlus" class="round" onclick="chatTools()">${glyph('plus')}</button>
+<button type="button" aria-label="${direct===null?t('群工具','Group tools'):t('私聊工具','Chat tools')}" id="groupPlus" class="round" onclick="chatTools()">${glyph('plus')}</button>
 <button class="primary" id="groupSend">${t('发送','Send')}</button></form><div id="pickers"></div></div>`
 }
 function emojiPanel(){
@@ -727,9 +728,11 @@ x.innerHTML=x.innerHTML?'':'<div class="picker">'+['😀','🥰','😂','😅','
 readBottom()
 }
 function chatTools(){
+if(direct!==null)return modal(t('私聊工具','Chat tools'),'<div class="quicktools">'+act('<span>'+glyph('camera')+'</span>'+t('图片/视频','Media'),'closeSheet();privateMedia(false)','')+act('<span>'+glyph('camera')+'</span>'+t('拍照','Camera'),'closeSheet();privateMedia(true)','')+'</div><small>'+t('仅发送给对方，不加入群相册。视频限 10 MB。','Only sent to this person. Videos up to 10 MB.')+'</small>')
+
 let opts=[['camera',t('图片/视频','Media'),'chooseMedia()'],['check',t('投票','Poll'),group.p||guests.has(group)?'tab(0)':'newPoll()'],['list',t('记一笔','Expense'),'billForm()'],['pin',t('行程','Plans'),'tab(1)'],['people',t('群成员','Members'),'membersSheet()'],['chat',t('群助手','Assistant'),'chatHelper()'],['bag',t('回忆','Album'),'tab(4)']]
 if(!guests.has(group))opts.push(['plus',t('邀请','Invite'),'invite()'])
-modal(t('群工具','Group tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。图片和视频会同步到回忆，刷新清空。','Tap a message to reply. Media syncs to the album. Save before refreshing.')+'</small>')
+modal(direct===null?t('群工具','Group tools'):t('私聊工具','Chat tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。图片和视频会同步到回忆，刷新清空。','Tap a message to reply. Media syncs to the album. Save before refreshing.')+'</small>')
 }
 // Direct conversations live outside the serialized group object.
 let direct=null
@@ -791,29 +794,52 @@ b.unread[person]=0
 let state=!live(g)?t('同机模拟 · 切换身份可见','Shared-device demo'):!online(g,direct)?t('对方离线','Offline'):directChannel(g,direct)?.open?t('在线','Online'):t('正在连接…','Connecting…')
 return `<section class="crew talking"><header>${btn('back','leaveDirect()',t('返回成员','Back to members'))}<div class="dmTitle"><h2>${name}</h2><small>${t('私聊','Direct')} · ${state}</small></div>${face(direct)}</header>
 <div class="board" id="dmBoard"><div class="dmTip">${t('消息不会发到群聊，刷新页面后清空','Not shared with the group. Refresh clears messages.')}</div>
-${b.messages.map(m=>`<div class="chatline ${m.from===person?'mine':''}">${face(m.from)}<div class="words"><small>${chatTime(m.time)}</small><div class="bubble">${esc(m.body)}</div></div></div>`).join('')||'<div class="dmEmpty">'+face(direct)+'<h3>'+name+'</h3><small>'+t('发条消息，打个招呼吧','Send a message to say hello')+'</small></div>'}</div>
-<div class="chatbar"><form class="dmForm" onsubmit="event.preventDefault();sendDirect()"><textarea rows="1" maxlength="500" id="dmText" placeholder="${t('发私聊消息…','Private message…')}" oninput="saveDmText()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendDirect()}">${esc(b.draft[person]||'')}</textarea><button class="primary">${t('发送','Send')}</button></form></div></section>`
+${b.messages.map((m,j)=>`<div class="chatline ${m.from===person?'mine':''}">${face(m.from)}<div class="words"><small>${chatTime(m.time)}</small>${dmBubble(m,j)}</div></div>`).join('')||'<div class="dmEmpty">'+face(direct)+'<h3>'+name+'</h3><small>'+t('发条消息，打个招呼吧','Send a message to say hello')+'</small></div>'}</div>
+${chatBar()}</section>`
 }
-function saveDmText(){
-let el=$('dmText')
-dialog(group,person,direct).draft[person]=el.value
-el.style.height='0px';el.style.height=Math.max(44,el.scrollHeight+2)+'px'
+function dmBubble(m,i){
+if(m.voice)return act('<span class="audioClip">'+glyph('sound')+m.voice.seconds+'″</span>','playNote('+i+',this)','bubble')
+if(m.media)return act(mediaPreview(m.media),'privateView('+i+')','bubble mediaBubble')
+return '<div class="bubble">'+esc(m.body)+'</div>'
+}
+function privateView(i){
+let p=dialog(group,person,direct).messages[i].media
+modal(t('私聊','Private'),isClip(p)?'<video controls autoplay playsinline src="'+p.src+'"></video>':'<img alt="Photo" src="'+p.src+'">')
+}
+function privateMedia(camera){
+let target=direct,g=group,who=person,input=document.createElement('input')
+input.type='file';input.accept=camera?'image/*':'image/*,video/*'
+if(camera)input.capture='environment'
+input.onchange=async()=>{
+if(!input.files[0])return
+try{
+let src=await readMedia(input.files[0])
+if(group===g&&direct===target&&person===who&&target!==null)sendDirect({media:{id:token(),src}})
+}catch(e){tip(e.message)}
+}
+input.click()
 }
 function dmRefresh(g){
 if(group!==g)return
+if(recording?.g===g){recording.pending=true;return}
 if(direct!==null){
-let focused=document.activeElement===$('dmText'),start=$('dmText')?.selectionStart,end=$('dmText')?.selectionEnd
+let focused=document.activeElement===$('note'),start=$('note')?.selectionStart,end=$('note')?.selectionEnd
 render()
-if(focused){$('dmText').focus();$('dmText').setSelectionRange(start,end)}
+if(focused){$('note').focus();$('note').setSelectionRange(start,end)}
 }else{
 let badge=$('dmBadge')
 if(badge)badge.textContent=dmCount(g,person)||''
 if(document.querySelector('.roster'))membersSheet()
 }
 }
-function sendDirect(){
-let body=val('dmText')
-if(!body)return
+function dmPayload(data){
+if(textOK(data?.body,500)&&data.body.trim())return {body:data.body}
+if(validVoice(data?.voice))return {voice:{seconds:data.voice.seconds,src:data.voice.src}}
+if(data?.media&&validPic(data.media))return {media:{src:data.media.src,id:data.media.id}}
+}
+function sendDirect(data){
+let payload=dmPayload(data)
+if(direct===null||!payload)return
 let b=dialog(group,person,direct)
 if(live(group)){
 let c=directChannel(group,direct)
@@ -821,15 +847,17 @@ if(!online(group,direct)||!c?.open){
 if(online(group,direct))connectDirect(group,direct)
 return tip(t('尚未连接，消息未发送，草稿已保留','Not connected. Draft kept.'))
 }
-c.send(JSON.stringify({type:'dm',body}))
+c.send(JSON.stringify({type:'dm',...payload}))
 }
-b.messages.push({body,from:person,time:Date.now()});b.draft[person]=''
-render();$('dmText').focus()
+b.messages.push({...payload,from:person,time:Date.now()})
+if(payload.body)draftForMember().text=''
+render();if(payload.body)$('note').focus()
 }
-function receiveDirect(g,i,body){
-if(!textOK(body,500)||!body.trim()||!online(g,i))return
+function receiveDirect(g,i,data){
+let payload=dmPayload(data)
+if(!payload||!online(g,i))return
 let me=dmSelf(g),b=dialog(g,me,i)
-b.messages.push({body,from:i,time:Date.now()})
+b.messages.push({...payload,from:i,time:Date.now()})
 if(group!==g||direct!==i){b.unread[me]=(b.unread[me]||0)+1;tip(t('收到一条私聊消息','New direct message'))}
 dmRefresh(g)
 }
@@ -856,8 +884,8 @@ prior.close()
 r.links.set(i,c)
 c.on('open',()=>dmRefresh(g))
 c.on('data',raw=>{
-if(r.links.get(i)!==c||!r.c.open||r.roster.get(i)!==c.peer||!textOK(raw,4096))return
-try{let m=JSON.parse(raw);if(m.type==='dm')receiveDirect(g,i,m.body)}catch{}
+if(r.links.get(i)!==c||!r.c.open||r.roster.get(i)!==c.peer||!textOK(raw,14000000))return
+try{let m=JSON.parse(raw);if(m.type==='dm')receiveDirect(g,i,m)}catch{}
 })
 let drop=()=>{if(r.links.get(i)===c){r.links.delete(i);dmRefresh(g)}}
 c.on('close',drop);c.on('error',drop)
@@ -870,9 +898,11 @@ modal(t('伴伴 · 群助手','Banban · Trip assistant'),(p?'<p>'+esc(verdict()
 function readBottom(){
 let board=document.querySelector('.board')
 if(!board||!$('note'))return
-board.scrollTop=board.scrollHeight;$('jumpChat').hidden=true;readCounts.set(group,group.chat.length)
+board.scrollTop=board.scrollHeight;$('jumpChat').hidden=true;if(direct===null)readCounts.set(group,group.chat.length)
 }
 function postNote(){
+if(direct!==null)return sendDirect({body:val('note')})
+
 let d=draftForMember(),x=val('note')
 if(!x)return
 if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，消息未发送','Offline. Message not sent.'))
@@ -962,7 +992,7 @@ function render(){
 finishRecording(true);stopPlayback();endSpeech(true)
 document.title=t('banban · 伴伴','banban · Travel assistant')
 if(listing){$('app').innerHTML=listPage();$('roomRows').scrollTop=listScroll;return}
-if(group&&direct!==null){$('app').innerHTML=dmPage();saveDmText();$('dmBoard').scrollTop=$('dmBoard').scrollHeight;return}
+if(group&&direct!==null){$('app').innerHTML=dmPage();wireGroupMic();updateComposer();$('dmBoard').scrollTop=$('dmBoard').scrollHeight;return}
 if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
 wireGroupMic();updateComposer();readBottom()
 let board=document.querySelector('.board')
@@ -1217,7 +1247,7 @@ if(type!=='join'||key!==h.key||Date.now()>=h.until||!textOK(name,14)||!name.trim
 h.pending.set(c,{name});showHost(g);if(g===group&&!$('inv'))tip(t('有入群申请，请打开邀请同行','Open Invite to review a request'));return
 }
 let who=h.members.get(c)
-if(type==='dm'){receiveDirect(g,who,JSON.parse(raw).body);return}
+if(type==='dm'){receiveDirect(g,who,JSON.parse(raw));return}
 if(type==='chat'&&textOK(data?.body)&&data.body.trim())addChat(g,who,data.body,data.quote)
 else if(type==='audio'&&validVoice(data?.voice))addChat(g,who,t('[语音]','[Voice]'),data.quote,{voice:{src:data.voice.src,seconds:data.voice.seconds}})
 else if(type==='vote'&&g.p&&data.poll===g.p.id&&Number.isInteger(data.i)&&g.p.ideas[data.i]?.name===data.name&&[0,1,2,null].includes(data.v)){
@@ -1270,7 +1300,7 @@ c.on('close',()=>{if(received){peer.destroy();refreshGroup(g)}else fail()})
 c.on('data',raw=>{
 try{
 let data=JSON.parse(raw)
-if(received&&data.type==='dm')return receiveDirect(g,0,data.body)
+if(received&&data.type==='dm')return receiveDirect(g,0,data)
 if(received&&data.type==='members'){
 let r=guests.get(g)
 r.roster=new Map(data.roster)
