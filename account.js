@@ -1,14 +1,14 @@
 // Authentication UI. A trusted first-party adapter is required to authorize a session.
 const account=(()=>{
 const api=window.banbanAuth
-let userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0
+let guest=false,userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0
 const valid=u=>u?.phoneVerified===true&&u?.authMethod==='sms'&&!!u.id&&!!u.maskedPhone
 const ready=()=>valid(userInfo)&&!userInfo.newUser
 const online=()=>typeof api?.sendCode==='function'&&typeof api.verify==='function'&&!!api.termsURL&&!!api.privacyURL
-const unavailable=()=>t('短信验证服务暂未开放，当前无法登录。','SMS verification is unavailable. Sign-in is currently closed.')
+const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
 const button=(x,fn,c='primary')=>act(x,'account.'+fn,c)
 const row=(x,y,fn)=>button('<span>'+x+'</span><small>'+y+'</small>'+icon('next',15),fn,'authRow')
-const title=()=>invitation?t('验证手机号后加入同行群','Verify your phone to join'):t('手机号登录','Sign in by phone')
+const title=()=>!guest&&invitation?t('加入同行群','Join a travel group'):t('手机号登录','Sign in by phone')
 function reset(){clearInterval(clock);epoch++;busy=false;entry='';challenge=null;accepted=false}
 function screen(name,html,back){
 clearInterval(clock);epoch++;busy=false
@@ -17,7 +17,7 @@ modal((back?button(icon('back',17)+t('返回','Back'),back,'authBack'):'')+name,
 let sheet=$('overlay').firstElementChild
 sheet.setAttribute('aria-label',sheet.querySelector('h2').textContent||title())
 let close=sheet.querySelector('.between>button')
-if(ready())close.onclick=leave
+if(ready()||guest)close.onclick=leave
 else close.remove()
 sheet.tabIndex=-1;sheet.focus({preventScroll:true})
 sheet.onkeydown=e=>{
@@ -28,12 +28,21 @@ else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].
 }
 }
 function error(x){if($('authError'))$('authError').textContent=x}
+function skip(){
+if(busy||userInfo)return
+let first=!guest
+guest=true
+closeSheet()
+if(first&&invitation)joinPrompt()
+else render()
+}
 function entryPoint(){
+if(guest)return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+t('游客','Guest')+'</b><small>'+t('手机号登录','Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')
 let u=userInfo
 return button('<span class="authFace">'+(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())+'</span><span><b>'+esc(u.nickname)+'</b><small>'+esc(u.maskedPhone)+'</small></span>'+icon('next',18),'hub()','accountEntry')
 }
 function leave(){
-if(ready())return closeSheet()
+if(ready()||guest)return closeSheet()
 if(valid(userInfo))return edit()
 contact()
 }
@@ -55,14 +64,16 @@ screen(t('紧急联络','Emergency contacts'),'<h3>'+t('泰国','Thailand')+'</h
 }
 function contact(){
 challenge=null
-let name=invitation?readInviteName(invitation[4]):''
+let name=!guest&&invitation?readInviteName(invitation[4]):''
 screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到伴伴','Welcome to banban')}</p></div>
 <form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div>
 <small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('用于验证身份。安全提醒需登录后单独开启。','Verify your identity. Safety reminders are optional after sign-in.')}</small>
 <button class="primary" id="requestCode" disabled>${t('获取短信验证码','Send SMS code')}</button></form>
 ${online()?`<div class="consent"><input id="accept" type="checkbox" ${accepted?'checked':''} onchange="account.agree(this.checked)" aria-label="${t('同意条款','Agree to terms')}"><span>${t('我已阅读并同意','I agree to the ')}${button(t('《用户协议》','Terms'),"legal(false)",'inlineLink')}${t('和',' and ')}${button(t('《隐私政策》','Privacy Policy'),"legal(true)",'inlineLink')}</span></div>`:'<small class="authNotice">'+unavailable()+'</small>'}
+${button(guest?t('返回继续使用','Return to app'):t('跳过注册，直接体验','Continue as guest'),'skip()',online()?'outline':'primary')}
 <div class="between">${button(t('收不到验证码？','No code?'),'recover()','authLink')}${button(t('紧急联络','Emergency contacts'),'emergency()','authLink')}</div>`)
-document.querySelector('.phoneGate .sheet>.between').innerHTML=button(t('English','简体中文'),'language()','authLink')
+if(guest&&online())document.querySelector('.authHero p').textContent=t('登录会结束游客使用，请先保存所需资料。','Signing in ends guest access. Save your data first.')
+if(!guest)document.querySelector('.phoneGate .sheet>.between').innerHTML=button(t('English','简体中文'),'language()','authLink')
 validate()
 }
 function validate(){
@@ -119,6 +130,7 @@ tick();clock=setInterval(tick,1000)
 }
 function complete(u){
 if(!valid(u))return error(t('手机号尚未验证，请重试','Phone verification required. Try again.'))
+if(guest){guest=false;location.reload();return}
 userInfo=u
 if(u.newUser)return edit()
 finish()
@@ -167,18 +179,19 @@ if(kind==='logout'||kind==='delete'){remember=false;try{localStorage.removeItem(
 if(!valid(u))return error(t('请重新验证','Please verify again'));userInfo=u;kind==='revoke'?devices():security()
 })
 }
-return {selectAvatar(i){portraitChoice=i;$('profilePick').innerHTML=avatarChoices()},entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,guard:()=>settings(),
+return {skip,selectAvatar(i){portraitChoice=i;$('profilePick').innerHTML=avatarChoices()},entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,guard:()=>settings(),
 agree(v){accepted=v;validate()},pick(c){region=c;contact()},
 digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==6||busy},
 verify(){if(/^\d{6}$/.test(val('otp')))run('verify',{challengeId:challenge.id,code:val('otp')},complete)},
 retry(){if(Date.now()>=challenge.retryAt)issue(challenge.value)},
-get required(){return !ready()},get signed(){return ready()},
+get required(){return !guest&&!ready()},get signed(){return ready()},
 get id(){return ready()?userInfo.id:null},
 init(){
 en=invitation?invitation[3]==='1':!navigator.language.toLowerCase().startsWith('zh')
 document.documentElement.lang=en?'en':'zh-CN'
 region=en?'US':'CN'
 if(valid(api?.session))return complete(api.session)
+if(location.hash==='#guest')return skip()
 contact()
 }
 }

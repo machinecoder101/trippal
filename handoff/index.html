@@ -3,10 +3,10 @@
 *{box-sizing:border-box}body{margin:0 auto;max-width:1390px;padding:4vw;color:#1d2536;background:linear-gradient(145deg,#e3eaff,#f5f8ff 580px);font:16px/1.6 system-ui,sans-serif}header,nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(28px,4vw,52px);letter-spacing:-1px;margin:0}h2{margin:44px 0 16px}a{color:#205acd;text-decoration:none}main,section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(258px,100%),1fr));gap:24px}article,figure{margin:0;padding:18px;background:white;border-radius:22px;box-shadow:0 10px 22px #18305f08}img{display:block;width:100%;border-radius:14px}figcaption{margin-bottom:12px;font-weight:600}main:first-of-type figure:nth-child(13){grid-column:1/-1;order:1}small{color:#506487}p{color:#536178}article{display:flex;flex-direction:column;align-items:start}article p{flex:1}b{font-size:20px;margin-top:12px}span{color:white;background:#296aff;padding:9px 16px;border-radius:30px;font-size:14px}article:last-child span{background:#087850}
 </style>
 <header><h1>banban · 伴伴</h1><nav><a href="../index.html">打开交互页面 ↗</a><a href="#identity">登录与账号</a><a href="../design.md">开发规范</a><a href="contracts.ts">接口约定</a></nav></header>
-<p>旅行助理　/　移动端与桌面端　/　V1.4</p>
+<p>旅行助理　/　移动端与桌面端　/　V1.5</p>
 <h2>核心页面</h2><main></main>
 <h2 id="identity">账号与登录</h2><nav><a href="../index.html#login">打开登录页 ↗</a><a href="auth.md">认证流程与验收</a></nav>
-<p>仅支持手机号和短信验证。未验证时只能查看登录帮助和紧急号码。登录后的页面用于开发验收。点击页面可查看原图。</p><main id="authScreens"></main>
+<p>可跳过注册直接使用。安全守护需要验证手机号。登录后的页面用于开发验收。点击页面可查看原图。</p><main id="authScreens"></main>
 <h2>服务接入后的组件状态</h2><p>由服务端事件驱动。花括号内为动态字段，按钮标注下一步操作。</p><section></section>
 <script>
 const accountTitles=['中文登录','手机号','国际区号','区号搜索','紧急联络','短信帮助','English','入群邀请','登录后续接','验证码','验证码错误','首次完善资料','账号主页','已验证手机号','设备管理','注销账号','守护设置','退出登录','登录前协议']

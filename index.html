@@ -335,7 +335,7 @@ header{padding:10px 8px}
 </g></defs></svg>
 
 <div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
-<link rel="stylesheet" href="account.css?v=14"><script src="vendor/phone.js"></script><script src="account.js?v=14"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+<link rel="stylesheet" href="account.css?v=15"><script src="vendor/phone.js"></script><script src="account.js?v=15"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
 const paths={
 home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
 list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
@@ -371,10 +371,10 @@ return `<div class="card guard safe">${icon('shield',56,'#09a47a')}<h2 id="count
 <div class="card stack"><label>${t('何时提醒我？','Remind me after')}<select id="mode"><option>${t('未操作本页面','No activity on this page')}</option><option ${s?.manual?'selected':''}>${t('未主动点击「我平安」','No manual check-in')}</option></select></label>
 <label>${t('间隔时间','Interval')}<select id="hours">${[1,2,3,4,6,8,12,24].map(n=>`<option value="${n}" ${(s?.h||3)===n?'selected':''}>${n}${t(' 小时',' hours')}</option>`).join('')}</select></label>
 <small>${t('到时会在本页询问你是否平安。不会联系他人或报警。刷新或关闭页面后提醒失效。','You’ll see a prompt here. No contacts or emergency services will be notified. Reloading or closing this page stops reminders.')}</small>
-${act(s?t('保存并重新计时','Save and restart'):t('开启页面提醒','Enable page reminder'),'enable()')}
+${!account.signed?act(t('验证手机号后开启','Verify phone to enable'),'account.contact()'):act(s?t('保存并重新计时','Save and restart'):t('开启页面提醒','Enable page reminder'),'enable()')}
 ${s?act(t('我平安','I’m safe'),'checkin()','soft')+act(t('关闭提醒','Turn off'),'disable()','muted'):''}</div>`
 }
-function enable(){if(account.required)return account.leave();let h=+$('hours').value;reminder={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('页面提醒已开启','Page reminder enabled'))}
+function enable(){if(!account.signed)return account.contact();let h=+$('hours').value;reminder={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('页面提醒已开启','Page reminder enabled'))}
 function disable(){reminder=null;closeSheet();render()}
 function checkin(){let s=safe();s.due=Date.now()+s.h*3600000;closeSheet();render();tip(t('已报平安，重新开始计时','Checked in. Timer restarted.'))}
 function alertUser(){modal(t('你还好吗？','Are you safe?'),`<p>${t('到了约定的确认时间，请报个平安。','Time for your scheduled check-in.')}</p>${act(t('我平安','I’m safe'),'checkin()')}${act(t('我需要帮助','I need help'),'help()','soft')}<small>${t('未通知其他人','No one else has been notified')}</small>`)}
@@ -1686,9 +1686,11 @@ function deletePic(id){if(!sendAction('remove',id))group.photos=group.photos.fil
 const resumeKey=()=> 'banban.groups.v2.'+account.id
 let remember=false,saveTimer
 function resumeSettings(){
+if(!account.signed)return modal(t('在本机保存同行资料','Save group data here'),'<p>'+t('游客资料只在本页保留。保存同行资料需先验证手机号。','Guest data lasts until reload. Verify your phone to enable local saving.')+'</p>'+act(t('手机号登录','Sign in by phone'),'account.contact()'))
 modal(t('在本机保存同行资料','Save group data here'),'<p>'+t('保留同行群和私聊，方便下次继续。你和伴伴的交流不会写入本机记录。','Keep groups and direct messages on this device. Your exchanges with Banban are excluded.')+'</p><small>'+t('文字、群成员、行程、投票和账本保存在本机，可能包含私人信息。仅在个人设备上开启。超过 24 小时未更新的记录在下次打开时清除。照片、语音、邀请、守护和网络连接不恢复。','Texts, members, plans, votes and bills are stored on this device. Use only on a private device. Records older than 24 hours are discarded on next open. Media, invitations, reminders and connections are excluded.')+'</small>'+act(remember?t('关闭并清除本机副本','Disable and clear saved copy'):t('在此设备上开启','Enable on this device'),'toggleResume()')+act(t('返回','Back'),'closeSheet();menu()','bare'))
 }
 function toggleResume(){
+if(!account.signed)return
 try{
 if(remember){localStorage.removeItem(resumeKey());remember=false}
 else{remember=true;saveSession(true)}

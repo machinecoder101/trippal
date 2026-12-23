@@ -1,4 +1,4 @@
-# banban · 伴伴 1.4
+# banban · 伴伴 1.5
 
 面向出境与来华旅行者的对话式助理。开发入口为 [页面总览](handoff/index.html)、[产品与交互规范](design.md)、[服务接口类型](handoff/contracts.ts) 和 [可交互前端](index.html)。本次交付只采用 handoff/screens 下的视觉稿，仓库根目录旧图已归档，不作为验收依据。
 
@@ -10,4 +10,4 @@
 
 [登录入口](index.html#login) · [账号开发说明](handoff/auth.md) · [账号界面](handoff/index.html#identity)
 
-手机号是唯一登录方式，必须通过短信验证才能进入应用。当前公开页面没有接入短信服务，登录后的完整设计请查看 handoff/index.html。启用前按 handoff/auth.md 接入服务端认证与业务权限校验。
+手机号是唯一登录方式，也可点击「跳过注册，直接体验」或打开 #guest 进入游客模式。当前公开页面没有接入短信服务，登录后的完整设计请查看 handoff/index.html。启用前按 handoff/auth.md 接入服务端认证与业务权限校验。
