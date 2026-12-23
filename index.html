@@ -70,7 +70,7 @@ header .bare:hover{background:#ffffff80}
 .suggest{width:fit-content;border:0!important;border-radius:8px 22px 22px 22px;background:white;box-shadow:0 3px 11px #4569ad08;padding:12px 18px 12px 13px;gap:8px;font-size:16px;color:#242e40}
 .suggest:hover,.tools .chip:hover{background:#f8fbff}
 .shuffle{font-size:14px;color:#697790;margin-top:8px;padding-left:1px}
-.dock{flex:none;margin:0 auto;width:min(738px,calc(100% - 28px))}
+.dock{flex:none;margin:0 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom));width:min(738px,calc(100% - 28px))}
 .tools{gap:9px;margin-bottom:12px;overflow:auto;scrollbar-width:none}
 .tools .chip{padding:7px 13px;border:1px solid #e6e9f0;background:white;font-weight:450;white-space:nowrap;font-size:14px}
 .tools .enabled{background:#e6f7ef;color:#087850}
@@ -1017,7 +1017,7 @@ return}
 let start=!thread
 $('app').innerHTML=`<header>${btn('menu','menu()',t('历史对话','Chats'))}${act('banban'+icon('down',14),'scenes()','bare brand')}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}${btn('new','openChat()',t('新对话','New chat'))}</div></header>`+
 (start?welcome():`<div id="stream"><div class="inner" aria-live="polite">${thread.log.map((m,i)=>m.me?`<div class="msg me">${m.attachment?'<img alt="Photo" src="'+m.attachment+'">':''}${esc(m.text)}</div>`:`<div class="msg reply">${avatar()}<div>${esc(m.text)}${m.html||''}${i===thread.log.length-1?actions():''}</div></div>`).join('')}</div></div>`)+
-composer()+`<footer>${t('体验版 · 通话与安全提醒均为模拟','Demo · Calls and safety reminders are simulated')}</footer>`
+composer()
 setupBar();if($('stream'))$('stream').scrollTop=$('stream').scrollHeight
 }
 mobile.onchange=render
