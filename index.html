@@ -224,6 +224,18 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .crew .portrait{width:32px;height:32px;border-radius:10px}
 .chatline .portrait{width:38px;height:38px;border-radius:12px}
 .members .portrait{width:27px;height:27px;border-radius:50%}
+.inviteHint{display:flex;align-items:center;gap:12px;background:#f1f6ff;padding:16px 12px;border-radius:16px;font-size:14px}
+#createQR:disabled{opacity:.45;cursor:default}
+.passCard{text-align:center;background:linear-gradient(155deg,#eaf3ff,#f5f9ff);padding:15px;border-radius:20px;overflow-wrap:anywhere}
+.centerBrand{display:flex;align-items:center;justify-content:center;gap:5px;color:#235cca;font-size:16px;font-weight:700}
+.centerBrand .mascot{width:32px;height:32px}
+.passCard h2{font-size:23px;margin:6px auto 0}
+.passCard .qr{margin:12px auto 8px;width: min(224px,52vw,29vh);border-radius:13px;overflow:hidden;background:white}
+.passCard .qr svg{width:100%;height:auto}
+.shareOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#inv .primary{font-size:16px;padding:11px}
+#inv .outline{padding:10px 4px}
+#inv .paper{margin:0;overflow-wrap:anywhere}
 </style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="snow" cx=".4" cy=".3" r=".72"><stop stop-color="#fff"/><stop offset=".66" stop-color="#fffdf9"/><stop offset="1" stop-color="#b6d1fd"/></radialGradient>
 <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#80caff"/><stop offset=".56" stop-color="#4584ff"/><stop offset="1" stop-color="#1f48c4"/></linearGradient>
@@ -419,17 +431,28 @@ return `<section class="inbox"><div class="roomsWrap"><header>${btn('back','list
 <label class="roomSearch">${icon('search',18)}<input type="search" value="${esc(groupSearch)}" placeholder="${t('搜索群聊或成员','Find a group or member')}" oninput="groupSearch=this.value;listScroll=0;$('roomRows').innerHTML=roomRows()"></label>
 <div id="roomRows" onscroll="listScroll=this.scrollTop">${roomRows()}</div><footer>${t('含示例群聊 · 刷新后清空本次体验','Includes sample groups · Refresh resets this session')}</footer></div></section>`
 }
+paths.share='M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2'
+paths.copy='M8 8h12v13H8zM15 5V3H3v13h2'
+paths.download='M12 3v12M7 10l5 5 5-5M4 16v5h16v-5'
 paths.back='M15 5 8 12 15 19'
 paths.search='M17 17 22 22M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0'
 const field=(id,label,value='',len=50)=>`<label>${label}<input id="${id}" maxlength="${len}" value="${esc(value)}"></label>`
 function createGroup(){
-modal(t('创建同行群','Create a group'),field('roomName',t('群名','Group name'),'',28)+field('host',t('我的昵称 · 组织者','My name · Organizer'),'Tim',14)+field('peers',t('同行人昵称，可留空，逗号分隔','Optional companions, comma separated'),'',150)+'<small>'+t('可先单独建群，再用邀请链接加人。刷新清空。','You can invite friends later. Refresh resets the group.')+'</small>'+act(t('创建','Create'),'saveGroup()'))
+modal(t('创建同行群','Create a group'),`<form class="stack" onsubmit="event.preventDefault();saveGroup()">
+<label>${t('群名','Group name')}<input id="roomName" maxlength="28" required autocomplete="off" placeholder="${t('例如，清迈周末游','e.g. Weekend in Shanghai')}" oninput="$('createQR').disabled=!this.value.trim()"></label>
+<div class="inviteHint">${icon('people',23,'#3067df')}<div>${t('建群后，把二维码或链接发给朋友','Share a QR code or link with friends')}<br><small>${t('可分享到微信等应用，朋友入群前由你确认。','Use your messaging app. You approve each guest.')}</small></div></div>
+<small>${t('邀请 30 分钟内有效，请保持本页在线。使用 PeerJS 和 WebRTC 连接，网络地址可能对服务方和成员可见。','Invites last 30 minutes. Keep this page open. PeerJS and WebRTC may expose network addresses.')}</small>
+<button class="primary" id="createQR" disabled>${t('创建并生成群二维码','Create group and QR code')}</button></form>`)
+$('roomName').focus()
 }
 const val=id=>$(id).value.trim()
 function saveGroup(){
-let name=val('roomName'),people=[val('host'),...val('peers').split(/[,，、]/).map(v=>v.trim()).filter(Boolean)]
-if(!name||!people[0]||new Set(people).size!==people.length)return tip(t('请填写群名和不重复的昵称','Enter a name and unique nicknames'))
-groupSearch='';listScroll=0;rooms().push({name,people,chat:[],plans:[],created:Date.now()});enterGroup(rooms().length-1)
+let name=val('roomName')
+if(!name)return
+groupSearch='';listScroll=0
+rooms().push({name,people:['Tim'],chat:[],plans:[],created:Date.now()})
+enterGroup(rooms().length-1)
+startHost()
 }
 function tab(i){section=i;render()}
 function face(i){return portrait(group,i)}
@@ -816,28 +839,106 @@ function onlineBar(g){
 let h=hosts.get(g),r=guests.get(g)
 return '<div class="between joinBar"><small>'+ (r?(r.c.open?t('已连接 · ','Connected · '):t('已断开 · ','Offline · '))+esc(g.people[r.id]):h?t('在线成员 ','Online ')+(1+h.members.size)+' / '+g.people.length:t('同机体验或邀请朋友加入','Local or invite friends'))+'</small>'+ (r?act(t('断开','Disconnect'),'guests.get(group).c.close();render()','chip'):act(icon('people',16)+t('邀请同行','Invite')+(h?.pending.size?' ('+h.pending.size+')':''),'invite()','chip'))+'</div>'
 }
+function inviteName(name){
+return btoa(Array.from(new TextEncoder().encode(name),n=>String.fromCharCode(n)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function readInviteName(code){
+if(!code)return ''
+try{return new TextDecoder().decode(Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))).slice(0,56)}catch{return ''}
+}
+function invitationLink(h){
+return location.origin+location.pathname+'#join='+h.id+'.'+h.key+'.'+Number(en)+'.'+inviteName(group.name)
+}
+function qrFor(link){
+let qr=qrcode(0,'M');qr.addData(link);qr.make();return qr
+}
+function expires(h){
+return new Date(h.until).toLocaleTimeString(en?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+}
 function invite(){
 let h=hosts.get(group)
 if(!h)return modal(t('邀请朋友','Invite friends'),'<p>'+t('创建 30 分钟邀请链接与二维码。请让群主页面保持打开，朋友扫码后由你核准。','Create a 30-minute invite. Keep this page open and approve each guest.')+'</p><small>'+t('使用 PeerJS 公共信令及 WebRTC 网络服务，网络地址可能对服务方或同行人可见。加入者可看到全部群消息、行程、账单和相册。仅邀请信任的人。','Uses PeerJS signaling and WebRTC. Network addresses may be visible. Approved guests see all group messages, plans, expenses and photos. Invite trusted people only.')+'</small>'+act(t('生成邀请','Create invite'),'startHost()'))
-let link=location.origin+location.pathname+'#join='+h.id+'.'+h.key+'.'+Number(en)
-let qr=qrcode(0,'M');qr.addData(link);qr.make()
-modal(t('邀请同行','Invite'),'<div id="inv">'+[...h.pending.values()].map((v,i)=>'<div class="between paper"><b>'+esc(v.name)+'</b>'+act(t('同意','Approve'),'approve('+i+',true)','soft')+act(t('拒绝','Decline'),'approve('+i+',false)','outline')+'</div>').join('')+
-(h.ready&&Date.now()<h.until?'<div class="qr">'+qr.createSvgTag(4,16)+'</div><center>'+esc(group.name)+' · '+new Date(h.until).toLocaleTimeString()+' '+t('前有效','expiry')+'</center><input readonly id="inviteURL" value="'+esc(link)+'" onclick="this.select()">'+act(t('复制邀请链接','Copy invite'),'copyInvite()','primary full'):'<p>'+esc(h.status)+'</p>')+'</div><small>'+t('请保持此页在线。结束共享会使邀请失效并断开成员，已收到的数据仍可能被保留。','Keep this page open. Ending sharing disconnects guests but cannot erase copies.')+'</small>'+act(t('结束共享','End sharing'),'stopHost()','outline'))
+let ready=h.ready&&Date.now()<h.until,link=invitationLink(h)
+let requests=[...h.pending.values()].map((v,i)=>'<div class="between paper"><b>'+esc(v.name)+'</b>'+act(t('同意','Approve'),'approve('+i+',true)','soft')+act(t('拒绝','Decline'),'approve('+i+',false)','outline')+'</div>').join('')
+modal(t('群二维码','Group QR code'),`<div id="inv">${requests}<div class="passCard">
+<div class="centerBrand">${avatar()}banban</div>
+<h2>${esc(group.name)}</h2>
+${ready?`<small>${t('扫码申请加入同行群','Scan to request access')}</small><div class="qr">${qrFor(link).createSvgTag(5,20)}</div>
+<small>${t('有效至 ','Expires at ')}${expires(h)} · ${t('群主确认后加入','Host approval required')}</small>`:`<p class="muted">${esc(h.status)}</p>`}
+</div>
+${ready?`<input hidden readonly id="inviteURL" value="${esc(link)}" onclick="this.select()">
+${act(icon('share',18)+t('分享给朋友','Share with friends'),'shareInvite()','primary full')}
+<div class="shareOptions">${act(icon('copy',17)+t('复制链接','Copy link'),'copyInvite()','outline')}${act(icon('download',18)+t('保存二维码','Save QR'),'saveQR()','outline')}</div>`
+:h.retry?act(t('重新生成','Try again'),'renewInvite()','primary'):''}
+<small>${t('请保持页面在线。朋友加入后可查看群消息、行程、账单和相册。','Stay online. Approved guests can view chat, plans, expenses and media.')}</small>
+<div class="between">${act(t('结束共享','End sharing'),'stopHost()','bare muted')}${act(t('进入群聊','Open chat'),'closeSheet();tab(2)','soft')}</div></div>`)
 }
-async function copyInvite(){let a=$('inviteURL');try{await navigator.clipboard.writeText(a.value);tip(t('链接已复制','Copied'))}catch{a.select();tip(t('请手动复制','Copy selected text'))}}
+function activeInvite(){
+let h=hosts.get(group)
+if(!h?.ready||Date.now()>=h.until){invite();return false}
+return h
+}
+async function shareInvite(){
+if(!activeInvite())return
+let title=t('邀请你加入「'+group.name+'」','Join “'+group.name+'”')
+if(navigator.share){
+try{await navigator.share({title:'banban · '+group.name,text:title+' · banban',url:$('inviteURL').value});return}
+catch(e){if(e.name==='AbortError')return}
+}
+await copyInvite(true)
+}
+async function copyInvite(fallback=false){
+if(!activeInvite())return
+let a=$('inviteURL')
+try{await navigator.clipboard.writeText(a.value);tip(fallback?t('链接已复制，请粘贴到微信等应用','Link copied. Paste into your messaging app.'):t('邀请链接已复制','Link copied'))}
+catch{a.hidden=false;a.focus();a.select();tip(t('请手动复制链接','Copy the selected link'))}
+}
+function saveQR(){
+let h=activeInvite()
+if(!h)return
+let qr=qrFor(invitationLink(h)),n=qr.getModuleCount(),unit=Math.floor(660/(n+8))
+let canvas=document.createElement('canvas');canvas.width=900;canvas.height=1110
+let c=canvas.getContext('2d')
+c.fillStyle='#f0f5ff';c.fillRect(0,0,900,1110)
+c.fillStyle='white';c.fillRect(40,40,820,1030)
+c.textAlign='center'
+function line(text,y,size,color){c.fillStyle=color;c.font='600 '+size+'px sans-serif';c.fillText(text,450,y,748)}
+line('banban',119,41,'#2367ed')
+line(group.name,202,52,'#162541')
+line(t('扫码申请加入同行群','Scan to join this travel group'),265,31,'#53617b')
+let x=Math.floor((900-n*unit)/2),y=Math.floor(604-n*unit/2)
+c.fillStyle='#000'
+for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))c.fillRect(x+k*unit,y+r*unit,unit,unit)
+line(t('群主确认后加入','Host approval required'),964,31,'#162541')
+line(t('邀请有效至 ','Invite expires ')+new Date(h.until).toISOString().slice(0,19).replace('T',' ')+' UTC',1024,25,'#68758c')
+let link=document.createElement('a');link.download='banban-'+group.name.replace(/[^\p{L}\p{N}-]/gu,'_')+'.png';link.href=canvas.toDataURL();link.click()
+}
 function showHost(g){refreshGroup(g);if(group===g&&$('inv'))invite()}
 function stopHost(){
-let h=hosts.get(group);hosts.delete(group);clearTimeout(h.timer);h.peer.destroy();closeSheet();render()
+let h=hosts.get(group);hosts.delete(group);clearTimeout(h.timer);clearTimeout(h.wait);h.peer.destroy();closeSheet();render()
+}
+function renewInvite(){
+let h=hosts.get(group)
+if(!h.peer.open){stopHost();startHost();return}
+h.pending.forEach((v,c)=>{if(c.open)c.send('{"type":"reject"}')})
+h.pending.clear();h.key=token();h.ready=true;h.retry=false
+setExpiry(group,h);showHost(group)
+}
+function setExpiry(g,h){
+clearTimeout(h.timer)
+h.until=Date.now()+1800000
+h.timer=setTimeout(()=>{h.ready=false;h.retry=true;h.status=t('邀请已过期，可重新生成','Invite expired. Create a new code.');showHost(g)},1800000)
 }
 function startHost(){
 if(location.protocol==='file:')return tip(t('请在在线体验站点创建邀请','Open the hosted site to invite'))
 if(!window.Peer||!window.RTCPeerConnection)return tip(t('当前浏览器不支持连接','WebRTC unavailable'))
 let g=group,id='bb-'+token(),peer=new Peer(id),h={peer,id,key:token(),until:Date.now()+1800000,pending:new Map(),members:new Map(),status:t('正在连接…','Connecting…')}
 hosts.set(g,h);person=0;render();invite()
-h.timer=setTimeout(()=>{h.ready=false;h.status=t('邀请已过期','Invite expired');showHost(g)},1800000)
-peer.on('open',()=>{h.ready=true;showHost(g)})
-peer.on('error',()=>{h.status=t('连接失败，请结束共享并重试','Connection failed. End sharing and retry.');if(!peer.open)h.ready=false;showHost(g)})
-peer.on('disconnected',()=>{h.ready=false;h.status=t('邀请连接中断','Invite service offline');showHost(g)})
+h.wait=setTimeout(()=>{if(!h.ready&&hosts.get(g)===h){h.retry=true;h.status=t('连接超时，请重试','Connection timed out');showHost(g)}},15000)
+setExpiry(g,h)
+peer.on('open',()=>{clearTimeout(h.wait);h.ready=true;showHost(g)})
+peer.on('error',()=>{h.status=t('连接失败，请结束共享并重试','Connection failed. End sharing and retry.');if(!peer.open){h.ready=false;h.retry=true;}showHost(g)})
+peer.on('disconnected',()=>{h.ready=false;h.retry=true;h.status=t('邀请连接中断','Invite service offline');showHost(g)})
 peer.on('connection',c=>{
 const timeout=setTimeout(()=>{if(!h.members.has(c))c.close()},90000)
 c.on('close',()=>{clearTimeout(timeout);h.pending.delete(c);h.members.delete(c);showHost(g)})
@@ -874,11 +975,11 @@ if(!ok||!c.open||group.people.includes(v.name)||Date.now()>h.until)c.send('{"typ
 else {let id=group.people.push(v.name)-1;h.members.set(c,id);syncGroup(group)}
 showHost(group)
 }
-const invitation=location.hash.match(/^#join=(bb-[a-f0-9]{32})\.([a-f0-9]{32})\.([01])$/)
+const invitation=location.hash.match(/^#join=(bb-[a-f0-9]{32})\.([a-f0-9]{32})\.([01])(?:\.([A-Za-z0-9_-]{1,160}))?$/)
 function joinPrompt(){
 if(!invitation)return
 en=invitation[3]==='1';document.documentElement.lang=en?'en':'zh-CN';render()
-modal(t('加入同行群','Join trip'),field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),'',14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
+modal(t('加入同行群','Join trip'),'<h2 style="overflow-wrap:anywhere">'+esc(readInviteName(invitation[4]))+'</h2>'+field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),'',14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
 }
 let joining
 function joinNow(){
