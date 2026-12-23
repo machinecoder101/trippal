@@ -313,6 +313,10 @@ header{padding:10px 8px}
 .currentPic{max-width:100%;max-height:22dvh;border-radius:18px}
 .sideSettings{border-top:1px solid #e4eaf4;margin-top:12px;padding-top:12px}
 @media(max-height:540px){.now{padding:8px 0}.now .mascot{width:48px;height:48px}.focusBody{gap:9px}.greeting p{margin-top:0}}
+.greeting .suggestions{justify-items:center;gap:10px;margin-top:9px}
+.greeting .suggest{border-radius:24px;max-width:100%;min-height:44px}
+.greeting .shuffle{margin-top:-10px;padding:8px;color:#53647d}
+@media(max-height:740px){.now:has(.greeting){padding:8px 0}.greeting{gap:10px}.greeting .mascot{width:66px;height:66px}.greeting .suggestions{gap:6px;margin-top:4px}.greeting .suggest{padding-block:7px}.greeting h1{font-size:23px}}
 </style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="snow" cx=".4" cy=".3" r=".72"><stop stop-color="#fff"/><stop offset=".66" stop-color="#fffdf9"/><stop offset="1" stop-color="#b6d1fd"/></radialGradient>
 <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#80caff"/><stop offset=".56" stop-color="#4584ff"/><stop offset="1" stop-color="#1f48c4"/></linearGradient>
@@ -390,7 +394,7 @@ let focusTask={}
 const mobile=matchMedia('(max-width:700px)')
 const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label}" class="${cls}" onclick="${fn}">${icon(k)}</button>`
 function change(v){
-if(en!==v){discardFocus();draft='';removePhoto()}
+if(en!==v){batch=0;discardFocus();draft='';removePhoto()}
 en=v;document.documentElement.lang=en?'en':'zh-CN';privateHome()
 }
 function discardFocus(){
@@ -527,8 +531,10 @@ function stats(){closeSheet();modal('banban',profile())}
 function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 const avatar=()=>`<svg class="mascot" aria-hidden="true" viewBox="0 0 110 110"><use href="#bird"/></svg>`
+let batch=0
 function welcome(){
-return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是伴伴','Hi, I’m Banban')}</h1><p>${t('在曼谷，有什么想一起安排的？','What shall we plan in Shanghai?')}</p></div></main>`
+const items=batch?[3,4,5]:[0,1,2]
+return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是伴伴','Hi, I’m Banban')}</h1><p>${t('在曼谷，有什么想一起安排的？','What shall we plan in Shanghai?')}</p><div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`startRequest(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></main>`
 }
 paths.people='M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M17 13q5 1 4 7'
 const circles=[[],[]]
