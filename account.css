@@ -16,11 +16,7 @@
 .authHero h1{font-size:25px;letter-spacing:-.4px;margin:10px 0 4px}
 .authHero p,.accountLayer p,.accountLayer small{color:#53627c}
 .authHero p{font-size:15px}
-.methods{display:grid;gap:12px}
-.method,.accountLayer .primary,.accountLayer .outline{height:50px;border-radius:16px;font-size:16px;display:flex;justify-content:center;align-items:center;gap:9px}
-.method{background:white;border:1px solid #dbe4f0;font-weight:550}
-.method.wechat{background:#07864c;color:white;border:0}
-.method.apple{background:#11151c;color:white;border:0}
+.accountLayer .primary,.accountLayer .outline{height:50px;border-radius:16px;font-size:16px;display:flex;justify-content:center;align-items:center;gap:9px}
 .authLink,.inlineLink{color:#205ac9;font-size:14px}
 .inlineLink{font-size:inherit}
 .authLink{min-height:40px}
@@ -44,3 +40,18 @@
 .profilePick button[aria-pressed=true]{border-color:#296aff}
 .profilePick .mascot,.authFace .mascot{width:34px;height:34px}
 .accountLayer .sheet:focus{outline:none}
+#overlay.phoneGate{background:radial-gradient(ellipse at 80% 8%,#e1f5ff,transparent 53%),linear-gradient(160deg,#e3eaff,#f8faff 76%);align-items:center}
+.phoneGate .sheet{background:transparent;max-height:100dvh;padding:22px 24px calc(28px + env(safe-area-inset-bottom))}
+.phoneGate .sheet>.between{justify-content:flex-end;min-height:40px}
+.phoneGate .sheet>.between:has(h2){justify-content:flex-start}
+.phoneGate .authHero{margin:0 0 18px}
+.phoneGate .authHero .mascot{width:96px;height:96px}
+.phoneGate .authHero p{overflow-wrap:anywhere}
+.phoneGate input:not([type=checkbox]),.phoneGate .contactField{background:#fff}
+.phoneGate .contactField{box-shadow:0 4px 20px #3453800a}
+.phoneGate .contactField button{min-height:42px}
+.phoneGate .whyPhone{display:flex;align-items:center;gap:5px}
+.phoneGate .authNotice{text-align:center;background:#ffffffaa}
+.phoneGate #requestCode:disabled{opacity:1;background:#c6d8fa;color:#345888}
+.phoneGate .authLink{font-size:14px}
+.phoneGate .authRow{border-color:#dce5f4}

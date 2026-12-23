@@ -83,23 +83,19 @@ export interface GroupAssistantRoutes {
  'PUT /me/navigation':Route<{pinnedGroupId:ID|null; saveGroupData:boolean},Resource>
 }
 
-// V1.2. First-party adapter for account.js. Keep provider credentials server-side.
-type ChannelId = 'wechat'|'apple'|'google'|'phone'|'email'
-type Purpose = 'login'|'recover'|'link'
+// V1.4. The backend must enforce SMS-only authentication on protected resources.
 type AccountProfile = {nickname:string; language:'en'|'zh'; avatarIndex:number}
 type IdentityView = AccountProfile & {
- id:ID; newUser:boolean; links:Partial<Record<ChannelId,string>>
+ id:ID; newUser:boolean; authMethod:'sms'; phoneVerified:true; maskedPhone:string
  devices:Array<{id:ID; name:string; current:boolean}>
 }
-type AuthFault = {code:'invalid'|'expired'|'limited'|'cancelled'|'conflict'|'offline'; retryAt?:number}
-interface SignInContext {method:ChannelId; flow:Purpose; accepted:boolean}
+type AuthFault = {code:'invalid'|'expired'|'limited'|'conflict'|'offline'; retryAt?:number}
 export interface BanbanAuth {
- methods:ChannelId[]; session?:IdentityView; last?:ChannelId
+ session?:IdentityView
  termsURL:string; privacyURL:string
- authorize(input:SignInContext & {origin:''|'join'|'create'}):Promise<IdentityView>
- sendCode(input:SignInContext & {value:string}):Promise<{id:ID;masked:string;retryAt:number}>
+ sendCode(input:{phone:string; accepted:true}):Promise<{id:ID;masked:string;retryAt:number}>
  verify(input:{challengeId:ID;code:string}):Promise<IdentityView>
  profile(input:AccountProfile):Promise<IdentityView>
- manage(input:{kind:'unlink'|'revoke';target:string}):Promise<IdentityView>
+ manage(input:{kind:'revoke';target:string}):Promise<IdentityView>
  manage(input:{kind:'delete'|'logout';target:''}):Promise<void>
 }

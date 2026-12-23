@@ -335,7 +335,7 @@ header{padding:10px 8px}
 </g></defs></svg>
 
 <div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
-<link rel="stylesheet" href="account.css"><script src="vendor/phone.js"></script><script src="account.js"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+<link rel="stylesheet" href="account.css?v=14"><script src="vendor/phone.js"></script><script src="account.js?v=14"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
 const paths={
 home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
 list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
@@ -359,7 +359,7 @@ const titles=()=>t(['餐厅订位','接机联络','酒店沟通','就医咨询',
 let groups=[[],[]],reminder=null,draft='',nickname=''
 const tasks=()=>groups[+en],safe=()=>reminder,lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
 function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
-function closeSheet(){if(location.hash==='#login'&&$('overlay').className==='accountLayer')history.replaceState(null,'',location.pathname+location.search);account.reset();if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
+function closeSheet(){if(account.required)return account.leave();if(location.hash==='#login'&&$('overlay').className==='accountLayer')history.replaceState(null,'',location.pathname+location.search);account.reset();if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
 document.onkeydown=e=>{if(e.key==='Escape')$('overlay').className==='accountLayer'?account.leave():closeSheet()}
 let timer
 function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
@@ -374,7 +374,7 @@ return `<div class="card guard safe">${icon('shield',56,'#09a47a')}<h2 id="count
 ${act(s?t('保存并重新计时','Save and restart'):t('开启页面提醒','Enable page reminder'),'enable()')}
 ${s?act(t('我平安','I’m safe'),'checkin()','soft')+act(t('关闭提醒','Turn off'),'disable()','muted'):''}</div>`
 }
-function enable(){let h=+$('hours').value;reminder={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('页面提醒已开启','Page reminder enabled'))}
+function enable(){if(account.required)return account.leave();let h=+$('hours').value;reminder={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('页面提醒已开启','Page reminder enabled'))}
 function disable(){reminder=null;closeSheet();render()}
 function checkin(){let s=safe();s.due=Date.now()+s.h*3600000;closeSheet();render();tip(t('已报平安，重新开始计时','Checked in. Timer restarted.'))}
 function alertUser(){modal(t('你还好吗？','Are you safe?'),`<p>${t('到了约定的确认时间，请报个平安。','Time for your scheduled check-in.')}</p>${act(t('我平安','I’m safe'),'checkin()')}${act(t('我需要帮助','I need help'),'help()','soft')}<small>${t('未通知其他人','No one else has been notified')}</small>`)}
@@ -526,7 +526,7 @@ function menu(){
 modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
 $('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
-function settings(){closeSheet();modal(t('守护设置','Safety settings'),safety())}
+function settings(){if(account.required)return account.leave();closeSheet();modal(t('守护设置','Safety settings'),safety())}
 function stats(){closeSheet();modal('banban',profile())}
 function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
@@ -623,7 +623,6 @@ modal(t('创建同行群','Create a group'),`<form class="stack" onsubmit="event
 <label>${t('群名','Group name')}<input id="roomName" maxlength="28" required autocomplete="off" placeholder="${t('输入群名','Enter a group name')}" oninput="$('createQR').disabled=!this.value.trim()"></label>
 <div class="inviteHint">${icon('people',23,'#3067df')}<div>${t('建群后，把二维码或链接发给朋友','Share a QR code or link with friends')}<br><small>${t('可分享到微信等应用，朋友入群前由你确认。','Use your messaging app. You approve each guest.')}</small></div></div>
 <small>${t('邀请 30 分钟内有效，请保持本页在线。使用 PeerJS 和 WebRTC 连接，网络地址可能对服务方和成员可见。','Invites last 30 minutes. Keep this page open. PeerJS and WebRTC may expose network addresses.')}</small>
-${account.signed?'':act(t('登录后建群','Sign in to create'),"account.start('create')",'bare authLink').replace('<button','<button type="button"')}
 <button class="primary" id="createQR"  disabled>${t('创建并生成群二维码','Create group and QR code')}</button></form>`)
 $('roomName').focus()
 }
@@ -631,7 +630,7 @@ const val=id=>$(id).value.trim()
 function saveGroup(){
 let name=val('roomName')
 if(!name)return
-if(account.required)return account.start('create')
+if(account.required)return account.leave()
 groupSearch='';listScroll=0
 rooms().push({name,people:[hostName()],chat:[],plans:[],created:Date.now()})
 enterGroup(rooms().length-1)
@@ -1160,6 +1159,7 @@ function composer(){return `<div class="dock"><div class="tools">${shortcut()}${
 <button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
 <button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
 function render(){
+if(account.required)return
 queueSave()
 finishRecording(true);stopPlayback();endSpeech(true)
 document.title=t('banban · 伴伴','banban · Travel assistant')
@@ -1466,13 +1466,14 @@ showHost(group)
 }
 const invitation=location.hash.match(/^#join=(bb-[a-f0-9]{32})\.([a-f0-9]{32})\.([01])(?:\.([A-Za-z0-9_-]{1,160}))?$/)
 function joinPrompt(){
+if(account.required)return account.leave()
 if(!invitation)return
 en=invitation[3]==='1';document.documentElement.lang=en?'en':'zh-CN';render()
-modal(t('加入同行群','Join trip'),'<h2 style="overflow-wrap:anywhere">'+esc(readInviteName(invitation[4]))+'</h2>'+(account.signed?'':act(t('登录后继续入群','Sign in to join'),"account.start('join')",'soft'))+field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),nickname,14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
+modal(t('加入同行群','Join trip'),'<h2 style="overflow-wrap:anywhere">'+esc(readInviteName(invitation[4]))+'</h2>'+field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),nickname,14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
 }
 let joining
 function joinNow(){
-if(account.required)return account.start('join')
+if(account.required)return account.leave()
 let name=val('joinName')
 if(reserved(name))return tip(t('请换一个昵称','Choose another name'))
 if(!name)return tip(t('请填写昵称','Enter a name'))
@@ -1682,14 +1683,14 @@ modal(t('从群聊和回忆中删除？','Remove from chat and album?'),'<small>
 }
 function deletePic(id){if(!sendAction('remove',id))group.photos=group.photos.filter(p=>p.id!==id);closeSheet();render()}
 
-const resumeKey='banban.resume.v1'
+const resumeKey=()=> 'banban.groups.v2.'+account.id
 let remember=false,saveTimer
 function resumeSettings(){
 modal(t('在本机保存同行资料','Save group data here'),'<p>'+t('保留同行群和私聊，方便下次继续。你和伴伴的交流不会写入本机记录。','Keep groups and direct messages on this device. Your exchanges with Banban are excluded.')+'</p><small>'+t('文字、群成员、行程、投票和账本保存在本机，可能包含私人信息。仅在个人设备上开启。超过 24 小时未更新的记录在下次打开时清除。照片、语音、邀请、守护和网络连接不恢复。','Texts, members, plans, votes and bills are stored on this device. Use only on a private device. Records older than 24 hours are discarded on next open. Media, invitations, reminders and connections are excluded.')+'</small>'+act(remember?t('关闭并清除本机副本','Disable and clear saved copy'):t('在此设备上开启','Enable on this device'),'toggleResume()')+act(t('返回','Back'),'closeSheet();menu()','bare'))
 }
 function toggleResume(){
 try{
-if(remember){localStorage.removeItem(resumeKey);remember=false}
+if(remember){localStorage.removeItem(resumeKey());remember=false}
 else{remember=true;saveSession(true)}
 closeSheet();render();tip(remember?t('已开启同行资料保存','Group data saving enabled'):t('已清除本机副本','Saved copy removed'))
 }catch{remember=false;tip(t('本机存储不可用','Device storage unavailable'))}
@@ -1697,21 +1698,21 @@ closeSheet();render();tip(remember?t('已开启同行资料保存','Group data s
 function saveSession(first=false){
 if(!remember)return
 try{
-if(!first&&!localStorage.getItem(resumeKey)){remember=false;return}
+if(!first&&!localStorage.getItem(resumeKey())){remember=false;return}
 let data={time:Date.now(),en,nickname,lastRoom,pinned,listing,section,direct,room:rooms().indexOf(group),
 circles:circles.map(arr=>arr.map(g=>({
 state:{name:g.name,created:g.created,people:g.people,p:g.p,plans:g.plans,bills:g.bills,photos:[],chat:g.chat.map(([i,x,time,q,e])=>[i,e?.photo?t('[媒体未保存]','[Media unavailable]'):x,time,q,e?.voice||e?.photo?null:e])},
 me:dmSelf(g),read:readCounts.get(g),messages:[...mail(g)].map(([key,b])=>[key,{unread:b.unread,draft:{},messages:b.messages.map(m=>({body:m.body||t('[媒体未保存]','[Media unavailable]'),from:m.from,time:m.time}))}])
 })))}
-localStorage.setItem(resumeKey,JSON.stringify(data))
+localStorage.setItem(resumeKey(),JSON.stringify(data))
 }catch(e){if(first)throw e;remember=false;tip(t('无法保存同行资料，请检查本机储存空间','Unable to save chats. Check device storage.'))}
 }
 function restoreSession(){
 if(invitation)return
 try{
-let v=JSON.parse(localStorage.getItem(resumeKey))
+let v=JSON.parse(localStorage.getItem(resumeKey()))
 if(!v)return
-if(Date.now()-v.time>86400000){localStorage.removeItem(resumeKey);return}
+if(Date.now()-v.time>86400000){localStorage.removeItem(resumeKey());return}
 en=!!v.en;nickname=v.nickname;document.documentElement.lang=en?'en':'zh-CN'
 for(let k of [0,1]){
 lastRoom[k]=v.lastRoom[k];pinned[k]=v.pinned[k]
@@ -1734,6 +1735,5 @@ clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveSession(),300)
 }
 window.addEventListener('pagehide',()=>saveSession())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSession()})
-restoreSession()
-render();joinPrompt();account.init()
+account.init()
 </script></html>
