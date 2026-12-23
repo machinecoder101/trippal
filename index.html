@@ -167,6 +167,8 @@ header{padding:10px 8px}header .brand{font-size:18px}
 .talking .joinBar{padding:6px 0;margin:0}
 .talking .joinBar .chip{background:white;padding:4px 10px}
 .chatline{display:flex;align-items:flex-start;gap:9px;margin:15px 0;scroll-margin-top:12px}
+.chatAvatar{flex:none;border-radius:12px;padding:3px;margin:-3px;touch-action:manipulation}
+.chatAvatar:focus-visible{outline:2px solid #3475ff}
 .chatline.mine{flex-direction:row-reverse}
 .chatline .face{width:37px;height:37px;border-radius:13px;font-size:16px}
 .words{max-width:75%;min-width:0}
@@ -572,6 +574,10 @@ g.chat.push([member,body,Date.now(),Number.isInteger(quote)&&g.chat[quote]?quote
 function chatCard(heading,title,sub,action){
 return '<div class="chatline">'+avatar()+'<div class="words" style="width:75%"><small>'+t('伴伴 · 群助手','Banban · Assistant')+'</small>'+act('<b>'+esc(heading)+'</b><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small>',action,'pollcard')+'</div></div>'
 }
+function chatAvatar(i){
+if(i===person)return face(i)
+return `<button class="chatAvatar" aria-label="${esc(t('私聊 · ','Message ')+group.people[i])}" onclick="openDirect(${i},true)">${face(i)}</button>`
+}
 function discussion(){
 let g=group,html=''
 if(!g.chat.length)html='<center class="muted">'+t('和同行人打个招呼吧','Say hello to your group')+'</center>'
@@ -582,7 +588,7 @@ if(event?.poll){html+=chatCard(t('群投票 ›','Group poll ›'),x,g.p?.title=
 let media=event?.photo&&g.photos.find(p=>p.id===event.photo)
 let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?mediaPreview(media):t('内容已删除','Removed')):esc(x))
 if(event?.voice)body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+'<span class="audioClip">'+glyph('sound')+event.voice.seconds+'″</span>'
-html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+face(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,event?.voice?'playNote('+index+',this)':media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
+html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+chatAvatar(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,event?.voice?'playNote('+index+',this)':media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
 })
 if(g.p&&!g.chat.some(m=>m[4]?.poll&&m[1]===g.p.title))html+=chatCard(t('正在投票 ›','Open poll ›'),g.p.title,g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'),'tab(0)')
 return html
@@ -781,18 +787,27 @@ function directChannel(g,i){
 let h=hosts.get(g),r=guests.get(g)
 return h?[...h.members].find(([c,id])=>id===i&&c.open)?.[0]:i===0?r?.c:r?.links.get(i)
 }
-function openDirect(i){
+let chatOrigin=null
+function openDirect(i,fromChat=false){
 if(person===i)return
+chatOrigin=fromChat?{top:document.querySelector('.board').scrollTop,count:group.chat.length}:null
 closeSheet();direct=i;render()
 let r=guests.get(group)
 if(r&&i!==0&&online(group,i)&&!r.links.get(i)?.open)connectDirect(group,i)
 }
-function leaveDirect(){direct=null;render();membersSheet()}
+function leaveDirect(){
+let origin=chatOrigin
+chatOrigin=null;direct=null;render()
+if(!origin)return membersSheet()
+let board=document.querySelector('.board')
+board.scrollTop=origin.top
+if(group.chat.length>origin.count&&board.scrollHeight-board.scrollTop-board.clientHeight>40)$('jumpChat').hidden=false
+}
 function dmPage(){
 let g=group,b=dialog(g,person,direct),name=esc(g.people[direct])
 b.unread[person]=0
 let state=!live(g)?t('同机模拟 · 切换身份可见','Shared-device demo'):!online(g,direct)?t('对方离线','Offline'):directChannel(g,direct)?.open?t('在线','Online'):t('正在连接…','Connecting…')
-return `<section class="crew talking"><header>${btn('back','leaveDirect()',t('返回成员','Back to members'))}<div class="dmTitle"><h2>${name}</h2><small>${t('私聊','Direct')} · ${state}</small></div>${face(direct)}</header>
+return `<section class="crew talking"><header>${btn('back','leaveDirect()',chatOrigin?t('返回群聊','Back to chat'):t('返回成员','Back to members'))}<div class="dmTitle"><h2>${name}</h2><small>${t('私聊','Direct')} · ${state}</small></div>${face(direct)}</header>
 <div class="board" id="dmBoard"><div class="dmTip">${t('消息不会发到群聊，刷新页面后清空','Not shared with the group. Refresh clears messages.')}</div>
 ${b.messages.map((m,j)=>`<div class="chatline ${m.from===person?'mine':''}">${face(m.from)}<div class="words"><small>${chatTime(m.time)}</small>${dmBubble(m,j)}</div></div>`).join('')||'<div class="dmEmpty">'+face(direct)+'<h3>'+name+'</h3><small>'+t('发条消息，打个招呼吧','Send a message to say hello')+'</small></div>'}</div>
 ${chatBar()}</section>`
