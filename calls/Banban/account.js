@@ -1,0 +1,198 @@
+// Authentication UI. A trusted first-party adapter is required to authorize a session.
+const account=(()=>{
+const api=window.banbanAuth
+let guest=false,userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0
+const valid=u=>u?.phoneVerified===true&&u?.authMethod==='sms'&&!!u.id&&!!u.maskedPhone
+const ready=()=>valid(userInfo)&&!userInfo.newUser
+const online=()=>typeof api?.sendCode==='function'&&typeof api.verify==='function'&&!!api.termsURL&&!!api.privacyURL
+const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
+const button=(x,fn,c='primary')=>act(x,'account.'+fn,c)
+const row=(x,y,fn)=>button('<span>'+x+'</span><small>'+y+'</small>'+icon('next',15),fn,'authRow')
+const title=()=>!guest&&invitation?t('加入同行群','Join a travel group'):t('手机号登录','Sign in by phone')
+function reset(){clearInterval(clock);epoch++;busy=false;entry='';challenge=null;accepted=false}
+function screen(name,html,back){
+clearInterval(clock);epoch++;busy=false
+$('overlay').className=ready()?'accountLayer':'accountLayer phoneGate'
+modal((back?button(icon('back',17)+t('返回','Back'),back,'authBack'):'')+name,html+'<small role="alert" id="authError"></small>')
+let sheet=$('overlay').firstElementChild
+sheet.setAttribute('aria-label',sheet.querySelector('h2').textContent||title())
+let close=sheet.querySelector('.between>button')
+if(ready()||guest)close.onclick=leave
+else close.remove()
+sheet.tabIndex=-1;sheet.focus({preventScroll:true})
+sheet.onkeydown=e=>{
+if(e.key!=='Tab')return
+let f=[...sheet.querySelectorAll('button:not(:disabled),input,select,a')].filter(n=>n.offsetWidth)
+if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}
+else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}
+}
+}
+function error(x){if($('authError'))$('authError').textContent=x}
+function skip(){
+if(busy||userInfo)return
+let first=!guest
+guest=true
+closeSheet()
+if(first&&invitation)joinPrompt()
+else render()
+}
+function entryPoint(){
+if(guest)return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+t('游客','Guest')+'</b><small>'+t('手机号登录','Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')
+let u=userInfo
+return button('<span class="authFace">'+(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())+'</span><span><b>'+esc(u.nickname)+'</b><small>'+esc(u.maskedPhone)+'</small></span>'+icon('next',18),'hub()','accountEntry')
+}
+function leave(){
+if(ready()||guest)return closeSheet()
+if(valid(userInfo))return edit()
+contact()
+}
+function language(){
+en=!en;document.documentElement.lang=en?'en':'zh-CN'
+if(!entry)region=en?'US':'CN'
+contact()
+}
+function legal(privacy){
+let href=privacy?api?.privacyURL:api?.termsURL
+if(href&&new URL(href,location.href).origin===location.origin)return window.open(href,'_blank','noopener')
+error(t('暂时无法打开，请稍后重试','Unavailable. Please try again later.'))
+}
+function recover(){
+screen(t('收不到验证码？','No code?'),'<p>'+t('请核对区号和手机号，检查短信拦截设置。出境后请确认原号码仍可接收漫游短信。','Check your calling code, number and spam filter. Abroad, make sure your SIM can receive roaming texts.')+'</p><p>'+t('如果号码已停用，请联系运营商恢复号码。请勿向他人透露验证码。','If your SIM is inactive, contact your mobile carrier. Never share a verification code.')+'</p>'+button(t('返回手机号登录','Back to phone sign-in'),'contact()'),'contact()')
+}
+function emergency(){
+screen(t('紧急联络','Emergency contacts'),'<h3>'+t('泰国','Thailand')+'</h3><p>'+t('医疗急救 1669 · 报警 191','Ambulance 1669 · Police 191')+'</p><h3>'+t('中国大陆','Mainland China')+'</h3><p>'+t('医疗急救 120 · 报警 110','Ambulance 120 · Police 110')+'</p><small>'+t('请按实际所在地直接拨号。此页面不会代为呼救。','Dial the number for your location yourself. This page does not place calls.')+'</small>','contact()')
+}
+function contact(){
+challenge=null
+let name=!guest&&invitation?readInviteName(invitation[4]):''
+screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到伴伴','Welcome to banban')}</p></div>
+<form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div>
+<small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('用于验证身份。安全提醒需登录后单独开启。','Verify your identity. Safety reminders are optional after sign-in.')}</small>
+<button class="primary" id="requestCode" disabled>${t('获取短信验证码','Send SMS code')}</button></form>
+${online()?`<div class="consent"><input id="accept" type="checkbox" ${accepted?'checked':''} onchange="account.agree(this.checked)" aria-label="${t('同意条款','Agree to terms')}"><span>${t('我已阅读并同意','I agree to the ')}${button(t('《用户协议》','Terms'),"legal(false)",'inlineLink')}${t('和',' and ')}${button(t('《隐私政策》','Privacy Policy'),"legal(true)",'inlineLink')}</span></div>`:'<small class="authNotice">'+unavailable()+'</small>'}
+${button(guest?t('返回继续使用','Return to app'):t('跳过注册，直接体验','Continue as guest'),'skip()',online()?'outline':'primary')}
+<div class="between">${button(t('收不到验证码？','No code?'),'recover()','authLink')}${button(t('紧急联络','Emergency contacts'),'emergency()','authLink')}</div>`)
+if(guest&&online())document.querySelector('.authHero p').textContent=t('登录会结束游客使用，请先保存所需资料。','Signing in ends guest access. Save your data first.')
+if(!guest)document.querySelector('.phoneGate .sheet>.between').innerHTML=button(t('English','简体中文'),'language()','authLink')
+validate()
+}
+function validate(){
+let v=val('identity'),value=''
+entry=v
+let p=libphonenumber.parsePhoneNumberFromString(v,region)
+if(/^[+()\d\s-]+$/.test(v)&&p?.isPossible()&&p.countryCallingCode===libphonenumber.getCountryCallingCode(region))value=p.number
+$('format').textContent=v&&!value?t('请核对手机号及区号','Check your phone number and calling code'):''
+$('requestCode').disabled=!value||!online()||busy||!accepted
+return value
+}
+function regions(){
+entry=val('identity')
+screen(t('国家或地区','Country or region'),'<input type="search" aria-label="Search" oninput="account.filter(this.value)" placeholder="'+t('搜索地区、英文名称或区号','Region, ISO code or calling code')+'"><div id="codes"></div>','contact()')
+filter('')
+}
+function filter(q){
+let all=libphonenumber.getCountries(),popular=['CN','HK','MO','TW','SG','MY','TH','US','JP','KR','GB'],names=new Intl.DisplayNames([en?'en':'zh-CN'],{type:'region'}),english=new Intl.DisplayNames(['en'],{type:'region'})
+let list=all.filter(c=>([names.of(c),english.of(c),c,'+'+libphonenumber.getCountryCallingCode(c)].join(' ')).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>names.of(a).localeCompare(names.of(b),en?'en':'zh'))
+let item=c=>button('<span>'+esc(names.of(c))+'</span><small>+'+libphonenumber.getCountryCallingCode(c)+'</small>'+(c===region?icon('check',16):''),"pick('"+c+"')",'authRow')
+$('codes').innerHTML=(!q?'<small>'+t('常用地区','Popular')+'</small>'+popular.map(item).join('')+'<small>'+t('全部地区','All regions')+'</small>':'')+(list.map(item).join('')||t('没有匹配的地区','No matching region'))
+}
+
+async function run(operation,data,done){
+if(!api)return error(unavailable())
+if(busy)return
+busy=true;let id=epoch
+let btn=document.querySelector('.accountLayer .primary')
+error(t('正在处理…','Working…'))
+if(btn)btn.disabled=true
+try{
+let response=await api[operation](data)
+if(id===epoch)done(response)
+}catch(e){
+if(id!==epoch)return
+let msg={expired:t('验证码已过期，请重新获取','Code expired. Request a new one.'),invalid:t('验证码不正确，请重新输入','Incorrect code. Try again.'),limited:t('操作频繁，请稍后再试','Too many attempts. Try later.'),conflict:t('该号码已关联其他账号，请核对','Already linked to another account.'),cancelled:t('已取消授权','Authorization cancelled')}
+error(msg[e.code]||t('连接失败，请稍后重试','Connection failed. Try again.'))
+}finally{if(id===epoch){busy=false;if(btn)btn.disabled=false;if($('identity'))validate()}}
+}
+function send(){
+let value=validate()
+if(!value||!online())return
+entry=val('identity')
+if(!accepted)return error(t('请先阅读并同意协议及隐私政策','Please accept the terms first.'))
+issue(value)
+}
+function issue(value){
+run('sendCode',{phone:value,accepted},r=>{challenge={...r,value};code()})
+}
+function code(){
+screen(t('输入验证码','Enter code'),'<p>'+t('验证码已发送至 ','We sent a code to ')+esc(challenge.masked)+'</p><form class="stack" onsubmit="event.preventDefault();account.verify()"><input id="otp" aria-label="'+t('六位验证码','Six-digit code')+'" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required oninput="account.digits()" placeholder="······"><button id="verify" disabled class="primary">'+t('验证并继续','Verify and continue')+'</button></form><button class="authLink" id="resend" onclick="account.retry()"></button>'+button(t('修改手机号','Edit phone number'),'contact()','authLink'),'contact()')
+function tick(){let n=Math.max(0,Math.ceil((challenge.retryAt-Date.now())/1000));$('resend').textContent=t('重新发送','Resend')+(n?' ('+n+'s)':'');$('resend').disabled=n>0}
+tick();clock=setInterval(tick,1000)
+}
+function complete(u){
+if(!valid(u))return error(t('手机号尚未验证，请重试','Phone verification required. Try again.'))
+if(guest){guest=false;location.reload();return}
+userInfo=u
+if(u.newUser)return edit()
+finish()
+}
+function finish(){
+if(!ready())return contact()
+closeSheet()
+restoreSession()
+nickname=userInfo.nickname
+if(invitation)joinPrompt()
+else render()
+}
+function edit(){
+portraitChoice=userInfo.avatarIndex||0
+screen(t('个人资料','Your profile'),'<div class="profilePick" id="profilePick">'+avatarChoices()+'</div>'+field('accountName',t('昵称','Nickname'),userInfo.nickname||hostName(),14)+'<label>'+t('常用语言','Preferred language')+'<select id="accountLang"><option value="zh">简体中文</option><option value="en">English</option></select></label>'+button(t('保存并继续','Save and continue'),'saveProfile()'),userInfo.newUser?'':'hub()')
+$('accountLang').value=userInfo.language||(en?'en':'zh')
+}
+function avatarChoices(){
+return ['🌊','🌿','⛵','🌙','☀️'].map((x,i)=>'<button aria-pressed="'+(i===portraitChoice)+'" aria-label="'+t('头像','Avatar')+' '+(i+1)+'" onclick="account.selectAvatar('+i+')">'+(i?x:avatar())+'</button>').join('')
+}
+function saveProfile(){
+let name=val('accountName')
+if(!name||reserved(name))return error(t('请更换昵称','Choose a different name'))
+run('profile',{nickname:name,language:val('accountLang'),avatarIndex:portraitChoice},u=>{
+if(!valid(u)||u.newUser)return error(t('资料未保存，请重试','Could not save your profile'))
+let first=userInfo.newUser;userInfo=u;nickname=u.nickname;first?finish():hub()
+})
+}
+function hub(){
+screen(t('个人设置','Settings'),entryPoint().replace('account.hub()','account.edit()')+row(t('个人资料','Profile'),'','edit()')+row(t('账号与安全','Account security'),'','security()')+row(t('登录设备','Signed-in devices'),'','devices()')+row(t('退出登录','Sign out'),'',"confirmAction('logout')")+row(t('注销账号','Delete account'),'',"confirmAction('delete')"))
+}
+function security(){
+screen(t('账号与安全','Account security'),'<h3>'+esc(userInfo.maskedPhone)+'</h3><small>'+t('手机号已验证 · 唯一登录方式','Verified phone · SMS sign-in only')+'</small><p class="authNotice">'+t('出境前，请确保这个号码在海外仍可接收短信。手机号不会展示给同行群成员。','Before departure, check that this number can receive SMS abroad. Group members cannot see it.')+'</p>'+button(t('安全守护','Safety check'),'guard()','soft'),'hub()')
+}
+function devices(){
+screen(t('登录设备','Devices'),userInfo.devices.map((v,i)=>row(esc(v.name),v.current?t('当前设备','This device'):t('移除','Remove'),v.current?'hub()':"confirmAction('revoke',"+i+")")).join(''),'hub()')
+}
+function confirmAction(kind,i){
+let title={logout:t('退出登录','Sign out'),delete:t('注销账号','Delete account'),revoke:t('移除设备','Remove device')}[kind]
+let info=kind==='delete'?t('注销将移除账号及个人数据。共享群记录的处理以隐私政策为准。请先导出需要保留的资料。','Deletion removes your account and personal data. See the privacy policy for shared records. Export your data first.'):kind==='revoke'?esc(userInfo.devices[i].name):t('此设备将退出账号。','You’ll be signed out on this device.')
+screen(title,'<p>'+info+'</p><small>'+t('敏感操作需重新验证身份。','Sensitive actions require reauthentication.')+'</small>'+button(title,"perform('"+kind+"','"+(i??'')+"')",'primary danger')+button(t('取消','Cancel'),'hub()','outline'))
+}
+function perform(kind,i){
+run('manage',{kind,target:kind==='revoke'?userInfo.devices[i].id:i},u=>{
+if(kind==='logout'||kind==='delete'){remember=false;try{localStorage.removeItem(resumeKey())}finally{location.replace(location.pathname+location.search);location.reload()}return}
+if(!valid(u))return error(t('请重新验证','Please verify again'));userInfo=u;kind==='revoke'?devices():security()
+})
+}
+return {skip,selectAvatar(i){portraitChoice=i;$('profilePick').innerHTML=avatarChoices()},entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,guard:()=>settings(),
+agree(v){accepted=v;validate()},pick(c){region=c;contact()},
+digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==6||busy},
+verify(){if(/^\d{6}$/.test(val('otp')))run('verify',{challengeId:challenge.id,code:val('otp')},complete)},
+retry(){if(Date.now()>=challenge.retryAt)issue(challenge.value)},
+get required(){return !guest&&!ready()},get signed(){return ready()},
+get id(){return ready()?userInfo.id:null},
+init(){
+en=invitation?invitation[3]==='1':!navigator.language.toLowerCase().startsWith('zh')
+document.documentElement.lang=en?'en':'zh-CN'
+region=en?'US':'CN'
+if(valid(api?.session))return complete(api.session)
+if(location.hash==='#guest')return skip()
+contact()
+}
+}
+})()

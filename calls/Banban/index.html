@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>banban · 伴伴</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button{cursor:pointer;padding:0;font-weight:550}button:active{transform:scale(.98)}button:hover{filter:brightness(.96)}
+svg{vertical-align:middle;flex:none}button svg{margin:0 3px}
+.sheet{background:white;width:min(100%,460px);border-radius:26px 26px 0 0;padding:21px 20px calc(24px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#overlay{position:fixed;inset:0;background:#071e3e66;z-index:5;display:flex;align-items:end;justify-content:center}
+#overlay:empty{display:none}
+#toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%);background:#112a48;color:white;border-radius:14px;padding:10px 15px;z-index:10;width:max-content;max-width:86%;pointer-events:none}#toast:empty{display:none}
+body{margin:0;color:#202323;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",Arial,sans-serif;--teal:#008772;--line:#e6e9e8}
+h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px;line-height:1.35;font-weight:600}h2{font-size:19px}h3{font-size:16px}
+#app{height:100dvh;display:flex;flex-direction:column}
+header,.row,.between,.primary,.soft,.outline,.tools,.chip,.suggest,.bare{display:flex;align-items:center;gap:8px}
+.between,header{justify-content:space-between}
+header{padding:14px 22px;flex:none;background:white}
+.bare{padding:7px;border-radius:12px;justify-content:center;font-size:14px}
+button{font-weight:500}button:hover{background:#f3f5f4;filter:none}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.6px;gap:3px}
+.chip,.soft,.outline,.primary{border:1px solid var(--line);border-radius:24px;padding:8px 14px;font-size:14px;justify-content:center;gap:4px}
+.primary{background:#1a1e1d;color:white;border-color:transparent}.primary:hover{background:#323936}
+.soft,.enabled{background:#e8f8f3;color:#007862;border-color:transparent}
+small,.muted{color:#707774;font-size:13px}
+#stream{overflow:auto;flex:1;scroll-behavior:smooth}
+.inner,.landing,.composer{width:min(710px,calc(100% - 36px));margin:auto}
+.landing{text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+.empty{flex:auto;display:flex;overflow:auto;padding:12px 0 7vh}
+.plane{display:block;margin:auto auto 13px}
+.composer{border-radius:28px;border:1px solid #dfe4e2;background:white;box-shadow:0 4px 19px #183d3310,0 1px 4px #183d330a;padding:15px 13px 11px;text-align:left}
+.landing .composer{width:100%;margin:6px 0 0}
+textarea{width:100%;resize:none;display:block;padding:0 7px;outline:none;line-height:25px;height:43px;max-height:130px}
+.composer:focus-within{border-color:#9bc6bc}
+.tools{gap:7px}.tools .chip{font-size:13px;padding:6px 11px}
+.plus,.send{width:37px;height:37px;padding:0;border-radius:50%}.plus{border:1px solid var(--line)}
+.send{margin-left:auto}
+.suggestions{width:min(100%,490px);text-align:left}
+.suggest{color:#454c49;width:100%;padding:14px 6px;font-size:15px;text-align:left;gap:12px;font-weight:400}
+.suggest+.suggest{border-top:1px solid #eef0ef}
+.suggest svg:first-child{color:var(--teal)}.suggest svg:last-child{margin-left:auto;color:#a3aaa6}
+footer{text-align:center;color:#828986;padding:10px 8px calc(12px + env(safe-area-inset-bottom));font-size:12px}
+.inner{padding:22px 0}
+.msg{margin:0 0 26px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{background:#f1f3f3;padding:11px 17px;border-radius:22px;width:fit-content;max-width:85%;margin-left:auto}
+.reply{display:flex;gap:12px}.reply>div{min-width:0;flex:1}
+.reply .plane{margin:1px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.card{padding:15px;border:1px solid var(--line);border-radius:17px;margin:12px 0}
+.stack,label{display:grid;gap:12px}select{padding:11px;border-radius:12px;background:#f4f6f5;width:100%}
+.sheet>.between{margin-bottom:15px}.guard{text-align:center}.sheet h1{font-size:22px}.stars{color:#e99315;font-size:29px}
+#overlay.drawer{justify-content:flex-start}.drawer .sheet{height:100%;max-height:100%;width:min(335px,90vw);border-radius:0;background:#f8f9f9}
+.drawer .bare{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+@media(min-width:701px){#overlay:not(.drawer){align-items:center}.sheet{border-radius:24px}}
+@media(max-width:700px){header{padding:11px 10px}header .row{gap:2px}.brand{font-size:18px}header .chip{font-size:13px;padding:6px 9px}h1{font-size:25px}.empty{padding-bottom:18px}.landing{gap:29px}.suggest{font-size:14px;padding:14px 1px;gap:6px}.composer{width:calc(100% - 26px)}.inner{padding-top:10px}.reply{gap:7px}.reply .plane{width:23px}.actions button{font-size:13px}.tools{gap:5px}.tools .chip{padding:6px 8px}}
+@media(max-height:650px){.landing{gap:10px}.landing .plane{height:54px}.suggest{padding:9px 1px}}
+#app{background:radial-gradient(ellipse at 86% 12%,#e2f6ff 0,transparent 50%),linear-gradient(158deg,#e3eaff,#f5f8ff 54%,#f8f9fd 85%);color:#1d2536}
+header{background:transparent;display:flex;padding:16px 24px}
+header>button:first-child{justify-self:start}
+header>.row{justify-self:end;gap:0}
+#app>header .bare{min-width:44px;min-height:44px}
+.drawer .brand{display:flex;align-items:center;min-height:44px}
+header .bare:hover{background:#ffffff80}
+.primary{background:#296aff}.primary:hover{background:#1b55df}.soft,.enabled{color:#235edb;background:#e7efff}
+.landing{width:min(700px,calc(100% - 42px));margin:0 auto;text-align:left;align-items:flex-start;gap:0}
+.empty{padding:clamp(32px,11vh,130px) 0 22px;min-height:0}
+.welcome{display:flex;gap:16px;align-items:center;margin-bottom:25px}
+.welcome h1{font-size:28px;letter-spacing:-.7px;margin-bottom:5px}
+.welcome p{font-size:16px;color:#56637b}
+.mascot{width:85px;height:85px;flex:none;filter:drop-shadow(0 6px 6px #607fc329)}
+.suggestions{display:grid;justify-items:start;gap:12px;width:100%}
+.suggest{width:fit-content;border:0!important;border-radius:8px 22px 22px 22px;background:white;box-shadow:0 3px 11px #4569ad08;padding:12px 18px 12px 13px;gap:8px;font-size:16px;color:#242e40}
+.suggest:hover,.tools .chip:hover{background:#f8fbff}
+.shuffle{font-size:14px;color:#697790;margin-top:8px;padding-left:1px}
+.dock{flex:none;margin:0 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom));width:min(738px,calc(100% - 28px))}
+.tools{gap:9px;margin-bottom:12px;overflow:auto;scrollbar-width:none}
+.tools .chip{padding:7px 13px;border:1px solid #e6e9f0;background:white;font-weight:450;white-space:nowrap;font-size:14px}
+.tools .enabled{background:#e6f7ef;color:#087850}
+.composer{width:100%;margin:0;display:flex;align-items:center;background:white;padding:0 5px;border:0;border-radius:15px;min-height:48px;color:#050505;box-shadow:0 5px 16px #00000015,0 1px 5px #00000005}
+.composer button{flex:none;display:grid;place-items:center;width:38px;height:48px;border-radius:14px}
+.composer button svg{margin:0}
+.composer button:hover{background:transparent}
+.composer [hidden]{display:none}
+.composer .hold{flex:1;width:auto;padding-left:38px;font-size:16px;font-weight:600;letter-spacing:.5px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.composer textarea{flex:1;min-width:0;height:48px;padding:12px 4px;line-height:24px;font-size:16px;touch-action:pan-y}
+.composer textarea::placeholder{color:#999;font-size:14px}
+.composer .send{height:32px;width:32px;margin:0 3px;background:#286afa;color:white;border-radius:50%}
+.composer .send:hover{background:#1b55df}
+.composer.recording{background:#e6efff;color:#1e55c9}
+.composer.recording textarea::placeholder{color:#1e55c9}
+.preview{position:relative;width:76px;margin:10px 0}
+.preview img,.me img{display:block;border-radius:12px;max-width:100%;max-height:180px}
+.preview img{height:72px;width:72px;object-fit:cover}
+.preview button{position:absolute;right:-4px;top:-6px;border-radius:50%;background:#202534;color:white}
+@media(max-width:700px){.dock{width:calc(100% - 22px)}}
+.reply .mascot{width:34px;height:34px}
+.reply>div{background:white;border-radius:6px 20px 20px 20px;padding:13px 16px;flex:initial;max-width:calc(100% - 43px)}
+.me{background:#dbe9ff}
+#stream{min-height:0}
+footer{color:#7b8496}
+@media(max-width:700px){
+header{padding:10px 8px}
+.empty{padding-top:clamp(24px,9vh,90px)}
+.welcome{display:block;margin-bottom:22px}
+.welcome h1{font-size:25px}.welcome p{font-size:15px}
+.welcome .mascot{display:block;margin:0 0 12px -4px;width:77px;height:77px}
+.suggest{font-size:15px;padding:11px 14px 11px 10px;gap:5px}
+.tools{gap:6px}.tools .chip{font-size:13px;padding:7px 10px;gap:2px}
+.inner{width:calc(100% - 26px)}.reply>div{padding:12px}
+}
+@media(max-height:680px){.empty{padding-top:8px}.welcome .mascot{width:55px;height:55px;margin-bottom:5px}.welcome{margin-bottom:12px}.suggestions{gap:7px}.suggest{padding:9px}.shuffle{margin-top:3px}}
+.crewStart{color:#315fd3;background:#ffffffda;border-radius:22px;padding:7px 12px;border:1px solid #e3e9fa;white-space:nowrap}
+.crewStart svg{margin:0}
+.crew{display:flex;flex-direction:column;min-height:0;height:100%;font-size:15px;overflow-wrap:anywhere}
+.crew header{display:flex;padding:14px max(13px,calc((100% - 660px)/2));gap:6px}
+.crew header h2{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crew header>div{min-width:0;text-align:center}
+.crew nav{display:flex;gap:22px;justify-content:center;flex:none}
+.crew nav button{padding:8px 4px;border-bottom:3px solid transparent;color:#62718b}
+.crew nav .selected{color:#1857d5;border-color:#3479ff;font-weight:650}
+.board{flex:1;overflow:auto;padding:14px max(14px,calc((100% - 630px)/2)) 32px}
+.paper{padding:16px;background:white;border-radius:20px;box-shadow:0 4px 18px #1d478609;margin-bottom:12px}
+.crew .mascot{width:38px;height:38px}
+.crew .chip{font-size:13px;padding:6px 10px}
+.face{display:inline-grid;place-items:center;border-radius:50%;width:29px;height:29px;color:#263c64;font-weight:600;flex:none;font-size:13px}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.vote button{padding:7px 0;border-radius:10px;font-size:13px;background:#f4f6fa;color:#586378}
+.vote [aria-pressed=true]{background:#e1edff;color:#135bdd;font-weight:650}
+.vote button:last-child[aria-pressed=true]{background:#ffebe4;color:#ac4422}
+.crew .score{font-size:13px;color:#2263d4;white-space:nowrap}
+.crew .summary{font-size:14px;align-items:flex-start}
+.crew .full{width:100%}
+.crew .warn{color:#b24b21}
+.crew .primary{margin:8px 0}
+.crew .between{gap:8px}
+.crew .notes{white-space:pre-wrap}
+.sheet input,.sheet textarea,.crew input{background:#f3f6fb;border-radius:12px;padding:10px 12px;width:100%;font-size:16px}
+.sheet textarea{height:94px}
+.sheet label{gap:4px;font-size:14px}
+.crew form{display:flex;gap:8px}
+.crew form button{flex:none}
+@media(max-width:380px){.tools .chip,.tools .crewStart{font-size:12px;padding:7px;gap:1px}}
+.crew nav{gap:clamp(6px,3vw,22px)}.crew nav button{font-size:14px}
+.joinBar{margin-bottom:10px}.qr svg{display:block;margin:auto;max-width:100%;height:auto}
+#inv{display:grid;gap:10px;min-width:0}#inv .full{width:100%}
+.account{background:linear-gradient(120deg,#2358c7,#378bfb);color:white}.account small{color:white}.account h2{font-size:25px}
+.account .between,.line{margin:9px 0}
+.simpleAlbum .primary{margin:12px auto 22px;padding:11px 22px;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tile,.mediaBubble{position:relative;overflow:hidden}
+.tile{aspect-ratio:1;border-radius:9px;background:#dae2ed}
+.tile img,.tile video{display:block;width:100%;height:100%;object-fit:cover}
+.bubble.mediaBubble{padding:0;background:#dae2ed}
+.bubble.mediaBubble img,.mediaBubble video{display:block;width:175px;max-width:100%;height:165px;object-fit:cover}
+.playTag{position:absolute;bottom:6px;left:6px;background:#0009;color:white;padding:2px 7px;border-radius:8px;font-size:12px}
+.sheet .stack>video,.sheet .stack>img{max-width:100%;max-height:65vh;justify-self:center}
+.sheet .stack>video{width:100%}
+
+#shares{display:flex;flex-wrap:wrap;gap:14px}#shares label{display:flex;align-items:center}#shares input{width:18px}
+@media(max-width:380px){.crew nav button{padding:7px 2px;font-size:13px}.crew nav{gap:8px}}
+.crew.talking{background:#eff3fa}
+.talking header,.talking nav{background:#fafcff}
+.talking header{padding-top:9px;padding-bottom:6px}
+.talking nav{border-bottom:1px solid #e3e9f3}
+.talking .board{padding-top:12px;padding-bottom:8px;overscroll-behavior:contain}
+.talking .joinBar{padding:6px 0;margin:0;position:sticky;top:-12px;z-index:2;background:#f0f4faed;backdrop-filter:blur(8px)}
+.talking .joinBar .chip{background:white;padding:4px 10px}
+.chatline{display:flex;align-items:flex-start;gap:9px;margin:15px 0;scroll-margin-top:12px}
+.chatAvatar{flex:none;border-radius:12px;padding:3px;margin:-3px;touch-action:manipulation}
+.chatAvatar:focus-visible{outline:2px solid #3475ff}
+.chatline.mine{flex-direction:row-reverse}
+.chatline .face{width:37px;height:37px;border-radius:13px;font-size:16px}
+.words{max-width:75%;min-width:0}
+.words small{display:block;color:#717f95;font-size:12px;margin:0 0 4px}
+.mine .words small{text-align:right}
+.bubble{display:block;white-space:pre-wrap;text-align:left;font-size:16px;color:#192336;background:white;box-shadow:0 1px 3px #3c5d8909;font-weight:400;border-radius:4px 15px 15px;padding:10px 13px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.mine .bubble{border-radius:15px 4px 15px 15px;background:#cfe3ff;margin-left:auto}
+.bubble:hover{background:#e6edfa}
+.chatquote{display:block;white-space:pre-wrap;border-left:3px solid #8caddc;margin-bottom:6px;padding-left:7px;color:#50617c;font-size:13px}
+.bubble img{display:block;max-width:100%;max-height:200px;border-radius:9px}
+.chatbar{background:#fbfcff;border-top:1px solid #e1e6ee;padding:8px max(9px,calc((100% - 640px)/2)) calc(9px + env(safe-area-inset-bottom))}
+.chatbar form{align-items:flex-end;gap:6px}
+.chatbar textarea{min-width:0;background:white;border:1px solid #e4e9f2;font-size:16px;line-height:22px;flex:1;padding:10px 11px;border-radius:13px;max-height:114px;height:44px}
+.chatbar .round{display:grid;place-items:center;height:44px;width:34px;color:#273751}
+.chatbar .primary{margin:0;min-height:43px;padding:6px 12px;border-radius:13px}
+.chatbar [hidden]{display:none}
+.chatbar .mascot{width:32px;height:32px}
+.chatbar .chatquote{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.quicktools{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 5px;padding-top:11px}
+.quicktools button{display:grid;justify-items:center;gap:5px;font-size:13px}
+.quicktools button span{background:#edf4ff;color:#2766d3;padding:12px;border-radius:17px}
+.pollcard{background:white;color:#233052;text-align:left;border-radius:16px;padding:13px;width:100%;font-weight:400}
+.pollcard strong{font-size:16px;display:block;margin:5px 0}
+.pollcard b{font-size:13px;color:#2867ce}
+.chatline .mascot{width:36px;height:36px}
+.readMark{font-size:12px;background:#e33c43;color:#fff;padding:1px 5px;border-radius:12px}
+#jumpChat{margin:-44px auto 6px;z-index:1;box-shadow:0 2px 9px #28509a30;background:white;padding:5px 16px;color:#245bc9;border-radius:22px}
+#jumpChat[hidden]{display:none}
+.chatbar .picker{display:grid;grid-template-columns:repeat(8,1fr);margin-top:8px}
+.picker button{font-size:23px}
+.chatline:target .bubble,.flash .bubble{outline:2px solid #8cb3f9}
+.inbox{height:100%;display:flex;flex-direction:column;background:linear-gradient(#eef5ff,white 155px);color:#182132}
+.inbox header{padding:13px 10px;display:grid;grid-template-columns:1fr auto 1fr}
+.inbox header h1{font-size:19px;letter-spacing:0}
+.inbox header .create{justify-self:end;color:#2266e8;white-space:nowrap;font-size:15px}
+.firstGroup{display:grid;justify-items:center;text-align:center;gap:12px;margin:14vh auto 24px;width:min(80%,300px)}
+.firstGroup p{font-size:15px;color:#596679;margin-bottom:12px}
+.firstGroup .mascot{width:92px;height:92px}
+.firstGroup .primary{padding:12px 24px;background:#2866e8}
+
+.roomsWrap{width:min(100%,700px);margin:0 auto;min-height:0;display:flex;flex-direction:column;flex:1}
+.roomSearch{margin:5px 16px 10px;background:#ffffffd9;border:1px solid #e4ebf4;display:flex;align-items:center;border-radius:13px;padding:0 11px;height:42px;color:#8895a8;flex:none}
+.roomSearch input{flex:1;font-size:16px;padding:8px;color:#182132;outline:none}
+.roomSearch:focus-within{border-color:#89affb}
+#roomRows{overflow:auto;flex:1}
+.roomRow{display:flex;align-items:center;width:100%;gap:14px;text-align:left;padding:0 17px}
+.roomRow:hover{background:#eef5ff}
+.roomDetails{display:flex;min-width:0;flex:1;gap:4px;border-bottom:1px solid #edf0f4;flex-direction:column;padding:18px 0}
+.roomDetails>span{display:flex;align-items:center;gap:6px;font-size:16px}
+.roomDetails b,.roomDetails .snippet{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.roomDetails time{margin-left:auto;color:#8d97a6;white-space:nowrap;font-size:12px;font-weight:400}
+.roomDetails .snippet{display:block;color:#778295;font-weight:400;font-size:14px}
+.roomDetails .amount{font-size:13px;color:#8590a1}
+.mosaic{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;width:55px;height:55px;gap:1px;border-radius:13px;background:#e7ebf4;padding:2px;position:relative;flex:none}
+.portrait{display:block;flex:none;margin:0;border-radius:4px}
+.mosaic .portrait{width:25px;height:25px}
+.mosaic.one .portrait{width:51px;height:51px;border-radius:11px}
+.mosaic.crowd .portrait{width:16px;height:16px;border-radius:3px}
+.mosaic .count{position:absolute;right:-7px;top:-6px;min-width:20px;height:20px;border-radius:12px;border:2px solid white;background:#fc5056;font:600 11px/16px Arial;text-align:center;color:white;padding:0 4px}
+.crew .portrait{width:32px;height:32px;border-radius:10px}
+.chatline .portrait{width:38px;height:38px;border-radius:12px}
+.inviteHint{display:flex;align-items:center;gap:12px;background:#f1f6ff;padding:16px 12px;border-radius:16px;font-size:14px}
+#createQR:disabled{opacity:.45;cursor:default}
+.passCard{text-align:center;background:linear-gradient(155deg,#eaf3ff,#f5f9ff);padding:15px;border-radius:20px;overflow-wrap:anywhere}
+.centerBrand{display:flex;align-items:center;justify-content:center;gap:5px;color:#235cca;font-size:16px;font-weight:700}
+.centerBrand .mascot{width:32px;height:32px}
+.passCard h2{font-size:23px;margin:6px auto 0}
+.passCard .qr{margin:12px auto 8px;width: min(224px,52vw,29vh);border-radius:13px;overflow:hidden;background:white}
+.passCard .qr svg{width:100%;height:auto}
+.shareOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#inv .primary{font-size:16px;padding:11px}
+#inv .outline{padding:10px 4px}
+#inv .paper{margin:0;overflow-wrap:anywhere}
+#groupHold{flex:1;min-width:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;height:44px;border:1px solid #e4e9f2;border-radius:13px;font-size:16px;font-weight:600;background:white}
+#groupHold.listening{background:#d9e8ff;color:#1954b9}
+#groupHold.canceling{background:#ffe6e7;color:#ac2534}
+#recHint{position:fixed;left:50%;bottom:145px;transform:translateX(-50%);background:#182639e6;color:white;padding:15px 23px;border-radius:20px;white-space:nowrap;pointer-events:none}
+#groupMode svg{width:27px;height:27px}
+.audioClip{display:flex;align-items:center;gap:10px;min-width:90px;justify-content:space-between}
+.speaking .audioClip{color:#1565f1}
+.speaking .audioClip svg{animation:voicePulse .7s alternate infinite}
+@keyframes voicePulse{to{opacity:.32}}
+.roster{min-width:0;display:grid;gap:0}
+.rosterAdd,.memberEntry{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-width:0;padding:12px 0;border-bottom:1px solid #edf0f5}
+.rosterAdd{color:#2465dc;font-size:16px}
+.rosterAdd>span{background:#eaf2ff;display:grid;place-items:center}
+.rosterAdd>span,.roster .portrait{width:42px;height:42px;border-radius:13px;flex:none}
+.memberEntry .name{min-width:0;flex:1;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px}
+.memberEntry .name small{display:block;font-size:12px;white-space:normal}
+.memberEntry .dmLink{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:14px;border-radius:18px;background:#edf4ff;color:#2863cd;padding:6px 11px}
+.memberEntry:disabled{cursor:default}
+.rosterAdd:hover,.memberEntry:hover{background:#f8faff}
+.roster .readMark{margin-left:auto}
+.crew .dmTitle{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.dmTitle h2{max-width:62vw}
+.dmTip{text-align:center;font-size:12px;color:#6c7d95;margin:10px 0 22px}
+.memberOpener{position:relative}
+.memberOpener .readMark{position:absolute;top:-1px;right:0}
+.dmEmpty{text-align:center;margin:14vh auto 0}
+.dmEmpty .portrait{margin:auto;width:76px;height:76px;border-radius:23px}
+.dmEmpty h3{margin:10px auto 4px}
+.memberOpener .readMark:empty{display:none}
+.fastGroup,.fastName,.switchGroup{display:flex;align-items:center;min-width:0;color:#2158bd}
+.fastGroup{background:#fff;border:1px solid #e3e9fa;border-radius:25px;max-width:205px;flex:0 1 auto}
+.fastName{padding:5px 2px 5px 7px;gap:5px;min-height:40px;border-radius:24px 0 0 24px;touch-action:manipulation}
+.fastName b,.roomLink b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:550}
+.fastGroup .mosaic,.roomLink .mosaic{zoom:.5}
+.switchGroup{min-height:40px;min-width:29px;border-radius:0 24px 24px 0}
+.switchGroup svg{width:17px}
+.tools:has(.fastGroup) .chip{flex:none;padding:7px 9px}
+@media(max-width:370px){.tools:has(.fastGroup){gap:3px}.tools:has(.fastGroup) .chip{padding:7px 4px;font-size:12px}.tools:has(.fastGroup) .chip svg{margin:0}.fastName{gap:2px;padding-left:4px}.switchGroup{min-width:21px}.switchGroup svg{margin:0}}
+.roomLink{min-width:0;flex:1;justify-content:start;text-align:left}
+.roomLink b small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.roomLink .readMark{margin-left:auto}
+.drawer .stack{gap:6px}.drawer .stack>small{margin-top:12px}
+.botIntro{margin:15px auto 20px;padding:18px;background:linear-gradient(125deg,#fff,#f9fbff);border-radius:19px;border:1px solid #fff;box-shadow:0 5px 20px #24417709;max-width:450px}
+.botIntro .row{gap:14px}.botIntro .mascot,.botAbout .mascot{width:50px;height:50px}
+.botIntro small,.botAbout{color:#63738c;font-size:13px}
+.botBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.botBtns .soft{border-radius:12px;font-size:14px;padding:10px 2px}
+.botAbout{display:flex;align-items:center;gap:15px}
+.botLink,.goHome{display:flex;align-items:center;gap:5px;color:#205ed8;font-size:14px;min-height:42px}
+.botLink{padding:0 7px;white-space:nowrap}.goHome{width:44px;justify-content:center;border-radius:15px}
+.goHome .mascot,.botLink .mascot{width:27px;height:27px}
+.memberEntry .mascot{width:42px;height:42px}
+.crew .joinBar small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.joinBar button{flex:none}
+.crew .pollcard{overflow-wrap:anywhere;border:1px solid #e3ebff}
+.pollcard strong{font-weight:450;font-size:15px}.pollcard small{color:#235edb;margin:10px 0 0;font-size:14px}
+.crew header .toGroup{flex:1;min-width:0;text-align:center}
+.crew header .toGroup h2{display:block}
+
+.now{flex:1;min-height:0;overflow:auto;display:flex;padding:24px 0 clamp(24px,8dvh,90px)}
+.focusBody{margin:auto;width:min(540px,calc(100% - 48px));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;overflow-wrap:anywhere}
+.focusBody .mascot{width:76px;height:76px}
+.greeting .mascot{width:112px;height:112px;margin-bottom:3px}
+.greeting h1{font-size:27px;font-weight:620;letter-spacing:-.5px}
+.greeting p{font-size:16px;color:#53647d;margin-top:-8px}
+.focusAnswer{font-size:19px;font-weight:500;line-height:1.65;white-space:pre-wrap}
+.currentNeed{font-size:14px;color:#51647f}
+.focusBody .card{width:100%;margin:0;background:#fffd;text-align:left;border:1px solid #fff;border-radius:20px;padding:18px;box-shadow:0 6px 28px #36467f0a}
+.focusBody .card h3{margin:4px 0}
+.focusBody .actions{justify-content:center;margin:0}
+.currentPic{max-width:100%;max-height:22dvh;border-radius:18px}
+.sideSettings{border-top:1px solid #e4eaf4;margin-top:12px;padding-top:12px}
+@media(max-height:540px){.now{padding:8px 0}.now .mascot{width:48px;height:48px}.focusBody{gap:9px}.greeting p{margin-top:0}}
+.greeting .suggestions{justify-items:center;gap:10px;margin-top:9px}
+.greeting .suggest{border-radius:24px;max-width:100%;min-height:44px}
+.greeting .shuffle{margin-top:-10px;padding:8px;color:#53647d}
+@media(max-height:740px){.now:has(.greeting){padding:8px 0}.greeting{gap:10px}.greeting .mascot{width:66px;height:66px}.greeting .suggestions{gap:6px;margin-top:4px}.greeting .suggest{padding-block:7px}.greeting h1{font-size:23px}}
+</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<image id="bird" width="110" height="110" href="fluffy.png"/>
+</defs></svg>
+
+<div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
+<link rel="stylesheet" href="account.css?v=15"><script src="vendor/phone.js"></script><script src="account.js?v=15"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+const paths={
+home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
+list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
+shield:'M12 2 21 6V12Q20 19 12 22Q4 19 3 12V6Z M8 12 11 15 16 9',
+user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+phone:'M5 3H8L10 8 7.5 10Q9 14 14 16.5L16 14 21 16V19Q21 22 17 21Q5 19 3 7Q2 3 5 3Z',
+pin:'M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10M15 10A3 3 0 1 1 9 10 3 3 0 1 1 15 10',
+down:'M6 9 12 15 18 9',next:'M9 6 15 12 9 18',close:'M6 6 18 18M6 18 18 6',up:'M12 20V4M5 11 12 4 19 11',
+food:'M4 3V9Q4 12 8 12Q12 12 12 9V3M8 3V21M20 21V3Q15 6 16 14H20',
+car:'M3 17V11L6 5H18L21 11V17ZM3 11H21M6 14H8M16 14H18M6 18V20M18 18V20',
+bed:'M2 5V20M22 20V13Q22 9 18 9H10V15M2 15H22M7 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+med:'M9 3H15V9H21V15H15V21H9V15H3V9H9Z',check:'M4 12 10 18 20 6',bag:'M4 7H20L21 21H3ZM8 10V6A4 4 0 0 1 16 6V10'}
+const icon=(k,s=21,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const $=id=>document.getElementById(id)
+let en=false
+const t=(a,b)=>en?b:a
+const act=(label,fn,cls='primary')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
+const titles=()=>t(['餐厅订位','接机联络','酒店沟通','就医咨询','购物问询','其他需求'],['Dining','Pickup','Hotel','Medical','Shopping','Custom'])
+
+let groups=[[],[]],reminder=null,draft='',nickname=''
+const tasks=()=>groups[+en],safe=()=>reminder,lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
+function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
+function closeSheet(){if(account.required)return account.leave();if(location.hash==='#login'&&$('overlay').className==='accountLayer')history.replaceState(null,'',location.pathname+location.search);account.reset();if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
+document.onkeydown=e=>{if(e.key==='Escape')$('overlay').className==='accountLayer'?account.leave():closeSheet()}
+let timer
+function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
+function scenes(){modal(t('目的地与语言','Destination and language'),act('曼谷 · 中文 → 泰语','change(false)',en?'outline':'primary')+act('Shanghai · English → Mandarin','change(true)',en?'primary':'outline')+`<small>${t('切换后，界面语言、服务地点与通话语言一起变化。','This changes the interface, destination and call language.')}</small>`)}
+function remaining(){let s=safe(),m=Math.ceil((s.due-Date.now())/60000);return m<=0?t('等待报平安','Check in now'):t('距提醒还有 '+Math.floor(m/60)+' 小时 '+m%60+' 分',Math.floor(m/60)+'h '+m%60+'m until reminder')}
+function safety(){
+let s=safe()
+return `<div class="card guard safe">${icon('shield',56,'#09a47a')}<h2 id="count">${s?remaining():t('尚未开启','Off')}</h2><p class="muted">${t('仅在本页提醒，切到后台可能延迟','On this page only. Background alerts may be delayed.')}</p></div>
+<div class="card stack"><label>${t('何时提醒我？','Remind me after')}<select id="mode"><option>${t('未操作本页面','No activity on this page')}</option><option ${s?.manual?'selected':''}>${t('未主动点击「我平安」','No manual check-in')}</option></select></label>
+<label>${t('间隔时间','Interval')}<select id="hours">${[1,2,3,4,6,8,12,24].map(n=>`<option value="${n}" ${(s?.h||3)===n?'selected':''}>${n}${t(' 小时',' hours')}</option>`).join('')}</select></label>
+<small>${t('到时会在本页询问你是否平安。不会联系他人或报警。刷新或关闭页面后提醒失效。','You’ll see a prompt here. No contacts or emergency services will be notified. Reloading or closing this page stops reminders.')}</small>
+${!account.signed?act(t('验证手机号后开启','Verify phone to enable'),'account.contact()'):act(s?t('保存并重新计时','Save and restart'):t('开启页面提醒','Enable page reminder'),'enable()')}
+${s?act(t('我平安','I’m safe'),'checkin()','soft')+act(t('关闭提醒','Turn off'),'disable()','muted'):''}</div>`
+}
+function enable(){if(!account.signed)return account.contact();let h=+$('hours').value;reminder={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('页面提醒已开启','Page reminder enabled'))}
+function disable(){reminder=null;closeSheet();render()}
+function checkin(){let s=safe();s.due=Date.now()+s.h*3600000;closeSheet();render();tip(t('已报平安，重新开始计时','Checked in. Timer restarted.'))}
+function alertUser(){modal(t('你还好吗？','Are you safe?'),`<p>${t('到了约定的确认时间，请报个平安。','Time for your scheduled check-in.')}</p>${act(t('我平安','I’m safe'),'checkin()')}${act(t('我需要帮助','I need help'),'help()','soft')}<small>${t('未通知其他人','No one else has been notified')}</small>`)}
+function help(){modal(t('紧急联络','Emergency contacts'),`<h3>${t('泰国 · 医疗急救 1669 · 报警 191','Mainland China · Ambulance 120 · Police 110')}</h3><p>${t('请直接用手机拨号，告知对方你的位置。可向身边人出示下方求助语。','Call directly and give your location. Show this message to someone nearby.')}</p><div class="card">${t('กรุณาช่วยโทรเรียกรถพยาบาลให้ฉันด้วย','请帮我打电话叫救护车。')}</div><small>${t('请帮我叫救护车。此处不会自动呼救。','Please call an ambulance. No call has been placed.')}</small>`)}
+for(let e of ['pointerdown','keydown'])document.addEventListener(e,()=>{let s=safe();if(s&&!s.manual&&s.due>Date.now())s.due=Date.now()+s.h*3600000})
+setInterval(()=>{let s=safe();if(!s)return;if($('count'))$('count').textContent=remaining();if(s.due<=Date.now()&&!$('overlay').innerHTML&&s.seen!==s.due){s.seen=s.due;alertUser()}},1000)
+function profile(){
+let a=tasks().filter(j=>j.stage>=3),b=a.filter(j=>j.score),n=a.filter(j=>j.stage===3).length
+return `<h1>${t('我的','My account')}</h1><div class="card stack">${act(icon('people',17)+t('在本机保存同行资料','Save group data here')+' · '+(remember?t('开','On'):t('关','Off')),'resumeSettings()','soft')}${act(t('建群昵称 · ','Host name · ')+esc(hostName()),'editName()','soft')}${act(city()+' · '+t('目的地与语言','Switch trip')+icon('next',16),'scenes()','soft')}${act(t('购物问询','Shopping assistance'),'startRequest(4)','outline')}${act(t('紧急联络卡','Emergency contacts'),'help()','outline')}</div><div class="card stack"><h2>${t('自行联系记录','Personal follow-up')}</h2><div class="between">${t('自报办妥率','Reported success')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('准备服务满意度','Preparation rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('仅统计你自行记录的结果，共收到 '+b.length+' 条评价。','Self-reported results only. '+b.length+' reviews.')}</small></div><small>${t('刷新后清空评分统计','Reloading resets rating totals')}</small>`
+}
+const hostName=()=>nickname||t('旅行者','Traveler')
+function editName(){modal(t('建群昵称','Host name'),field('nickname',t('用于新建的同行群','For new groups'),hostName(),14)+act(t('保存','Save'),'saveName()'))}
+function saveName(){if(reserved(val('nickname')))return tip(t('请换一个昵称','Choose another name'));if(!val('nickname'))return tip(t('请输入昵称','Enter a name'));nickname=val('nickname');stats()}
+Object.assign(paths,{menu:'M3 7H21M3 16H15',new:'M12 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V13M9 15L10 11 19 2 22 5 13 14Z',plus:'M5 12H19M12 5V19',arrow:'M19 18V5H6M19 5 5 19',chat:'M21 11a9 9 0 0 1-12 9L3 21 4 16A9 9 0 1 1 21 11'})
+const prompts=()=>t(['帮我打电话，订今晚的双人晚餐','联系接机司机，问在哪里见面','问问酒店能不能延迟退房','帮我问医院有没有中文导诊','问问商场今天几点关门'],['Call to book dinner for two tonight','Ask my driver where to meet','Ask my hotel about late checkout','Find English assistance at a hospital','Ask when the mall closes'])
+let focusTask={}
+const mobile=matchMedia('(max-width:700px)')
+const btn=(k,fn,label,cls='bare')=>`<button aria-label="${label}" title="${label}" class="${cls}" onclick="${fn}">${icon(k)}</button>`
+function change(v){
+if(en!==v){batch=0;discardFocus();draft='';removePhoto()}
+en=v;document.documentElement.lang=en?'en':'zh-CN';privateHome()
+}
+function discardFocus(){
+if(focusTask.attachment)URL.revokeObjectURL(focusTask.attachment)
+focusTask={}
+}
+const lastRoom=[0,0],pinned=[null,null]
+const currentRoom=()=>rooms()[pinned[+en]??lastRoom[+en]]
+const unseen=g=>dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
+const badge=n=>n?'<span class="readMark">'+(n>99?'99+':n)+'</span>':''
+function shortcut(){
+let g=currentRoom()
+if(!g)return act(icon('people',17)+t('同行群','Group'),'groupList()','crewStart row')
+let i=rooms().indexOf(g)
+return '<div class="fastGroup"><button class="fastName" onpointerdown="holdSwitch(event)" onclick="if(!$(&quot;overlay&quot;).innerHTML)enterGroup('+i+')" oncontextmenu="event.preventDefault();groupPicker()" title="'+esc(g.name)+'">'+mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g))+'</button>'+btn('down','groupPicker()',t('切换同行群','Switch groups'),'switchGroup')+'</div>'
+}
+function holdSwitch(e){
+if(e.button!==0)return
+let target=e.currentTarget,x=e.clientX,y=e.clientY
+function cancel(){clearTimeout(timeout);target.onpointermove=target.onpointerup=target.onpointercancel=target.onlostpointercapture=null}
+let timeout=setTimeout(()=>{cancel();groupPicker()},550)
+target.setPointerCapture(e.pointerId)
+target.onpointermove=ev=>{if(Math.hypot(x-ev.clientX,y-ev.clientY)>9)cancel()}
+target.onpointerup=target.onpointercancel=target.onlostpointercapture=cancel
+}
+function groupPicker(){
+modal(t('切换同行群','Switch groups'),rooms().map((g,i)=>'<div class="row">'+act(mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g)),'enterGroup('+i+')','roomLink bare')+act(pinned[+en]===i?t('取消置顶','Unpin'):t('置顶','Pin'),'pinGroup('+i+')','chip')+'</div>').join('')+act(icon('plus',18)+t('创建同行群','Create group'),'createGroup()','soft')+act(t('全部同行群','All groups'),'groupList()','bare'))
+}
+function pinGroup(i){pinned[+en]=pinned[+en]===i?null:i;render();groupPicker()}
+function drawerRooms(){
+let dms=[]
+let links=rooms().map((g,i)=>{
+let me=dmSelf(g)
+g.people.forEach((name,j)=>{
+if(j===me)return
+let b=mail(g).get([me,j].sort((a,b)=>a-b).join('-'))
+if(!b?.messages.length&&!b?.draft[me]?.text)return
+dms.push({time:b.messages.at(-1)?.time||0,line:act(portrait(g,j)+'<b>'+esc(name)+'<small>'+esc(g.name)+'</small></b>'+badge(b.unread[me]),'enterGroup('+i+');openDirect('+j+')','roomLink bare')})
+})
+return act(mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g)),'enterGroup('+i+')','roomLink bare')
+})
+return '<div class="between"><small>'+t('我的同行群','My groups')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+act(icon('plus',18)+t('创建同行群','Create group'),'closeSheet();createGroup()','bare')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
+}
+function privateHome(){
+closeSheet();group=null;direct=null;listing=false;render()
+}
+function updateShortcut(g){
+queueSave()
+if(g===currentRoom()&&document.querySelector('.fastGroup'))document.querySelector('.fastGroup').outerHTML=shortcut()
+if(listing&&$('roomRows'))$('roomRows').innerHTML=roomRows()
+}
+
+const reserved=x=>/^@?(伴伴|banban)$/i.test(x.trim())
+const botName=()=>t('伴伴','Banban')
+const botTag=()=> '@'+botName()
+const addressed=/^@(?:伴伴|banban)(?:[\s,，:：]*)(.*)$/is
+const promptsForGroup=()=>t(['发起投票','查看行程','记一笔','AA 结算','准备电话'],['Start a poll','Show plans','Add expense','Settle up','Prepare a call'])
+function mentionBot(k=-1){
+closeSheet()
+if(section!==2)tab(2)
+toggleChatVoice(false)
+let d=draftForMember(),old=d.text.replace(addressed,'$1').trim()
+let text=botTag()+' '+(k<0?'':promptsForGroup()[k]+' ')+old
+if(text.length>300)return tip(t('请缩短消息再提及伴伴','Shorten the message first'))
+$('note').value=text;updateComposer();$('note').focus();$('note').setSelectionRange(text.length,text.length)
+}
+function botTools(){
+modal(botName()+t(' · 群助手',' · Group assistant'),'<div class="botAbout">'+avatar()+'<span>'+t('在群里 @伴伴，所有成员都能看到提问和回复。私人对话和安全状态不会带入群聊。','Mention @Banban for a public reply. Private chats and check-ins stay separate.')+'</span></div>'+act(botTag()+t(' 提问',' Ask'),'mentionBot()')+promptsForGroup().map((x,i)=>act(icon(['chat','pin','bag','check','phone'][i])+x,'mentionBot('+i+')','outline')).join('')+act(t('回到我的伴伴','Personal assistant'),'privateHome()','soft'))
+}
+function botIntro(){
+return '<article class="botIntro"><div class="row">'+avatar()+'<div><h3>'+t('我是伴伴，你们的群助手','I’m Banban, your group assistant')+'</h3><small>'+t('在群里 @我，回复全群可见','Mention me for a reply everyone can see')+'</small></div></div><div class="botBtns">'+promptsForGroup().slice(0,4).map((x,i)=>act(icon(['chat','pin','bag','check'][i],16)+x,'mentionBot('+i+')','soft')).join('')+'</div></article>'
+}
+function requestText(index){return group.chat[index][1].match(addressed)?.[1].trim()||''}
+function botReply(index){
+let g=group,x=requestText(index),title,body,label,action
+if(/安全|平安|守护|私聊|safety|check.in|private/i.test(x)){
+title=t('在私人伴伴中设置','Continue in private');body=t('我不会在群里查询或公布个人安全状态。','Personal safety information stays private.');label=t('打开私人伴伴','Personal assistant');action='privateHome()'
+}else if(/电话|订位|预订|联系|call|book|reserve/i.test(x)){
+title=t('回到伴伴核对','Review privately');body=t('仅带入这条需求。请单独核对联系对象和要求，尚未拨号。','Only this request will be copied. No call has been placed.');label=t('准备通话','Prepare call');action='privateBrief('+index+')'
+}else if(/结算|分账|AA|欠|账本|settle|balance|split/i.test(x)){
+let totals=[...new Set(g.bills.map(b=>b.code))].map(code=>{let b=balances(g,code);return money(b.total,code)+' · '+(b.moves.length?b.moves.length+t(' 笔待结算',' repayments due'):t('已结清','Settled'))})
+title=t('共同支出 · 实时','Shared expenses · Live');body=totals.join(' / ')||t('还没有共同支出。记账后，我会按币种计算每个人的应收应付。','Add an expense to calculate balances by currency.');label=t('查看账本','Open ledger');action='tab(3)'
+}else if(/记账|记一笔|付了|垫付|支出|expense|paid|spent|泰铢|元|thb|cny/i.test(x)){
+let saved=g.bills.find(b=>b.origin===index)
+if(saved)return chatCard(t('已记账','Expense saved'),saved.name+' · '+money(saved.cents,saved.code),t('查看账本 ›','Open ledger ›'),'tab(3)')
+let own=g.chat[index][0]===person
+title=t('共同记账','Shared expense');body=t('由提问者核对金额和分摊成员后入账。','The sender reviews the amount and participants before saving.');label=own?t('核对账单','Review expense'):t('查看账本','Open ledger');action=own?'reviewExpense('+index+')':'tab(3)'
+}else if(/投票|一起选|去哪|去哪里|吃什么|还是|poll|vote|where| or /i.test(x)){
+let prior=g.chat.find(m=>m[4]?.poll&&m[4]?.origin===index)
+if(prior&&g.p?.origin!==index)return chatCard(t('投票已结束','Poll closed'),prior[1],t('查看行程 ›','View plans ›'),'tab(1)')
+let proposed=pollDraft(index)
+title=g.p?g.p.title:proposed.question||t('一起决定去哪儿','Decide together')
+body=g.p?verdict():person===0?t('请核对问题和选项，发布后大家就能投票。','Review the question and choices before posting.'):t('请群主确认并发起投票。','Ask the host to review and start the poll.')
+if(!g.p&&proposed.options.length===2)body=proposed.options.join('  /  ')+'。'+body
+label=g.p?t('去投票','Vote'):person===0?t('编辑投票','Review poll'):t('一起选','Group votes');action=g.p||person!==0?'tab(0)':'reviewPoll('+index+')'
+}else if(/行程|安排|集合|几点|计划|plan|meet|schedule|itinerary/i.test(x)){
+title=t('已定行程 · 实时','Confirmed plans · Live')
+body=g.plans.slice(-3).map(p=>[p.when,p.name,p.where].join(' · ')).join(' / ')||t('还没有确定的行程。大家投票选好方案后，由群主确认时间和集合点。','No plans yet. Vote first, then the host sets a meeting time and place.')
+label=g.plans.length?t('全部行程','View plans'):t('一起选','Vote together');action=g.plans.length?'tab(1)':'tab(0)'
+}else{
+title=t('可以这样叫我帮忙','How I can help');body=t('我能帮大家发起投票、查行程、记账、算 AA，或单独准备通话。','Ask for polls, plans, expenses, balances or private call preparation.');label=t('选择任务','Choose a task');action='botTools()'
+}
+return chatCard(title,body,label+' ›',action)
+}
+function privateBrief(index){
+let x=requestText(index)
+privateHome();discardFocus();consumeInput();focusTask.need=x;focusTask.i=5;askRecipient()
+}
+function pollDraft(index){
+let x=requestText(index).replace(/^(发起投票|投票|start a poll|poll)[：:\s]*/i,'')
+let parts=x.split(/[：:？?]/),options=parts.pop().split(/还是|、|，|,|或是|或者|或| vs | or /i).map(v=>v.trim()).filter(Boolean)
+return {question:(parts.join(' ')||x).slice(0,50),options}
+}
+function reviewPoll(index){
+if(group.p||person!==0)return tab(0)
+let {question,options}=pollDraft(index)
+newPoll()
+$('question').dataset.origin=index
+$('question').value=question
+if(options.length===2){$('one').value=options[0].slice(0,50);$('two').value=options[1].slice(0,50)}
+}
+function reviewExpense(index){
+let x=requestText(index).replace(/^(记一笔|记账|add expense)[：:\s]*/i,'')
+billForm()
+$('sentence').dataset.origin=index
+if(x){$('sentence').value=x.slice(0,130);parseBill()}
+}
+function menu(){
+modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
+$('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
+}
+function settings(){if(account.required)return account.leave();closeSheet();modal(t('守护设置','Safety settings'),safety())}
+function stats(){closeSheet();modal('banban',profile())}
+function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
+Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
+const avatar=()=>`<svg class="mascot" aria-hidden="true" viewBox="0 0 110 110"><use href="#bird"/></svg>`
+let batch=0
+function welcome(){
+const items=batch?[3,4,5]:[0,1,2]
+return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是伴伴','Hi, I’m Banban')}</h1><p>${t('在曼谷，有什么想一起安排的？','What shall we plan in Shanghai?')}</p><div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`startRequest(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></main>`
+}
+paths.people='M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M17 13q5 1 4 7'
+const circles=[[],[]]
+let group=null, section=0,person=0
+const rooms=()=>circles[+en]
+function poll(title,ideas){return {title,ideas:ideas.map(([name,info])=>({name,info,votes:{}}))}}
+
+function enterGroup(index){direct=null;chatOrigin=null;
+closeSheet();listing=false;lastRoom[+en]=index;group=rooms()[index];person=guests.get(group)?.id||0;section=2;render()
+}
+let listing=false,groupSearch='',listScroll=0
+
+function portrait(g,index){
+let used=new Set(),n=0
+for(let i=0;i<=Math.min(index,8);i++){
+let name=g.people[i]
+n=Array.from(name).reduce((h,c)=>(Math.imul(h,31)+c.codePointAt(0))>>>0,0)%8
+
+if(i<8)while(used.has(n))n=(n+1)%8
+used.add(n)
+}
+const bg=['#9dd8ff','#ffcf9c','#b3ecd8','#f6bbcd','#dacbff','#afe2ef','#ffdf98','#bdcafa'][n]
+const hair=['#342c38','#835045','#16283b','#50303a','#302334','#ac6839','#323437','#281f29'][n]
+const skin=['#ffdbba','#ffcfaa','#dc9c70','#ffe0c5','#e7a177','#ffcb97','#ffd5a8','#ab684f'][n]
+const shirt=['#2268ce','#ed645c','#fafafa','#bc3c67','#6557db','#177c81','#e99a26','#246ea8'][n]
+let long=[1,3,4,7].includes(n)
+return `<svg class="portrait" aria-hidden="true" viewBox="0 0 60 60"><path fill="${index===8?'#fad2ec':bg}" d="M0 0H60V60H0Z"/>
+${long?'<path fill="'+hair+'" d="M8 52Q5 40 10 21C12-3 50-3 51 24L55 53Z"/>':''}
+<path fill="${shirt}" d="M5 62Q7 45 27 44H34Q54 45 55 62"/>
+<path fill="${skin}" d="M25 38h10v9q-5 7-10 0Z"/>
+<ellipse fill="${skin}" cx="30" cy="28" rx="17.5" ry="17.8"/>
+<g fill="${hair}"><path d="${['M12 31Q5 19 14 12L10 8 22 9 26 3 32 7Q53 6 48 31L42 18Q32 24 19 20Z','M11 31Q5 12 23 6Q50 1 49 30Q43 20 28 16Q18 24 12 26Z','M11 27Q3 11 16 10Q21 1 30 6Q46 0 50 15L48 28 41 17 36 22 24 18 16 22Z','M12 31Q6 2 30 5T49 31L43 21H32L31 15 27 21 15 22Z','M12 31Q1 12 20 7Q40-5 50 17L48 29 40 15Q24 25 13 25Z','M12 30Q1 17 17 13Q10 8 22 7L38 3Q55 5 48 30L41 19Q22 23 19 18Z','M12 32Q6 4 30 5T48 30L43 17 30 13 17 18Z','M10 33Q0 26 8 17Q7 3 20 6Q25-2 36 5Q54 2 52 18Q61 29 48 32Q45 20 32 15Q25 23 11 23Z'][n]}"/></g>
+<g fill="#282333"><ellipse cx="23" cy="29" rx="1.65" ry="2.4"/><ellipse cx="37" cy="29" rx="1.65" ry="2.4"/></g>
+<path fill="none" stroke="#873e36" stroke-width="1.8" stroke-linecap="round" d="M26 36q4 4 8 0"/>
+${n===0||n===4?'<g stroke="#33364a" stroke-width="1.6" fill="none"><circle cx="22" cy="29" r="6"/><circle cx="38" cy="29" r="6"/><path d="M28 29h4"/></g>':''}
+${n===6?'<path fill="#f66339" d="M10 17Q12 0 30 3T49 17L57 21H10Z"/>':''}
+${n===1||n===3?'<path stroke="#fff5d4" stroke-width="3.5" stroke-linecap="round" d="M13 36v2M47 36v2"/>':''}</svg>`
+}
+function mosaic(g,count){
+return '<span class="mosaic '+(g.people.length===1?'one':g.people.length>4?'crowd':'')+'">'+g.people.slice(0,9).map((_,i)=>portrait(g,i)).join('')+(count?'<span class="count">'+Math.min(99,count)+'</span>':'')+'</span>'
+}
+function groupList(){direct=null;
+closeSheet()
+if(!group){groupSearch='';listScroll=0}
+group=null;listing=true;render()
+}
+function relativeDay(time){
+if(!Number.isFinite(time)||!time)return ''
+let now=new Date(),d=new Date(time)
+let today=new Date(now.getFullYear(),now.getMonth(),now.getDate())
+if(d>=today)return chatTime(time)
+today.setDate(today.getDate()-1)
+return d>=today?t('昨天','Yesterday'):(d.getMonth()+1)+'/'+d.getDate()
+}
+function recent(g){
+if(dmCount(g,dmSelf(g)))return t('[私聊] 有新消息','[Private] New message')
+if(hosts.get(g)?.pending.size)return t('[入群申请] 点击进入审核','[Join request] Open to review')
+let [i,x,,q,event]=g.chat.at(-1)||[]
+if(!g.chat.length)return t('邀请朋友，一起计划旅行','Invite friends to plan your trip')
+if(event?.poll)return t('[投票] ','[Poll] ')+x
+if(event?.plan)return t('[行程] ','[Plan] ')+x
+let media=event?.photo&&g.photos?.find(p=>p.id===event.photo)
+return g.people[i]+' · '+(event?.photo?(media?(isClip(media)?t('[视频]','[Video]'):t('[图片]','[Photo]')):t('[已删除]','[Removed]')):x)
+}
+function roomRows(){
+if(!rooms().length)return `<div class="firstGroup">${avatar()}<h2>${t('和谁一起出发？','Who’s coming along?')}</h2><p>${t('邀请家人和朋友，一起定行程、分账、分享照片。','Invite friends and family to plan, split costs and share photos.')}</p>${act(icon('plus',18)+t('创建同行群','Create a group'),'createGroup()','primary')}</div>`
+let rows=rooms().map((g,i)=>({g,i,time:g.chat.at(-1)?.[2]||g.created||0})).filter(({g})=>[g.name,...g.people].some(x=>x.toLowerCase().includes(groupSearch.toLowerCase().trim()))).sort((a,b)=>b.time-a.time||b.i-a.i)
+return rows.map(({g,i,time})=>{
+let unread=dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
+return act(mosaic(g,unread)+'<span class="roomDetails"><span><b>'+esc(g.name)+'</b><span class="amount">('+g.people.length+')</span><time>'+relativeDay(time)+'</time></span><span class="snippet">'+esc(recent(g))+'</span></span>','enterGroup('+i+')','roomRow')
+}).join('')||'<center class="muted" style="margin:40px">'+t('没有匹配的群或成员','No group or member found')+'</center>'
+}
+function listPage(){
+return `<section class="inbox"><div class="roomsWrap"><header>${btn('back','listing=false;render()',t('返回','Back'))}<h1>${t('同行群','Travel groups')}</h1>${act(icon('plus',17)+t('建群','New'),'createGroup()','bare create')}</header>
+${rooms().length?`<label class="roomSearch">${icon('search',18)}<input type="search" value="${esc(groupSearch)}" placeholder="${t('搜索群聊或成员','Find a group or member')}" oninput="groupSearch=this.value;listScroll=0;$('roomRows').innerHTML=roomRows()"></label>`:''}
+<div id="roomRows" onscroll="listScroll=this.scrollTop">${roomRows()}</div><footer>${remember?t('同行资料保存在本机 · 刷新后需重新连接','Text saved locally · Reconnect after reload'):t('刷新将清空记录，可在个人设置中开启本机保存','Save group data in Settings to keep it on reload')}</footer></div></section>`
+}
+paths.share='M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2'
+paths.copy='M8 8h12v13H8zM15 5V3H3v13h2'
+paths.download='M12 3v12M7 10l5 5 5-5M4 16v5h16v-5'
+paths.back='M15 5 8 12 15 19'
+paths.search='M17 17 22 22M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0'
+const field=(id,label,value='',len=50)=>`<label>${label}<input id="${id}" maxlength="${len}" value="${esc(value)}"></label>`
+function createGroup(){
+modal(t('创建同行群','Create a group'),`<form class="stack" onsubmit="event.preventDefault();saveGroup()">
+<label>${t('群名','Group name')}<input id="roomName" maxlength="28" required autocomplete="off" placeholder="${t('输入群名','Enter a group name')}" oninput="$('createQR').disabled=!this.value.trim()"></label>
+<div class="inviteHint">${icon('people',23,'#3067df')}<div>${t('建群后，把二维码或链接发给朋友','Share a QR code or link with friends')}<br><small>${t('可分享到微信等应用，朋友入群前由你确认。','Use your messaging app. You approve each guest.')}</small></div></div>
+<small>${t('邀请 30 分钟内有效，请保持本页在线。使用 PeerJS 和 WebRTC 连接，网络地址可能对服务方和成员可见。','Invites last 30 minutes. Keep this page open. PeerJS and WebRTC may expose network addresses.')}</small>
+<button class="primary" id="createQR"  disabled>${t('创建并生成群二维码','Create group and QR code')}</button></form>`)
+$('roomName').focus()
+}
+const val=id=>$(id).value.trim()
+function saveGroup(){
+let name=val('roomName')
+if(!name)return
+if(account.required)return account.leave()
+groupSearch='';listScroll=0
+rooms().push({name,people:[hostName()],chat:[],plans:[],created:Date.now()})
+enterGroup(rooms().length-1)
+startHost()
+}
+function tab(i){section=i;render()}
+function face(i){return portrait(group,i)}
+function namesOf(a){return a.map(i=>group.people[i]).join(t('、',', '))}
+function counts(o){return [0,1,2].map(v=>group.people.flatMap((_,i)=>o.votes[i]===v?[i]:[]))}
+function crewPage(){
+let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
+return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回同行群','Back to groups'))}<button class="toGroup" onclick="groupPicker()"><h2>${esc(g.name)} · ${g.people.length}${icon('down',14)}</h2></button><button class="goHome" aria-label="${t('回到私人伴伴','Personal assistant')}" onclick="privateHome()">${avatar()}</button><span class="memberOpener">${btn('people','membersSheet()',t('群成员','Members'))}<span id="dmBadge" class="readMark">${dmCount(g,person)||''}</span></span></header><nav>${[2,0,1,3,4].map(i=>act(t(['一起选','行程','群聊','账本','回忆'],['Vote','Plans','Chat','Split','Album'])[i]+(i===2&&!chat&&unread>0?' <span class="readMark">'+unread+'</span>':i===1&&g.plans.length?' '+g.plans.length:''),`tab(${i})`,section===i?'selected':'')).join('')}</nav>
+<div class="board">${chat?onlineBar(g):''}
+${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${section===4?t('选中即共享至群聊 · 视频限 10 MB · 刷新清空','Shared to chat on selection · 10 MB per clip · Temporary'):remember?t('本机保存文字 · 不共享私聊和安全状态','Text saved locally · Private chats excluded'):t('刷新清空 · 不共享私聊和安全状态','Reload clears data · Private chats excluded')}</footer>`}</section>`
+}
+function verdict(){
+let ideas=group.p.ideas,ranked=ideas.map((o,i)=>({i,c:counts(o)})).filter(x=>!x.c[2].length&&x.c[0].length+x.c[1].length===group.people.length).sort((a,b)=>b.c[0].length-a.c[0].length)
+if(group.people.length===1)return t('邀请旅伴参与投票，或先选出你的偏好。','Invite others or choose your preference.')
+if(!ranked.length){
+let ready=ideas.find(o=>!counts(o)[2].length&&Object.keys(o.votes).length===group.people.length-1&&o.votes[person]===undefined)
+if(ready)return t('其他人都能参加「'+ready.name+'」。'+group.people[person]+'，你觉得呢？','Everyone else can join “'+ready.name+'”. What do you think?')
+return t('还没有全员都方便的方案。可以补投、讨论或加一个新提议。','No option works for everyone yet. Finish voting or suggest another idea.')}
+let top=ranked.filter(x=>x.c[0].length===ranked[0].c[0].length)
+return (top.length>1?t('并列合适，聊聊再定。','Tied options. Discuss first. '):t('大家都方便，优先考虑','Everyone can join. Try '))+top.map(x=>'「'+ideas[x.i].name+'」').join(' / ')+t('。','.')
+}
+function voting(){
+let p=group.p
+if(!p&&guests.has(group))return t("等待群主发起新投票","Waiting for a new poll")
+if(!p)return '<div class="paper">'+t('一起选去哪里、怎么玩。每个人都可以对多个方案表态。','Decide where to go and how. Rate as many options as you like.')+'</div>'+act(t('发起投票','Start poll'),'newPoll()','primary full')
+return `<div class="between"><h2>${esc(p.title)}</h2>${act(t('＋ 提议','＋ Idea'),'addIdea()','chip')}</div>
+<div class="row summary" style="margin:14px 0">${avatar()}<div>${esc(verdict())}</div></div>${p.ideas.map((o,i)=>{
+let [yes,ok,no]=counts(o),pending=group.people.length-yes.length-ok.length-no.length
+return `<div class="paper"><div class="between"><h3>${esc(o.name)}</h3><span class="score">${yes.length}${t(' 想去',' keen')}</span></div><small>${esc(o.info)}</small>
+<div class="vote">${t(['想去','都行','不方便'],['Keen','OK','Can’t']).map((x,v)=>`<button aria-pressed="${o.votes[person]===v}" onclick="vote(${i},${v})">${x}</button>`).join('')}</div>
+<div style="margin-top:8px"><small class="${no.length?'warn':''}">${no.length?esc(namesOf(no))+t(' 不方便',' can’t join'):pending?pending+t(' 人未表态',' pending'):t('全员都方便','Works for everyone')}</small></div>
+${!pending&&!no.length&&person===0?act(t('定下来，加入行程','Schedule this'),`schedule(${i})`,'soft full'):''}</div>`
+}).join('')}<small>${t('再次点选可撤回。只有全员都方便，组织者才能定案。','Tap again to undo. The host schedules only options everyone accepts.')}</small>`
+}
+function vote(i,v){let votes=group.p.ideas[i].votes;if(sendAction('vote',{i,v:votes[person]===v?null:v,poll:group.p.id,name:group.p.ideas[i].name}))return;if(votes[person]===v)delete votes[person];else votes[person]=v;let y=document.querySelector('.board').scrollTop;render();document.querySelector('.board').scrollTop=y}
+function newPoll(){
+modal(t('发起投票','Start a poll'),field('question',t('大家要决定什么？','Question'))+field('one',t('方案一','Option 1'))+field('two',t('方案二','Option 2'))+act(t('发起','Start'),'savePoll()'))
+}
+function savePoll(){
+let a=val('one'),b=val('two'),q=val('question')
+if(group.p||person!==0)return tip(t('请先完成本轮投票','Finish the current poll first'))
+if(!q||!a||!b||a===b)return tip(t('填写问题和两个不同方案','Enter a question and two different options'))
+group.p=poll(q,[[a,''],[b,'']]);let origin=$('question').dataset.origin;if(origin!=null)group.p.origin=+origin;addChat(group,person,q,null,{poll:true,origin:group.p.origin});closeSheet();tab(0)
+}
+function addIdea(){modal(t('加个提议','Add an idea'),field('idea',t('去哪儿、怎么玩？','What should we do?'))+field('info',t('时间、交通或人均预算','Time, transport or budget'),'',100)+act(t('加入投票','Add option'),'saveIdea()'))}
+function saveIdea(){
+let name=val('idea')
+if(!group.p||!name||group.p.ideas.some(o=>o.name===name))return tip(t('请填写不同的新方案','Enter a new idea'))
+if(!sendAction("idea",{name,info:val("info"),poll:group.p.id}))group.p.ideas.unshift({name,info:val('info'),votes:{}});closeSheet();render()
+}
+function schedule(i){
+let o=group.p.ideas[i]
+modal(t('确认行程','Confirm plan'),'<h3>'+esc(o.name)+'</h3><small>'+esc(o.info)+'</small>'+field('when',t('当地日期和时间','Local day and time'),o.info.match(/^\d\d:\d\d/)?t('明天 ','Tomorrow ')+o.info.slice(0,5):'')+field('where',t('集合地点','Meeting point'))+field('planInfo',t('补充说明','Notes'),o.info.replace(/^\d\d:\d\d · /,''),100)+'<small>'+t('确定后关闭本轮投票。不会自动预订或拨号。','Closes the poll. No booking or call will be made.')+'</small>'+act(t('确认加入行程','Save to plans'),`savePlan(${i})`))
+}
+function savePlan(i){
+if(!group.p||!group.p.ideas[i]||counts(group.p.ideas[i])[2].length||Object.keys(group.p.ideas[i].votes).length!==group.people.length)return tip(t('请重新核对投票','Recheck the vote'))
+if(!val('when')||!val('where'))return tip(t('请填写时间和集合地点','Enter meeting time and place'))
+let o=group.p.ideas[i];group.plans.push({name:o.name,info:val('planInfo'),when:val('when'),where:val('where')});addChat(group,person,o.name,null,{plan:val('when')+' · '+val('where')});group.p=null;closeSheet();tab(1)
+}
+function planText(p){return [p.name,p.when,p.where,p.info,group.people.length+t(' 人',' travelers')].filter(Boolean).join('\n')}
+function itinerary(){
+return (group.plans.map((p,i)=>`<div class="paper"><small>${esc(p.when)}</small><h2>${esc(p.name)}</h2><p>${icon('pin',16)} ${esc(p.where)} · ${group.people.length}${t(' 人',' travelers')}</p><small>${esc(p.info)}</small><div class="actions">${act(t('复制行程','Copy plan'),`copyPlan(${i})`,'outline')}${act(icon('phone',16)+t('准备通话','Prepare call'),`arrange(${i})`,'soft')}</div></div>`).join('')||'<div class="paper">'+t('大家选好的安排会出现在这里。','Agreed plans will appear here.')+'</div>')+(guests.has(group)&&!group.p?'':act(group.p?t('回到投票','Continue voting'):t('发起下一轮投票','Start another poll'),group.p?'tab(0)':'newPoll()','primary full'))
+}
+async function copyPlan(i){let x=planText(group.plans[i]);try{await navigator.clipboard.writeText(x);tip(t('行程已复制','Copied'))}catch{modal(t('复制行程','Copy plan'),'<textarea readonly>'+esc(x)+'</textarea>')}}
+function arrange(i){
+modal(t('单独准备通话','Continue privately'),field('provider',t('联系对象','Recipient'))+field('request',t('请对方确认','Ask about'),'',120)+'<small>'+t('仅带入活动、时间和人数。通话内容仅自己可见。','Only the activity, time and group size will be included in your private brief.')+'</small>'+act(t('核对通话内容','Review call'),`handoff(${i})`))
+}
+function handoff(i){
+if(!val('provider')||!val('request'))return tip(t('请补充联系对象和要求','Enter recipient and request'))
+let p=group.plans[i],name=val('provider'),need=[p.name,p.when,group.people.length+t(' 人',' travelers'),val('request')].join(' · ')
+privateHome();discardFocus();consumeInput();Object.assign(focusTask,{name,need,i:5});confirmCall()
+}
+const chatDrafts=new WeakMap(),readCounts=new WeakMap()
+function draftForMember(){
+if(direct!==null)return dialog(group,person,direct).draft[person]??={text:'',quote:null}
+
+if(!chatDrafts.has(group))chatDrafts.set(group,new Map())
+let m=chatDrafts.get(group),key=person
+if(!m.has(key))m.set(key,{text:'',quote:null})
+return m.get(key)
+}
+function chatTime(n){return n&&Number.isFinite(n)?new Date(n).toLocaleTimeString(en?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit'}):''}
+function quoted(i){
+let m=group.chat[i]
+return m?group.people[m[0]]+' · '+(m[4]?.photo?t('[图片或视频]','[Media]'):m[1].slice(0,60)):''
+}
+function addChat(g,member,body,quote=null,event=null){
+g.chat.push([member,body,Date.now(),Number.isInteger(quote)&&g.chat[quote]?quote:null,event])
+}
+function btnBot(){return '<button aria-label="'+t('群助手','Group assistant')+'" class="chatAvatar" onclick="botTools()">'+avatar()+'</button>'}
+function chatCard(heading,title,sub,action){
+return '<div class="chatline">'+btnBot()+'<div class="words" style="width:75%"><small>'+t('伴伴 · 群助手','Banban · Assistant')+'</small>'+act('<b>'+esc(heading)+'</b><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small>',action,'pollcard')+'</div></div>'
+}
+function chatAvatar(i){
+if(i===person)return face(i)
+return `<button class="chatAvatar" aria-label="${esc(t('私聊 · ','Message ')+group.people[i])}" onclick="openDirect(${i},true)">${face(i)}</button>`
+}
+function discussion(){
+let g=group,html=''
+if(!g.chat.length)html=botIntro()
+g.chat.forEach(([i,x,time,q,event],index)=>{
+let mine=i===person
+if(event?.plan){html+=chatCard(t('行程已确认 ›','Plan confirmed ›'),x,event.plan,'tab(1)');return}
+if(event?.poll){html+=chatCard(t('群投票 ›','Group poll ›'),x,g.p?.title===x?g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'):t('本轮已结束','Poll closed'),'tab(0)');return}
+let media=event?.photo&&g.photos.find(p=>p.id===event.photo)
+let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?mediaPreview(media):t('内容已删除','Removed')):esc(x))
+if(event?.voice)body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+'<span class="audioClip">'+glyph('sound')+event.voice.seconds+'″</span>'
+html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+chatAvatar(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,event?.voice?'playNote('+index+',this)':media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
+if(!event&&addressed.test(x))html+=botReply(index)
+})
+if(g.p&&!g.chat.some(m=>m[4]?.poll&&m[1]===g.p.title))html+=chatCard(t('正在投票 ›','Open poll ›'),g.p.title,g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'),'tab(0)')
+return html
+}
+function messageMenu(i){
+let [m,x,,q,event]=group.chat[i],media=group.photos.find(p=>p.id===event?.photo)
+modal(esc(group.people[m]),'<p style="overflow-wrap:anywhere">'+esc(event?.photo?t('[图片或视频]','[Media]'):x)+'</p>'+act(t('引用回复','Reply'),'quoteMessage('+i+')','soft')+
+(m===person?'':act('@'+esc(group.people[m]),'mention('+m+')','outline'))+
+(q!=null&&Number.isInteger(q)?act(t('查看原消息','Original message'),'findMessage('+q+')','outline'):'')+
+(media?act(t('查看群相册','Open album'),'closeSheet();tab(4)','outline'):'')+
+(!event?.photo?act(t('复制文字','Copy text'),'copyMessage('+i+')','outline'):''))
+}
+async function copyMessage(i){
+let s=group.chat[i][1]
+try{await navigator.clipboard.writeText(s);closeSheet();tip(t('已复制','Copied'))}catch{modal(t('复制文字','Copy text'),'<textarea readonly>'+esc(s)+'</textarea>')}
+}
+function findMessage(i){closeSheet();let el=$('line'+i);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}}
+function quoteMessage(i){closeSheet();toggleChatVoice(false);draftForMember().quote=i;updateComposer();$('note').focus()}
+function mention(i){closeSheet();insertText('@'+group.people[i]+' ')}
+function insertText(x){
+if(draftForMember().voice)toggleChatVoice(false)
+let n=$('note');n.setRangeText(x,n.selectionStart,n.selectionEnd,'end');n.value=n.value.slice(0,300);updateComposer();n.focus()
+}
+let recording=null,playing=null
+function toggleChatVoice(on){
+if(recording)finishRecording(true)
+draftForMember().voice=on
+$('pickers').innerHTML=''
+updateComposer()
+if(!on)$('note').focus()
+}
+function validVoice(v){
+return v&&textOK(v.src,1500000)&&/^data:audio\/(webm|mp4|ogg);base64,[a-zA-Z0-9+/]+={0,2}$/.test(v.src)&&Number.isInteger(v.seconds)&&v.seconds>0&&v.seconds<=60
+}
+function playNote(i,button){
+const same=playing?.button===button
+stopPlayback()
+if(same)return
+let audio=new Audio(direct===null?group.chat[i][4].voice.src:dialog(group,person,direct).messages[i].voice.src)
+playing={audio,button};button.classList.add('speaking')
+audio.onended=stopPlayback
+audio.play().catch(()=>{if(playing?.audio===audio){stopPlayback();tip(t('当前浏览器无法播放此语音','Audio format not supported'))}})
+}
+function stopPlayback(){
+if(playing){playing.audio.pause();playing.button.classList.remove('speaking');playing=null}
+}
+function finishRecording(cancel){
+let r=recording
+if(!r)return
+recording=null;clearInterval(r.tick)
+r.cancel=cancel||r.cancel||!r.start
+r.duration=performance.now()-r.start
+if(r.rec?.state==='recording')r.rec.stop()
+r.stream?.getTracks().forEach(track=>track.stop())
+if($('groupHold')){$('groupHold').textContent=t('按住说话','Hold to talk');$('groupHold').className='';$('recHint').hidden=true}
+if(r.pending&&group===r.g)refreshGroup(r.g)
+}
+async function startRecording(e){
+if(recording||e.button!==0)return
+e.preventDefault()
+if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return tip(t('此浏览器不支持语音，请使用文字','Recording unavailable. Type instead.'))
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，无法发送','Disconnected'))
+stopPlayback()
+let el=e.currentTarget
+el.setPointerCapture(e.pointerId)
+let r=recording={g:group,who:person,recipient:direct,y:e.clientY,id:e.pointerId,d:draftForMember(),cancel:false}
+el.textContent=t('正在开启麦克风…','Opening mic…')
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true})
+if(recording!==r){stream.getTracks().forEach(track=>track.stop());return}
+r.stream=stream
+let rec=r.rec=new MediaRecorder(stream,{audioBitsPerSecond:32000}),parts=[]
+rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+rec.onerror=()=>{r.cancel=true;if(recording===r)finishRecording(true);tip(t('录音失败','Recording failed'))}
+rec.onstop=()=>{
+if(r.cancel||r.g!==group||r.who!==person||direct!==r.recipient)return
+if(r.duration<450||!parts.length)return tip(t('说话时间太短','Hold longer to record'))
+let reader=new FileReader()
+reader.onload=()=>{
+if(r.g!==group||r.who!==person||direct!==r.recipient)return
+let voice={src:reader.result,seconds:Math.min(60,Math.ceil(r.duration/1000))}
+if(!validVoice(voice))return tip(t('录音过大或格式不支持','Unsupported or oversized audio'))
+if(r.recipient!==null)return sendDirect({voice})
+if(!sendAction('audio',{voice,quote:r.d.quote}))addChat(group,person,t('[语音]','[Voice]'),r.d.quote,{voice})
+r.d.quote=null;render()
+}
+reader.readAsDataURL(new Blob(parts,{type:rec.mimeType.split(';')[0]}))
+}
+rec.start();r.start=performance.now()
+el.className='listening';el.textContent=t('松开发送','Release to send')
+$('recHint').hidden=false
+function tick(){
+if(recording!==r)return
+let left=60-Math.floor((performance.now()-r.start)/1000)
+$('recHint').textContent=r.cancel?t('松开取消发送','Release to cancel'):t('上滑取消 · ','Slide up to cancel · ')+left+'s'
+if(left<=0)finishRecording(false)
+}
+tick();r.tick=setInterval(tick,200)
+}catch{if(recording===r){finishRecording(true);tip(t('请允许麦克风权限后再试','Allow microphone access to record'))}}
+}
+function wireGroupMic(){
+let b=$('groupHold')
+b.oncontextmenu=e=>e.preventDefault()
+b.onpointerdown=startRecording
+b.onpointermove=e=>{
+let r=recording
+if(!r||r.id!==e.pointerId)return
+r.cancel=e.clientY<r.y-48
+if(r.start){b.className=r.cancel?'canceling':'listening';b.textContent=r.cancel?t('松开取消','Release to cancel'):t('松开发送','Release to send')}
+}
+b.onpointerup=e=>{if(recording?.id===e.pointerId)finishRecording(false)}
+b.onlostpointercapture=b.onpointercancel=e=>{if(recording?.id===e.pointerId)finishRecording(true)}
+}
+window.addEventListener('blur',()=>finishRecording(true))
+document.addEventListener('visibilitychange',()=>{if(document.hidden){finishRecording(true);stopPlayback()}})
+
+function updateComposer(){
+let n=$('note'),d=draftForMember()
+d.text=n.value;n.style.height='0px';n.style.height=Math.max(n.scrollHeight+2,44)+'px'
+n.hidden=!!d.voice
+$('groupHold').hidden=!d.voice
+$('groupMode').innerHTML=glyph(d.voice?'keyboard':'sound')
+$('groupMode').setAttribute('aria-label',d.voice?t('切换键盘','Keyboard'):t('切换语音','Voice'))
+$('groupSend').hidden=!!d.voice||!d.text.trim()
+$('groupPlus').hidden=!$('groupSend').hidden
+$('quoteLine').innerHTML=d.quote==null?'':'<span class="chatquote">'+esc(quoted(d.quote))+'</span>'+act(icon('close',16),'draftForMember().quote=null;updateComposer()','bare')
+}
+function chatBar(){
+let d=draftForMember()
+return `<button id="jumpChat" hidden onclick="readBottom()">${t('新消息 ↓','New messages ↓')}</button><div class="chatbar"><div class="between" id="quoteLine"></div><form onsubmit="event.preventDefault();postNote()">
+<button type="button" id="groupMode" class="round" onclick="toggleChatVoice(!draftForMember().voice)"></button>
+<button type="button" id="groupHold" hidden>${t('按住说话','Hold to talk')}</button>
+<span id="recHint" role="status" hidden></span>
+<textarea rows="1" maxlength="300" id="note" aria-label="${direct===null?t('群消息','Group message'):t('私聊消息','Private message')}" placeholder="${direct===null?t('发消息或 @伴伴','Message or @Banban'):t('发私聊消息…','Private message…')}" oninput="updateComposer()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();postNote()}">${esc(d.text)}</textarea>
+<button type="button" aria-label="${t('表情','Emoji')}" class="round" onclick="emojiPanel()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 6 8 0M9 9v1m6-1v1"/></svg></button>
+<button type="button" aria-label="${direct===null?t('群工具','Group tools'):t('私聊工具','Chat tools')}" id="groupPlus" class="round" onclick="chatTools()">${glyph('plus')}</button>
+<button class="primary" id="groupSend">${t('发送','Send')}</button></form><div id="pickers"></div></div>`
+}
+function emojiPanel(){
+if(draftForMember().voice)toggleChatVoice(false)
+let x=$('pickers')
+x.innerHTML=x.innerHTML?'':'<div class="picker">'+['😀','🥰','😂','😅','🥳','🤔','😋','🥹','👍','👌','❤️','👏','🙏','🎉','📍','✈️'].map(e=>act(e,"insertText('"+e+"')",'')).join('')+'</div>'
+readBottom()
+}
+function chatTools(){
+if(direct!==null)return modal(t('私聊工具','Chat tools'),'<div class="quicktools">'+act('<span>'+glyph('camera')+'</span>'+t('图片/视频','Media'),'closeSheet();privateMedia(false)','')+act('<span>'+glyph('camera')+'</span>'+t('拍照','Camera'),'closeSheet();privateMedia(true)','')+'</div><small>'+t('仅发送给对方，不加入群相册。视频限 10 MB。','Only sent to this person. Videos up to 10 MB.')+'</small>')
+
+let opts=[['camera',t('图片/视频','Media'),'chooseMedia()'],['check',t('投票','Poll'),group.p||guests.has(group)?'tab(0)':'newPoll()'],['list',t('记一笔','Expense'),'billForm()'],['pin',t('行程','Plans'),'tab(1)'],['people',t('群成员','Members'),'membersSheet()'],['chat',t('群助手','Assistant'),'chatHelper()'],['bag',t('回忆','Album'),'tab(4)']]
+if(!guests.has(group))opts.push(['plus',t('邀请','Invite'),'invite()'])
+modal(direct===null?t('群工具','Group tools'):t('私聊工具','Chat tools'),'<div class="quicktools">'+opts.map(([k,x,fn])=>act('<span>'+(k==='camera'?glyph('camera'):icon(k,24))+'</span>'+x,'closeSheet();'+fn,'')).join('')+'</div><small>'+t('点击消息可引用回复。图片和视频会同步到回忆，刷新清空。','Tap a message to reply. Media syncs to the album. Save before refreshing.')+'</small>')
+}
+// Direct conversations live outside the serialized group object.
+let direct=null
+const inboxes=new WeakMap()
+const dmSelf=g=>guests.get(g)?.id??0
+function mail(g){
+let key=g
+if(!inboxes.has(key))inboxes.set(key,new Map())
+return inboxes.get(key)
+}
+function dialog(g,me,other){
+let key=[me,other].sort((a,b)=>a-b).join('-'),box=mail(g)
+if(!box.has(key))box.set(key,{messages:[],draft:{},unread:{}})
+return box.get(key)
+}
+function dmCount(g,me){
+return [...mail(g).values()].reduce((n,b)=>n+(b.unread[me]||0),0)
+}
+function membersSheet(){
+let g=group
+let pending=hosts.get(g)?.pending.size
+modal(t('群成员','Members')+' · '+g.people.length,`<div class="roster">${act('<span>'+icon('plus',23)+'</span>'+t('添加群成员','Add members')+(pending?'<b class="readMark">'+pending+'</b>':''),'inviteMember()','rosterAdd')}
+<button class="memberEntry" onclick="botTools()">${avatar()}<span class="name">${botName()}<small>${t('群助手 · 不参与投票和分账','Assistant · Excluded from votes and splits')}</small></span><span class="dmLink">@${botName()}</span></button>
+${g.people.map((name,i)=>{
+let self=i===person,newCount=self?0:dialog(g,person,i).unread[person]
+let sub=[i===0?t('群主','Host'):'',self?t('我','Me'):live(g)?online(g,i)?t('在线','Online'):t('离线','Offline'):''].filter(Boolean).join(' · ')
+return `<button class="memberEntry" ${self?'disabled':'onclick="openDirect('+i+')"'}>${face(i)}<span class="name">${esc(name)}${sub?'<small>'+sub+'</small>':''}</span>${newCount?'<span class="readMark">'+newCount+'</span>':''}${self?'':'<span class="dmLink">'+icon('chat',15)+t('私聊','Message')+'</span>'}</button>`
+}).join('')}</div>`)
+}
+
+function inviteMember(){
+if(!guests.has(group))return invite()
+let r=guests.get(group)
+if(!r.c.open||!r.share||Date.now()>=r.share.until)return tip(t('请群主重新生成邀请','Ask the host for a new invite'))
+let link=location.origin+location.pathname+'#join='+r.c.peer+'.'+r.share.key+'.'+Number(en)+'.'+inviteName(group.name)
+modal(t('添加群成员','Add members'),'<div class="passCard"><h2>'+esc(group.name)+'</h2><div class="qr">'+qrFor(link).createSvgTag(5,20)+'</div><small>'+t('群主确认后加入','Requires host approval')+'</small></div><input hidden readonly id="inviteURL" onclick="this.select()" value="'+esc(link)+'">'+act(t('分享给朋友','Share with friends'),'shareInvite()')+act(t('复制链接','Copy link'),'copyInvite()','outline'))
+}
+function online(g,i){
+let h=hosts.get(g),r=guests.get(g)
+if(h)return [...h.members].some(([c,id])=>c.open&&id===i)
+if(r)return r.c.open&&(i===0||r.roster.has(i))
+return false
+}
+function directChannel(g,i){
+let h=hosts.get(g),r=guests.get(g)
+return h?[...h.members].find(([c,id])=>id===i&&c.open)?.[0]:i===0?r?.c:r?.links.get(i)
+}
+let chatOrigin=null
+function openDirect(i,fromChat=false){
+if(person===i)return
+chatOrigin=fromChat?{top:document.querySelector('.board').scrollTop,count:group.chat.length}:null
+closeSheet();direct=i;render()
+let r=guests.get(group)
+if(r&&i!==0&&online(group,i)&&!r.links.get(i)?.open)connectDirect(group,i)
+}
+function leaveDirect(){
+let origin=chatOrigin
+chatOrigin=null;direct=null;render()
+if(!origin)return membersSheet()
+let board=document.querySelector('.board')
+board.scrollTop=origin.top
+if(group.chat.length>origin.count&&board.scrollHeight-board.scrollTop-board.clientHeight>40)$('jumpChat').hidden=false
+}
+function dmPage(){
+let g=group,b=dialog(g,person,direct),name=esc(g.people[direct])
+b.unread[person]=0
+let state=!online(g,direct)?t('对方离线','Offline'):directChannel(g,direct)?.open?t('在线','Online'):t('正在连接…','Connecting…')
+return `<section class="crew talking"><header>${btn('back','leaveDirect()',chatOrigin?t('返回群聊','Back to chat'):t('返回成员','Back to members'))}<div class="dmTitle"><h2>${name}</h2><small>${t('私聊','Direct')} · ${state}</small></div><button class="goHome" aria-label="${t('回到私人伴伴','Personal assistant')}" onclick="privateHome()">${avatar()}</button></header>
+<div class="board" id="dmBoard"><div class="dmTip">${remember?t('私聊文字仅在本机留存，不会发到群聊','Direct texts saved locally and kept out of the group.'):t('消息不会发到群聊，刷新页面后清空','Not shared with the group. Refresh clears messages.')}</div>
+${b.messages.map((m,j)=>`<div class="chatline ${m.from===person?'mine':''}">${face(m.from)}<div class="words"><small>${chatTime(m.time)}</small>${dmBubble(m,j)}</div></div>`).join('')||'<div class="dmEmpty">'+face(direct)+'<h3>'+name+'</h3><small>'+t('发条消息，打个招呼吧','Send a message to say hello')+'</small></div>'}</div>
+${chatBar()}</section>`
+}
+function dmBubble(m,i){
+if(m.voice)return act('<span class="audioClip">'+glyph('sound')+m.voice.seconds+'″</span>','playNote('+i+',this)','bubble')
+if(m.media)return act(mediaPreview(m.media),'privateView('+i+')','bubble mediaBubble')
+return '<div class="bubble">'+esc(m.body)+'</div>'
+}
+function privateView(i){
+let p=dialog(group,person,direct).messages[i].media
+modal(t('私聊','Private'),isClip(p)?'<video controls autoplay playsinline src="'+p.src+'"></video>':'<img alt="Photo" src="'+p.src+'">')
+}
+function privateMedia(camera){
+let target=direct,g=group,who=person,input=document.createElement('input')
+input.type='file';input.accept=camera?'image/*':'image/*,video/*'
+if(camera)input.capture='environment'
+input.onchange=async()=>{
+if(!input.files[0])return
+try{
+let src=await readMedia(input.files[0])
+if(group===g&&direct===target&&person===who&&target!==null)sendDirect({media:{id:token(),src}})
+}catch(e){tip(e.message)}
+}
+input.click()
+}
+function dmRefresh(g){
+updateShortcut(g)
+if(group!==g)return
+if(recording?.g===g){recording.pending=true;return}
+if(direct!==null){
+let focused=document.activeElement===$('note'),start=$('note')?.selectionStart,end=$('note')?.selectionEnd
+render()
+if(focused){$('note').focus();$('note').setSelectionRange(start,end)}
+}else{
+let badge=$('dmBadge')
+if(badge)badge.textContent=dmCount(g,person)||''
+if(document.querySelector('.roster'))membersSheet()
+}
+}
+function dmPayload(data){
+if(textOK(data?.body,500)&&data.body.trim())return {body:data.body}
+if(validVoice(data?.voice))return {voice:{seconds:data.voice.seconds,src:data.voice.src}}
+if(data?.media&&validPic(data.media))return {media:{src:data.media.src,id:data.media.id}}
+}
+function sendDirect(data){
+let payload=dmPayload(data)
+if(direct===null||!payload)return
+let b=dialog(group,person,direct)
+{
+let c=directChannel(group,direct)
+if(!online(group,direct)||!c?.open){
+if(online(group,direct))connectDirect(group,direct)
+return tip(t('尚未连接，消息未发送，草稿已保留','Not connected. Draft kept.'))
+}
+c.send(JSON.stringify({type:'dm',...payload}))
+}
+b.messages.push({...payload,from:person,time:Date.now()})
+if(payload.body)draftForMember().text=''
+render();if(payload.body)$('note').focus()
+}
+function receiveDirect(g,i,data){
+let payload=dmPayload(data)
+if(!payload||!online(g,i))return
+let me=dmSelf(g),b=dialog(g,me,i)
+b.messages.push({...payload,from:i,time:Date.now()})
+if(group!==g||direct!==i){b.unread[me]=(b.unread[me]||0)+1;tip(t('收到一条私聊消息','New direct message'))}
+dmRefresh(g)
+}
+function publishRoster(g,h){
+if(hosts.get(g)!==h)return
+const roster=[...h.members].filter(([c])=>c.open).map(([c,id])=>[id,c.peer])
+for(let [c] of h.members)if(c.open)c.send(JSON.stringify({type:'members',roster,key:h.key,until:h.until}))
+}
+// Guest-to-guest messages use a separate direct WebRTC channel, never the group broadcast.
+function connectDirect(g,i){
+let r=guests.get(g)
+if(!r?.roster.has(i)||!r.c.open||r.links.has(i))return
+let c=r.peer.connect(r.roster.get(i),{reliable:true,metadata:{direct:true}})
+if(c)bindDirect(g,c)
+}
+function bindDirect(g,c){
+let r=guests.get(g),i=r&&[...r.roster].find(([id,peer])=>peer===c.peer&&id!==r.id)?.[0]
+if(!i||!r.c.open||!c.metadata?.direct){c.close();return}
+let prior=r.links.get(i)
+if(prior){
+if(prior.open||prior.connectionId<c.connectionId){c.close();return}
+prior.close()
+}
+r.links.set(i,c)
+c.on('open',()=>dmRefresh(g))
+c.on('data',raw=>{
+if(r.links.get(i)!==c||!r.c.open||r.roster.get(i)!==c.peer||!textOK(raw,14000000))return
+try{let m=JSON.parse(raw);if(m.type==='dm')receiveDirect(g,i,m)}catch{}
+})
+let drop=()=>{if(r.links.get(i)===c){r.links.delete(i);dmRefresh(g)}}
+c.on('close',drop);c.on('error',drop)
+setTimeout(()=>{if(!c.open){drop();c.close()}},12000)
+}
+function chatHelper(){
+let p=group.p,plan=group.plans.at(-1)
+modal(t('伴伴 · 群助手','Banban · Trip assistant'),(p?'<p>'+esc(verdict())+'</p>'+act(t('打开投票','Open poll'),'closeSheet();tab(0)','soft'):guests.has(group)?'':act(t('发起投票','New poll'),'newPoll()','soft'))+(plan?'<p>'+esc(plan.name+' · '+plan.when+' · '+plan.where)+'</p>'+act(t('查看行程','View plans'),'closeSheet();tab(1)','outline'):'')+act(t('帮我记账','Add expense'),'billForm()','outline')+act(t('看看谁还需要结算','Check balances'),'closeSheet();tab(3)','outline')+'<small>'+t('根据群投票、行程和账本整理。仅你可见。','Based on group polls, plans and expenses. Only you see this summary.')+'</small>')
+}
+function readBottom(){
+let board=document.querySelector('.board')
+if(!board||!$('note'))return
+board.scrollTop=board.scrollHeight;$('jumpChat').hidden=true;if(direct===null)readCounts.set(group,group.chat.length)
+}
+function postNote(){
+if(direct!==null)return sendDirect({body:val('note')})
+
+let d=draftForMember(),x=val('note')
+if(!x)return
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，消息未发送','Offline. Message not sent.'))
+if(!sendAction('chat',{body:x,quote:d.quote}))addChat(group,person,x,d.quote)
+d.text='';d.quote=null
+render();$('note').focus({preventScroll:true})
+}
+let keyboard=false,voice=null,photo='',speechOK=false
+const glyph=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${k==='camera'?'<path d="M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z"/><circle cx="12" cy="12.6" r="3.5"/>':'<circle cx="12" cy="12" r="9.8"/>'+({plus:'<path d="M12 8.2v7.6M8.2 12h7.6"/>',keyboard:'<path d="M9.3 16h5.4"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/>',sound:'<path d="M8.1 12h.01M11 9.6q2 2.4 0 4.8M14 6.8q4.3 5.2 0 10.4"/>'})[k]}</svg>`
+function switchMode(text,focus=true){
+keyboard=text
+$('ask').hidden=!text
+$('hold').hidden=text
+$('toggle').innerHTML=glyph(text?'sound':'keyboard')
+$('toggle').setAttribute('aria-label',text?t('切换语音','Voice mode'):t('切换键盘','Keyboard'))
+resizeInput()
+if(focus&&text)$('ask').focus()
+}
+function resizeInput(){
+const a=$('ask')
+a.style.height='0px';a.style.height=Math.max(48,a.scrollHeight)+'px'
+$('send').hidden=!(keyboard&&draft.trim()||photo)
+$('extras').hidden=!$('send').hidden
+}
+function removePhoto(){
+if(photo)URL.revokeObjectURL(photo)
+photo=''
+if($('preview')){$('preview').innerHTML='';resizeInput()}
+}
+function selectPhoto(file){
+if(!file)return
+if(!/^image\/(png|jpeg|webp|heic|heif|gif)$/.test(file.type))return tip(t('请选择照片','Choose a photo'))
+removePhoto();photo=URL.createObjectURL(file);keyboard=true;render()
+tip(t('照片仅在本页预览，不上传或识别','Local preview only. No upload or image analysis.'))
+}
+function endSpeech(cancel=false){
+if(!voice)return
+let r=voice
+if(cancel){voice=null;r.abort()}else r.stop()
+}
+function beginSpeech(){
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+if(!Speech){switchMode(true);return tip(t('此浏览器不支持听写，请使用键盘','Use keyboard dictation in this browser'))}
+if(!speechOK)return modal(t('开启听写','Enable dictation'),'<p>'+t('浏览器可能会将音频发送到语音识别服务。允许后再次按住说话，松开转为文字，核对后手动发送。','Your browser may send audio to a speech service. Hold again to dictate, then review before sending.')+'</p>'+act(t('允许本页听写','Enable dictation here'),'speechOK=true;closeSheet()'))
+const r=new Speech(),a=$('ask'),h=$('hold'),bar=a.form,placeholder=a.placeholder
+voice=r;r.lang=en?'en-US':'zh-CN'
+h.textContent=a.placeholder=t('松开结束','Release to finish')
+bar.classList.add('recording')
+let result=''
+r.onresult=e=>{result=e.results[0][0].transcript}
+r.onerror=()=>{if(voice===r)tip(t('未识别到语音，请检查麦克风或使用键盘','Check the microphone or type instead'))}
+r.onend=()=>{
+bar.classList.remove('recording');h.textContent=t('按住说话','Hold to talk');a.placeholder=placeholder
+if(voice!==r)return
+voice=null
+if(result&&a===$('ask')){a.value=draft=draft+result;switchMode(true,false)}
+}
+try{r.start()}catch{r.onend();tip(t('听写不可用','Dictation unavailable'))}
+}
+function setupBar(){
+switchMode(keyboard,false)
+for(const el of [$('hold'),$('ask')]){
+let timer,held=false
+const clear=cancel=>{clearTimeout(timer);if(held)endSpeech(cancel);held=false}
+el.onpointerdown=e=>{
+if(e.button!==0||voice||el===$('ask')&&draft)return
+el.setPointerCapture(e.pointerId)
+timer=setTimeout(()=>{held=true;beginSpeech()},300)
+}
+el.onpointerup=()=>clear(false)
+el.onlostpointercapture=el.onpointercancel=()=>clear(true)
+el.oncontextmenu=e=>{if(held||el===$('hold'))e.preventDefault()}
+}
+$('hold').onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();beginSpeech()}}
+$('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
+}
+window.addEventListener('blur',()=>endSpeech(true))
+function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${act(icon('shield',17,'#0c9e82')+(safe()?t('页面提醒','Reminder'):(currentRoom()?t('守护','Safety'):t('安全守护','Safety'))),'settings()',safe()?'chip enabled':'chip')}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
+<input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
+<button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
+<button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
+<textarea rows="1" id="ask" aria-label="${t('给伴伴发消息','Message Banban')}" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
+<button type="button" aria-label="${t('拍照','Camera')}" onclick="$('capture').click()">${glyph('camera')}</button>
+<button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
+<button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
+function render(){
+if(account.required)return
+queueSave()
+finishRecording(true);stopPlayback();endSpeech(true)
+document.title=t('banban · 伴伴','banban · Travel assistant')
+if(listing){$('app').innerHTML=listPage();$('roomRows').scrollTop=listScroll;return}
+if(group&&direct!==null){$('app').innerHTML=dmPage();wireGroupMic();updateComposer();$('dmBoard').scrollTop=$('dmBoard').scrollHeight;return}
+if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
+wireGroupMic();updateComposer();readBottom()
+let board=document.querySelector('.board')
+board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
+}
+return}
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}</div></header>`+
+(focusTask.reply?present():welcome())+composer()
+setupBar()
+}
+mobile.onchange=render
+function present(){
+let {reply,card,step,need,attachment}=focusTask
+let brief=need&&['time','recipient','edit'].includes(step)?'<p class="currentNeed">'+esc(need)+'</p>':''
+let picture=attachment?'<img class="currentPic" alt="Photo" src="'+esc(attachment)+'">':''
+return `<main class="now" aria-live="polite"><div class="focusBody">${avatar()}${picture}${brief}<p class="focusAnswer">${esc(reply)}</p>${card||''}${actions()}</div></main>`
+}
+function say(text,step='',html=''){
+if(!step||['help','safety','choose'].includes(step))focusTask={attachment:focusTask.attachment}
+Object.assign(focusTask,{step,reply:text,card:html})
+render()
+}
+function consumeInput(attachment){
+closeSheet()
+if(focusTask.attachment)URL.revokeObjectURL(focusTask.attachment)
+focusTask.attachment=attachment
+draft=''
+}
+function actions(){
+let a=(x,y,f,c='outline')=>act(t(x,y),f,c),s=focusTask.step
+let b={
+time:a('今晚 19:00','7 PM tonight','replyTime()')+a('今晚 20:00','8 PM tonight','replyTime(8)'),
+confirm:a('自行拨号','Call myself','prepareNumber()','primary')+a('复制要点','Copy brief','copyBrief()')+a('修改要求','Edit request','revise()')+a('更换对象','Change recipient','recipient()')+a('取消','Cancel','cancelCall()'),
+result:a('已办妥','Done','finish(3)','primary')+a('未办妥','Unresolved','finish(4)')+a('重新核对','Review','confirmCall()'),
+
+rating:[1,2,3,4,5].map(n=>`<button class="stars" aria-label="${n}${t('星',' stars')}" onclick="rate(${n})">★</button>`).join(''),
+safety:a('设置守护','Safety settings','settings()','soft')+(safe()?a('我平安','Check in','checkin()'):''),
+help:a('紧急联络卡','Emergency contacts','help()'),
+choose:a('选择服务','Choose a service','more()')
+}[s]
+if(['recipient','time','edit'].includes(s))b=(b||'')+a('取消','Cancel','cancelCall()','bare muted')
+return b?'<div class="actions">'+b+'</div>':''
+}
+function startRequest(i){if(!en&&i<3)return callDemo([0,2,1][i]);discardFocus();submitText(prompts()[i],i)}
+function phone(){if(!en)return callDemo();return oldPhone()}
+function oldPhone(){if(focusTask?.step==='confirm')return prepareNumber();if(!draft.trim()&&focusTask?.step==='choose')return more();if(draft.trim())return submitText();consumeInput();say(t('代拨暂不可用。我可以整理通话要点，供你自行拨号。你想联系谁、问什么？','Assisted calling is unavailable. I can prepare a brief for your call. Who do you need to reach and why?'),'choose')}
+function replyTime(h=7){submitText(t('今晚 '+(h+12)+':00',h+' PM tonight'))}
+function submitText(msg=draft,idx){
+let x=msg.trim()
+if(photo&&idx===undefined){
+let attachment=photo;photo='';consumeInput(attachment)
+if(!x)return say(t('照片仅在本页显示。请用文字描述需要帮忙的事。','Local preview only. Please describe what you need.'),focusTask.step)
+}else if(!x)return switchMode(true)
+else return processMessage(x,idx,false)
+processMessage(x,idx,true)
+}
+function processMessage(x,idx,attached){
+let step=focusTask.step
+if(idx===undefined&&['recipient','time','confirm','edit'].includes(step)&&/^(?:换个问题|换件事|另外|另一个|改为|帮我(?:订|问|联系|查)|联系接机|问问|new topic|instead|ask my|call my)/i.test(x)&&step!=='edit'){
+step=''
+focusTask.name='';focusTask.need=''
+}
+if(/同行群|发起投票|一起投票|group poll/i.test(x)){draft='';return currentRoom()?enterGroup(rooms().indexOf(currentRoom())):groupList()}
+
+if(step==='result'&&/^(已办妥|办好了|完成|done|yes)$/i.test(x))return finish(3)
+if(step==='result'&&/^(未办妥|结束任务|没成功|no|unresolved)$/i.test(x))return finish(4)
+
+if(step==='rating'&&/^[1-5]星?$/.test(x))return rate(+x[0])
+
+if(step==='confirm'&&/^(更换对象|换一家|change recipient)$/i.test(x))return recipient()
+if(!attached)consumeInput()
+if(/急救|救命|ambulance|emergency/i.test(x))return say(t('如有紧急情况，请直接拨打泰国医疗急救电话 1669。','For an emergency in mainland China call 120 directly.'),'help')
+if(/平安|守护|安全提醒|safety|check.in reminder/i.test(x))return say(t('你可以按页面闲置时间提醒，也可以要求自己定时报平安。提醒仅在本页生效。','Choose an inactivity timer or manual check-ins. Reminders only work on this page.'),'safety')
+if(idx===undefined&&['recipient','time','edit','confirm'].includes(step)&&/^(取消|cancel)$/i.test(x))return cancelCall()
+if(idx===undefined&&step==='recipient'){focusTask.name=x;return confirmCall()}
+if(idx===undefined&&(step==='time'||step==='edit')){focusTask.need=step==='edit'?x:focusTask.need+' · '+x;return confirmCall()}
+if(step==='confirm'&&idx===undefined){
+focusTask.need+=' · '+x;return confirmCall()
+}
+let i=idx??[/餐|吃|订位|table|dinner|food|restaurant/i,/司机|接机|机场|driver|airport|pickup/i,/酒店|退房|hotel|checkout/i,/医院|医生|clinic|hospital/i,/购物|商场|shop|mall/i].findIndex(r=>r.test(x))
+if(i<0&&!/电话|联系|call/i.test(x)&&step!=='choose')return say(t('我可以帮你整理通话要点、设置报平安提醒，也可以和旅伴一起安排行程。','I can help with call preparation, check-ins and group plans.'),'choose')
+focusTask.i=i<0?5:i;focusTask.need=x;focusTask.name='';focusTask.task=null
+if(i===0&&!/点|:|\d\s*(pm|am)/i.test(x))return say(t('想订几点？人数和座位偏好也可以一起告诉我。','What time, party size and seating preferences?'),'time')
+askRecipient()
+}
+function confirmCall(){
+if(!focusTask.name)return askRecipient()
+say(t('请核对通话要点。代拨暂不可用，你可以复制内容或自行拨号。','Review your brief. Assisted calling is unavailable. Copy the brief or call directly.'),'confirm',`<div class="card"><small>${t('待联系 · ','Pending · ')}${lang()}</small><h3>${esc(focusTask.name)}</h3><p>${esc(focusTask.need)}</p></div>`)
+}
+async function copyBrief(){
+let value=focusTask.name+'\n'+focusTask.need
+try{await navigator.clipboard.writeText(value);tip(t('已复制','Copied'))}catch{modal(t('通话要点','Call brief'),'<textarea readonly>'+esc(value)+'</textarea>')}
+}
+function normalizeNumber(x){return x.replace(/[ ()-]/g,'')}
+function prepareNumber(){
+let v=normalizeNumber(focusTask.name)
+modal(t('自行拨号','Call directly'),'<h3>'+esc(focusTask.name)+'</h3><p>'+esc(focusTask.need)+'</p>'+field('number',t('联系电话（含区号）','Phone with area code'),/^\+?\d{6,15}$/.test(v)?v:'',25)+'<small>'+t('请核实号码。将打开系统拨号器，通话费用由运营商收取。','Verify the number. Your dialer will open. Carrier charges may apply.')+'</small>'+act(t('打开拨号器','Open dialer'),'openDialer()'))
+$('number').type='tel'
+}
+function openDialer(){
+let number=normalizeNumber(val('number'))
+if(!/^\+?[0-9]{6,15}$/.test(number))return tip(t('请核对电话号码','Check the phone number'))
+closeSheet()
+say(t('请在电话应用中完成拨号。联系后，你可以记录办理结果。','Use your phone app to place the call. Record the outcome afterward.'),'result')
+location.href='tel:'+number
+}
+
+function revise(){consumeInput();say(t('好的，请在下方修改后发送。','Edit your message below and send it again.'),'edit');$('ask').value=draft=focusTask.need;switchMode(true)}
+function askRecipient(){say(t('请告诉我联系对象的名称或电话号码。','Enter the recipient’s name or phone number.'),'recipient');switchMode(true)}
+function recipient(){consumeInput();askRecipient()}
+function cancelCall(){discardFocus();consumeInput();render();tip(t('已取消，不会拨号。','Cancelled. No call will be placed.'))}
+
+function finish(n){if(focusTask.step!=='result')return;focusTask.task={stage:n};tasks().push(focusTask.task);consumeInput();say(t('这份通话要点对你有帮助吗？','How helpful was the call brief?'),'rating')}
+function rate(n){focusTask.task.score=n;consumeInput();say(t('谢谢，已记下这次评价。','Thanks for your feedback.'))}
+// A host approves each connection. Only group state is shared, never private tasks.
+const hosts=new WeakMap(), guests=new WeakMap()
+const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+const live=g=>hosts.get(g)||guests.get(g)
+const textOK=(v,max=300)=>typeof v==='string'&&v.length<=max
+function initSocial(g){
+g.bills??=[];g.photos??=[]
+if(g.p)g.p.id??=token()
+}
+function syncGroup(g){
+let h=hosts.get(g)
+if(!h)return
+let s=JSON.stringify({...g,photos:g.photos.map(p=>p.id)})
+if(s===h.last)return
+h.last=s
+for(let [c,id] of h.members)if(c.open){
+let sent=c.sentMedia??=new Set()
+let photos=g.photos.map(p=>sent.has(p.id)?{id:p.id}:p)
+c.send(JSON.stringify({type:'state',id,g:{...g,photos}}))
+c.sentMedia=new Set(g.photos.map(p=>p.id))
+}
+}
+function refreshGroup(g){
+updateShortcut(g)
+if(recording?.g===g){recording.pending=true;return}
+if(listing&&$('roomRows')){$('roomRows').innerHTML=roomRows();return}
+if(g!==group)return
+if(direct!==null)return dmRefresh(g)
+let board=document.querySelector('.board'),top=board?.scrollTop||0,n=$('note')?.value,focused=document.activeElement===$('note'),start=$('note')?.selectionStart,end=$('note')?.selectionEnd,nearEnd=section===2&&board&&board.scrollHeight-board.clientHeight-top<85
+render()
+if($('note')&&n){$('note').value=n;if(focused)$('note').focus()}
+if(!nearEnd&&document.querySelector('.board')){document.querySelector('.board').scrollTop=top;if($('jumpChat'))$('jumpChat').hidden=false}
+if(focused&&$('note'))$('note').setSelectionRange(start,end)
+}
+function sendAction(type,data){
+let r=guests.get(group)
+if(!r)return false
+if(!r.c.open){tip(t('已断开，未同步','Disconnected. Not saved.'));return true}
+r.c.send(JSON.stringify({type,data}))
+return true
+}
+function rejoinInfo(){tip(t('请使用群主的新邀请重新加入','Ask the host for a new invite to rejoin'))}
+function onlineBar(g){
+let h=hosts.get(g),r=guests.get(g)
+return '<div class="between joinBar">'+act(avatar()+botTag(),'botTools()','botLink')+'<small>'+ (r?(r.c.open?t('已连接 · ','Connected · '):t('已断开 · ','Offline · '))+esc(g.people[r.id]):h?t('在线成员 ','Online ')+(1+h.members.size)+' / '+g.people.length:t('未连接','Offline'))+'</small>'+ (r?!r.c.open?act(t('如何重连','Reconnect'),'rejoinInfo()','chip'):act(t('断开','Disconnect'),'guests.get(group).c.close();render()','chip'):act(icon('people',16)+t('邀请同行','Invite')+(h?.pending.size?' ('+h.pending.size+')':''),'invite()','chip'))+'</div>'
+}
+function inviteName(name){
+return btoa(Array.from(new TextEncoder().encode(name),n=>String.fromCharCode(n)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function readInviteName(code){
+if(!code)return ''
+try{return new TextDecoder().decode(Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))).slice(0,56)}catch{return ''}
+}
+function invitationLink(h){
+return location.origin+location.pathname+'#join='+h.id+'.'+h.key+'.'+Number(en)+'.'+inviteName(group.name)
+}
+function qrFor(link){
+let qr=qrcode(0,'M');qr.addData(link);qr.make();return qr
+}
+function expires(h){
+return new Date(h.until).toLocaleTimeString(en?'en-GB':'zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+}
+function invite(){
+let h=hosts.get(group)
+if(!h)return modal(t('邀请朋友','Invite friends'),'<p>'+t('创建 30 分钟邀请链接与二维码。请让群主页面保持打开，朋友扫码后由你核准。','Create a 30-minute invite. Keep this page open and approve each guest.')+'</p><small>'+t('使用 PeerJS 公共信令及 WebRTC 网络服务，网络地址可能对服务方或同行人可见。加入者可看到全部群消息、行程、账单和相册。仅邀请信任的人。','Uses PeerJS signaling and WebRTC. Network addresses may be visible. Approved guests see all group messages, plans, expenses and photos. Invite trusted people only.')+'</small>'+act(t('生成邀请','Create invite'),'startHost()'))
+let ready=h.ready&&Date.now()<h.until,link=invitationLink(h)
+let requests=[...h.pending.values()].map((v,i)=>'<div class="between paper"><b>'+esc(v.name)+'</b>'+act(t('同意','Approve'),'approve('+i+',true)','soft')+act(t('拒绝','Decline'),'approve('+i+',false)','outline')+'</div>').join('')
+modal(t('群二维码','Group QR code'),`<div id="inv">${requests}<div class="passCard">
+<div class="centerBrand">${avatar()}banban</div>
+<h2>${esc(group.name)}</h2>
+${ready?`<small>${t('扫码申请加入同行群','Scan to request access')}</small><div class="qr">${qrFor(link).createSvgTag(5,20)}</div>
+<small>${t('有效至 ','Expires at ')}${expires(h)} · ${t('群主确认后加入','Host approval required')}</small>`:`<p class="muted">${esc(h.status)}</p>`}
+</div>
+${ready?`<input hidden readonly id="inviteURL" value="${esc(link)}" onclick="this.select()">
+${act(icon('share',18)+t('分享给朋友','Share with friends'),'shareInvite()','primary full')}
+<div class="shareOptions">${act(icon('copy',17)+t('复制链接','Copy link'),'copyInvite()','outline')}${act(icon('download',18)+t('保存二维码','Save QR'),'saveQR()','outline')}</div>`
+:h.retry?act(t('重新生成','Try again'),'renewInvite()','primary'):''}
+<small>${t('请保持页面在线。朋友加入后可查看群消息、行程、账单和相册。','Stay online. Approved guests can view chat, plans, expenses and media.')}</small>
+<div class="between">${act(t('结束共享','End sharing'),'stopHost()','bare muted')}${act(t('进入群聊','Open chat'),'closeSheet();tab(2)','soft')}</div></div>`)
+}
+function activeInvite(){
+let guest=guests.get(group)
+if(guest){if(guest.c.open&&guest.share?.until>Date.now())return guest.share;tip(t('邀请已过期','Invite expired'));return false}
+let h=hosts.get(group)
+if(!h?.ready||Date.now()>=h.until){invite();return false}
+return h
+}
+async function shareInvite(){
+if(!activeInvite())return
+let title=t('邀请你加入「'+group.name+'」','Join “'+group.name+'”')
+if(navigator.share){
+try{await navigator.share({title:'banban · '+group.name,text:title+' · banban',url:$('inviteURL').value});return}
+catch(e){if(e.name==='AbortError')return}
+}
+await copyInvite(true)
+}
+async function copyInvite(fallback=false){
+if(!activeInvite())return
+let a=$('inviteURL')
+try{await navigator.clipboard.writeText(a.value);tip(fallback?t('链接已复制，请粘贴到微信等应用','Link copied. Paste into your messaging app.'):t('邀请链接已复制','Link copied'))}
+catch{a.hidden=false;a.focus();a.select();tip(t('请手动复制链接','Copy the selected link'))}
+}
+function saveQR(){
+let h=activeInvite()
+if(!h)return
+let qr=qrFor(invitationLink(h)),n=qr.getModuleCount(),unit=Math.floor(660/(n+8))
+let canvas=document.createElement('canvas');canvas.width=900;canvas.height=1110
+let c=canvas.getContext('2d')
+c.fillStyle='#f0f5ff';c.fillRect(0,0,900,1110)
+c.fillStyle='white';c.fillRect(40,40,820,1030)
+c.textAlign='center'
+function line(text,y,size,color){c.fillStyle=color;c.font='600 '+size+'px sans-serif';c.fillText(text,450,y,748)}
+line('banban',119,41,'#2367ed')
+line(group.name,202,52,'#162541')
+line(t('扫码申请加入同行群','Scan to join this travel group'),265,31,'#53617b')
+let x=Math.floor((900-n*unit)/2),y=Math.floor(604-n*unit/2)
+c.fillStyle='#000'
+for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))c.fillRect(x+k*unit,y+r*unit,unit,unit)
+line(t('群主确认后加入','Host approval required'),964,31,'#162541')
+line(t('邀请有效至 ','Invite expires ')+new Date(h.until).toISOString().slice(0,19).replace('T',' ')+' UTC',1024,25,'#68758c')
+let link=document.createElement('a');link.download='banban-'+group.name.replace(/[^\p{L}\p{N}-]/gu,'_')+'.png';link.href=canvas.toDataURL();link.click()
+}
+function showHost(g){refreshGroup(g);if(group===g&&$('inv'))invite()}
+function stopHost(){
+let h=hosts.get(group);hosts.delete(group);clearTimeout(h.timer);clearTimeout(h.wait);h.peer.destroy();closeSheet();render()
+}
+function renewInvite(){
+let h=hosts.get(group)
+if(!h.peer.open){stopHost();startHost();return}
+h.pending.forEach((v,c)=>{if(c.open)c.send('{"type":"reject"}')})
+h.pending.clear();h.key=token();h.ready=true;h.retry=false
+setExpiry(group,h);publishRoster(group,h);showHost(group)
+}
+function setExpiry(g,h){
+clearTimeout(h.timer)
+h.until=Date.now()+1800000
+h.timer=setTimeout(()=>{h.ready=false;h.retry=true;h.status=t('邀请已过期，可重新生成','Invite expired. Create a new code.');showHost(g)},1800000)
+}
+function startHost(){
+if(location.protocol==='file:')return tip(t('请在网页版创建邀请','Open the hosted site to invite'))
+if(!window.Peer||!window.RTCPeerConnection)return tip(t('当前浏览器不支持连接','WebRTC unavailable'))
+let g=group,id='bb-'+token(),peer=new Peer(id),h={peer,id,key:token(),until:Date.now()+1800000,pending:new Map(),members:new Map(),status:t('正在连接…','Connecting…')}
+hosts.set(g,h);person=0;render();invite()
+h.wait=setTimeout(()=>{if(!h.ready&&hosts.get(g)===h){h.retry=true;h.status=t('连接超时，请重试','Connection timed out');showHost(g)}},15000)
+setExpiry(g,h)
+peer.on('open',()=>{clearTimeout(h.wait);h.ready=true;showHost(g)})
+peer.on('error',()=>{h.status=t('连接失败，请结束共享并重试','Connection failed. End sharing and retry.');if(!peer.open){h.ready=false;h.retry=true;}showHost(g)})
+peer.on('disconnected',()=>{h.ready=false;h.retry=true;h.status=t('邀请连接中断','Invite service offline');showHost(g)})
+peer.on('connection',c=>{
+const timeout=setTimeout(()=>{if(!h.members.has(c))c.close()},90000)
+c.on('close',()=>{clearTimeout(timeout);h.pending.delete(c);h.members.delete(c);publishRoster(g,h);showHost(g)})
+c.on('data',raw=>{
+try{
+if(!textOK(raw,14000000))return
+let {type,key,name,data}=JSON.parse(raw)
+if(!h.members.has(c)){
+if(type!=='join'||key!==h.key||Date.now()>=h.until||!textOK(name,14)||!name.trim()||reserved(name)||g.people.includes(name)||h.pending.size>=10){c.send('{"type":"reject"}');return}
+h.pending.set(c,{name});showHost(g);if(g===group&&!$('inv'))tip(t('有入群申请，请打开邀请同行','Open Invite to review a request'));return
+}
+let who=h.members.get(c)
+if(type==='dm'){receiveDirect(g,who,JSON.parse(raw));return}
+if(type==='chat'&&textOK(data?.body)&&data.body.trim())addChat(g,who,data.body,data.quote)
+else if(type==='audio'&&validVoice(data?.voice))addChat(g,who,t('[语音]','[Voice]'),data.quote,{voice:{src:data.voice.src,seconds:data.voice.seconds}})
+else if(type==='vote'&&g.p&&data.poll===g.p.id&&Number.isInteger(data.i)&&g.p.ideas[data.i]?.name===data.name&&[0,1,2,null].includes(data.v)){
+if(data.v===null)delete g.p.ideas[data.i].votes[who];else g.p.ideas[data.i].votes[who]=data.v
+}else if(type==='idea'&&g.p&&data.poll===g.p.id&&textOK(data.name,50)&&textOK(data.info,100))g.p.ideas.push({name:data.name,info:data.info,votes:{}})
+else if(type==='bill'&&validBill(data,g)&&data.payer===who&&(data.origin===undefined||(Number.isInteger(data.origin)&&g.chat[data.origin]?.[0]===who&&!g.bills.some(v=>v.origin===data.origin)))&&!data.transfer&&!g.bills.some(b=>b.id===data.id))g.bills.push({...data,author:who})
+else if(type==='photo'&&validPic(data)&&!g.photos.some(p=>p.id===data.id)){
+if(!hasSpace(g,data)){c.send('{"type":"full"}');return}
+addMedia(g,data,who)
+}
+else if(type==='remove')g.photos=g.photos.filter(p=>p.id!==data||p.author!==who)
+else return
+syncGroup(g);refreshGroup(g)
+}catch{}
+})
+})
+}
+function approve(i,ok){
+let h=hosts.get(group),[c,v]=[...h.pending][i]||[]
+if(!c)return
+h.pending.delete(c)
+if(!ok||!c.open||group.people.includes(v.name)||Date.now()>h.until)c.send('{"type":"reject"}')
+else {let id=group.people.push(v.name)-1;h.members.set(c,id);syncGroup(group);publishRoster(group,h)}
+showHost(group)
+}
+const invitation=location.hash.match(/^#join=(bb-[a-f0-9]{32})\.([a-f0-9]{32})\.([01])(?:\.([A-Za-z0-9_-]{1,160}))?$/)
+function joinPrompt(){
+if(account.required)return account.leave()
+if(!invitation)return
+en=invitation[3]==='1';document.documentElement.lang=en?'en':'zh-CN';render()
+modal(t('加入同行群','Join trip'),'<h2 style="overflow-wrap:anywhere">'+esc(readInviteName(invitation[4]))+'</h2>'+field('joinName',t('你的昵称 · 请使用新昵称','Choose a new nickname'),nickname,14)+'<small>'+t('请确认邀请来自可信朋友。使用 PeerJS 公共信令和 WebRTC，可能暴露网络地址。群主批准后共享群内内容，不共享私人对话。刷新后需重新加入。','Only join trusted invites. PeerJS and WebRTC may expose network addresses. Group data is shared after approval. Refresh disconnects you.')+'</small>'+act(t('申请加入','Request to join'),'joinNow()'))
+}
+let joining
+function joinNow(){
+if(account.required)return account.leave()
+let name=val('joinName')
+if(reserved(name))return tip(t('请换一个昵称','Choose another name'))
+if(!name)return tip(t('请填写昵称','Enter a name'))
+if(!window.Peer||!window.RTCPeerConnection)return tip(t('浏览器不支持连接','WebRTC unavailable'))
+let peer=new Peer(),received=false
+modal(t('申请加入','Join request'),'<p id="joining">'+t('正在连接群主…','Connecting to host…')+'</p>')
+joining=peer
+function fail(){
+if(received||joining!==peer)return
+joining=null;peer.destroy()
+modal(t('未能加入','Unable to join'),'<p>'+t('请确认群主在线、邀请有效、昵称未重复且申请获准。部分网络会阻止直连。','Check host availability, invitation, unique nickname and approval. Some networks block direct connections.')+'</p>'+act(t('重新申请','Retry'),'joinPrompt()'))
+}
+peer.on('error',fail);setTimeout(fail,90000)
+peer.on('open',()=>{
+let g={},c=peer.connect(invitation[1],{reliable:true})
+c.on('open',()=>{c.send(JSON.stringify({type:'join',name,key:invitation[2]}));if($('joining'))$('joining').textContent=t('等待群主同意…','Awaiting approval…')})
+c.on('close',()=>{if(received){peer.destroy();refreshGroup(g)}else fail()})
+c.on('data',raw=>{
+try{
+let data=JSON.parse(raw)
+if(received&&data.type==='dm')return receiveDirect(g,0,data)
+if(received&&data.type==='members'){
+let r=guests.get(g)
+r.roster=new Map(data.roster)
+if(/^[a-f0-9]{32}$/.test(data.key))r.share={key:data.key,until:data.until}
+for(let [i,link] of r.links)if(r.roster.get(i)!==link.peer)link.close()
+dmRefresh(g);return
+}
+if(data.type==='reject')return fail()
+if(data.type==='full')return tip(t('相册空间不足','Album full'))
+if(data.type==='state')data.g.photos=data.g.photos.map(p=>p.src?p:g.photos?.find(x=>x.id===p.id))
+if(data.type!=='state'||!Number.isInteger(data.id)||!validGroup(data.g))return
+Object.assign(g,data.g)
+if(!received){
+if(joining!==peer)return
+received=true;joining=null;history.replaceState(null,"",location.pathname+location.search);guests.set(g,{c,id:data.id,peer,roster:new Map(),links:new Map()});peer.on('connection',link=>bindDirect(g,link));rooms().push(g);enterGroup(rooms().length-1)
+}else refreshGroup(g)
+}catch{}
+})
+})
+}
+function validGroup(g){
+let idx=i=>Number.isInteger(i)&&i>=0&&i<g.people.length
+return textOK(g.name)&&Array.isArray(g.people)&&g.people.every(x=>textOK(x)&&x)&&g.chat.every(([i,x,tm,q,ev])=>idx(i)&&textOK(x)&&(q==null||Number.isInteger(q))&&(!ev?.voice||validVoice(ev.voice))&&(!ev?.plan||textOK(ev.plan)))&&g.plans.every(p=>[p.name,p.info,p.where,p.when].every(x=>textOK(x)))&&(!g.p||textOK(g.p.title)&&g.p.ideas.every(o=>textOK(o.name)&&textOK(o.info)&&o.votes))&&g.bills.every(b=>validBill(b,g))&&g.photos.every(p=>validPic(p)&&idx(p.author))
+}
+const currencies=['THB','CNY','USD','EUR','HKD','SGD','GBP']
+const money=(n,c)=>c+' '+(n/100).toFixed(2)
+function validBill(b,g){
+let idx=i=>Number.isInteger(i)&&i>=0&&i<g.people.length
+return /^[a-f0-9]{32}$/.test(String(b.id))&&typeof b.id==='string'&&textOK(b.name,60)&&currencies.includes(b.code)&&idx(b.payer)&&Array.isArray(b.split)&&b.split.length>0&&b.split.every(idx)&&new Set(b.split).size===b.split.length&&Number.isSafeInteger(b.cents)&&b.cents>0&&b.cents<=999999999
+}
+function balances(g,code){
+let net=g.people.map(()=>0),total=0
+for(let b of g.bills.filter(b=>b.code===code)){
+if(!b.transfer)total+=b.cents
+net[b.payer]+=b.cents
+b.split.forEach((m,i)=>net[m]-=Math.floor(b.cents/b.split.length)+(i<b.cents%b.split.length?1:0))
+}
+let rest=[...net],moves=[]
+while(Math.min(...rest)<0){
+let from=rest.indexOf(Math.min(...rest)),to=rest.indexOf(Math.max(...rest)),n=Math.min(-rest[from],rest[to])
+moves.push({from,to,n});rest[from]+=n;rest[to]-=n
+}
+return {net,total,moves}
+}
+function saveLedger(){
+let g=group,lines=[g.name,'']
+for(let code of new Set(g.bills.map(b=>b.code))){
+let {net,total,moves}=balances(g,code)
+lines.push(t('共同消费 ','Total ')+money(total,code))
+for(let b of g.bills.filter(x=>x.code===code))lines.push([b.name,money(b.cents,b.code),g.people[b.payer],b.transfer?'→':t('平分','Split'),namesOf(b.split)].join(' · '))
+lines.push(t('结算建议','Settle up'))
+for(let x of moves)lines.push(g.people[x.from]+' → '+g.people[x.to]+' '+money(x.n,code))
+if(!moves.length)lines.push(t('已结清','Settled'))
+lines.push('')
+}
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='banban-AA.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function ledger(){
+let g=group,codes=[...new Set(g.bills.map(b=>b.code))]
+return '<div class="between"><h2>'+t('共同账本','Shared expenses')+'</h2>'+act(t('＋ 记一笔','＋ Add'),'billForm()','primary')+'</div>'+
+(!codes.length?'<div class="paper"><h3>'+t('还没有共同支出','No shared expenses yet')+'</h3><p>'+t('记下第一笔支出，选择付款人和分摊成员。','Add an expense and select who paid and who shares it.')+'</p></div>':'')+
+(codes.length?act(t('导出账单','Export ledger'),'saveLedger()','bare muted'):'')+codes.map(code=>{
+let {net,total,moves}=balances(g,code)
+return '<div class="paper account"><small>'+t('共同消费','Total expenses')+'</small><h2>'+money(total,code)+'</h2>'+net.map((n,i)=>'<div class="between"><span>'+esc(g.people[i])+'</span><span>'+(n<0?t('应付 ','Owes '):n?t('应收 ','Gets '):'')+money(Math.abs(n),code)+'</span></div>').join('')+'</div><div class="paper"><h3>'+t('AA 结算建议','Settle up')+'</h3>'+(moves.map(({from,to,n})=>'<div class="between line"><div>'+esc(g.people[from])+' → '+esc(g.people[to])+'<br><b>'+money(n,code)+'</b></div>'+(!guests.has(g)?act(t('记录还款','Mark paid'),"pay("+from+","+to+","+n+",'"+code+"')",'chip'):'')+'</div>').join('')||t('已结清','Settled'))+'<small>'+t('仅记账，不会转账。各币种独立结算。','Records only. No money moves. Separate currencies.')+'</small></div>'
+}).join('')+g.bills.map((b,i)=>'<div class="paper"><div class="between"><b>'+esc(b.name)+'</b><b>'+money(b.cents,b.code)+'</b></div><small>'+esc(g.people[b.payer])+(b.transfer?' → ':t(' 垫付 · 分摊给 ',' paid · Split with '))+esc(namesOf(b.split))+'</small>'+(!guests.has(g)?act(t('撤销','Undo'),'undoBill('+i+')','bare muted'):'')+'</div>').reverse().join('')
+}
+function billForm(){
+let g=group
+modal(t('记一笔','Add expense'),field('sentence',t('一句话记账','Describe your expense'),'',130)+act(t('伴伴帮我填','Autofill'),'parseBill()','soft')+'<small id="method">'+t('优先使用可用的浏览器端 AI，否则本地按关键词提取。请核对金额和参与人。','Uses on-device AI if available, otherwise local rules. Verify all fields.')+'</small>'+field('expense',t('用途','Description'),'',60)+'<div class="row"><input aria-label="Amount" id="amount" inputmode="decimal" placeholder="0.00"><select id="currency">'+currencies.map(c=>'<option '+(c===(en?'CNY':'THB')?'selected':'')+'>'+c+'</option>').join('')+'</select></div><label>'+t('付款人','Paid by')+'<select id="payer" '+(guests.has(g)?'disabled':'')+'>'+g.people.map((x,i)=>'<option value="'+i+'" '+(person===i?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><b>'+t('参与平分','Split equally')+'</b><div id="shares">'+g.people.map((x,i)=>'<label><input type="checkbox" value="'+i+'" checked>'+esc(x)+'</label>').join('')+'</div><small id="shareInfo"></small>'+act(t('确认记账','Save expense'),'saveBill()'))
+$('amount').oninput=$('shares').onchange=$('currency').onchange=showSplit
+
+}
+function splitData(){
+let split=[...document.querySelectorAll('#shares input:checked')].map(a=>+a.value),cents=/^\d{1,7}(\.\d{1,2})?$/.test(val('amount'))?Math.round(+val('amount')*100):0
+return {name:val('expense'),split,cents,payer:+val('payer'),code:val('currency'),id:token()}
+}
+function showSplit(){
+let b=splitData(),n=b.split.length
+$('shareInfo').textContent=n&&b.cents?namesOf(b.split)+' · '+t('每人 ','Each ')+money(Math.floor(b.cents/n),b.code)+(b.cents%n?t('，前 '+b.cents%n+' 人各多付 0.01',' + 0.01 for first '+b.cents%n):''):''
+}
+async function parseBill(){
+let a=$('sentence'),s=a.value.trim()
+if(!s)return tip(t('请先描述消费','Enter an expense'))
+let plain=s.replace(/,(?=\d{3})/g,''),amount=plain.match(/(\d+(?:\.\d+)?)\s*(?:泰铢|铢|人民币|元|欧元|美元|THB|CNY|USD|EUR|HKD|SGD|GBP)/i)?.[1]||plain.match(/(?:[¥฿$€]|THB|CNY|USD|EUR|HKD|SGD|GBP)\s*(\d+(?:\.\d+)?)/i)?.[1]||plain.match(/\d+(?:\.\d+)?/)?.[0],code=currencies.find(c=>s.toUpperCase().includes(c))||(/泰铢|฿|铢/.test(s)?'THB':/美元|\$/.test(s)?'USD':/人民币|元|¥/.test(s)?'CNY':/欧元|€/.test(s)?'EUR':val('currency'))
+let payer=group.people.findIndex(x=>s.startsWith(x)),name=plain.replace(amount||'','').replace(/^(我|.+?(?=付|垫))?(支付|付款|垫付|付)?了?/,'').replace(/THB|CNY|USD|EUR|HKD|SGD|GBP|泰铢|人民币|欧元|美元|[฿元铢¥$€]/gi,'').trim()
+let ai=false;$('expense').value=name.slice(0,60);$('amount').value=amount||'';$('currency').value=code
+if(!$('payer').disabled)$('payer').value=payer<0?person:payer
+showSplit()
+let original=[$('expense').value,$('amount').value,val('currency'),val('payer')].join('|')
+try{
+if(window.LanguageModel&&await LanguageModel.availability()==='available'){
+let m=await LanguageModel.create()
+try{
+let v=JSON.parse(await m.prompt('Return JSON only with name (expense description), amount (total number) and code (ISO currency) from: '+s))
+if(textOK(v.name,60)&&Number(v.amount)>0&&currencies.includes(v.code)){amount=v.amount;name=v.name;code=v.code;ai=true}
+}finally{m.destroy()}
+}
+}catch{}
+if(a!==$('sentence')||a.value.trim()!==s||original!==[$('expense').value,$('amount').value,val('currency'),val('payer')].join('|'))return
+$('expense').value=name.slice(0,60);$('amount').value=amount||'';$('currency').value=code
+if(!$('payer').disabled)$('payer').value=payer<0?person:payer
+$('method').textContent=(ai?t('设备端 AI','On-device AI'):t('本地规则','Local rules'))+t(' · 请核对金额、币种及参与人',' · Check amount, currency and participants')
+showSplit()
+}
+function saveBill(){
+let b=splitData(),origin=$('sentence').dataset.origin
+if(origin!=null){
+b.origin=+origin
+if(group.bills.some(v=>v.origin===b.origin))return tip(t('这笔已记录','Already saved'))
+}
+if(!b.name||!validBill(b,group))return tip(t('请填写用途、有效金额和分摊人','Check description, amount and split'))
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('已断开，未记账','Offline. Not saved.'))
+if(!sendAction('bill',b))group.bills.push(b)
+closeSheet();render()
+}
+function pay(from,to,n,code){
+modal(t('确认已还款？','Confirm repayment?'),'<p>'+esc(group.people[from])+' → '+esc(group.people[to])+' · '+money(n,code)+'</p><small>'+t('请在实际转账完成后记录。不会发起扣款。','Record after paying outside the app.')+'</small>'+act(t('已还款','Paid'),"paid("+from+","+to+","+n+",'"+code+"')"))
+}
+function paid(from,to,n,code){
+if(balances(group,code).moves.some(x=>x.from===from&&x.to===to&&x.n===n))group.bills.push({id:token(),name:t('还款','Repayment'),transfer:true,payer:from,split:[to],cents:n,code})
+else tip(t('余额已变化，请重试','Balances changed'))
+closeSheet();render()
+}
+function undoBill(i){
+modal(t('撤销这笔记录？','Undo this record?'),'<p>'+esc(group.bills[i].name)+'</p>'+act(t('确认撤销','Undo'),'group.bills.splice('+i+',1);closeSheet();render()'))
+}
+const maxClip=10*1024*1024, maxAlbum=32*1024*1024
+function validPic(p){
+return typeof p.id==='string'&&/^[a-f0-9]{32}$/.test(p.id)&&textOK(p.src,Math.ceil(maxClip/3)*4+48)&&/^data:(?:image\/jpeg|video\/(?:mp4|webm|quicktime));base64,[A-Za-z0-9+/]+={0,2}$/.test(p.src)
+}
+const isClip=p=>p.src.startsWith('data:video/')
+function mediaPreview(p){
+return isClip(p)?'<video muted playsinline preload="metadata" src="'+p.src+'#t=0.1"></video><span class="playTag">▶ '+t('视频','Video')+'</span>':'<img alt="'+t('群照片','Group photo')+'" src="'+p.src+'">'
+}
+function memories(){
+return '<div class="simpleAlbum">'+act(icon('plus',20)+t('上传图片或视频','Upload photos or videos'),'chooseMedia()','primary')+'<div class="tiles">'+group.photos.map(p=>act(mediaPreview(p),"viewMedia('"+p.id+"')",'tile')).join('')+'</div></div>'
+}
+function viewMedia(id){
+let p=group.photos.find(x=>x.id===id)
+if(!p)return tip(t('内容已删除','No longer available'))
+let ext=isClip(p)?p.src.split(';')[0].split('/')[1].replace('quicktime','mov'):'jpg'
+modal(esc(group.people[p.author]),(isClip(p)?'<video controls playsinline autoplay src="'+p.src+'"></video>':'<img alt="Photo" src="'+p.src+'">')+'<div class="between"><a download="banban-'+p.id+'.'+ext+'" href="'+p.src+'">'+t('保存','Save')+'</a>'+(!guests.has(group)||p.author===person?act(t('删除','Remove'),"removePic('"+p.id+"')",'bare muted'):'')+'</div>')
+}
+function chooseMedia(){
+if(guests.has(group)&&!guests.get(group).c.open)return tip(t('连接已断开，无法上传','Offline. Cannot upload.'))
+let input=document.createElement('input'),g=group,who=person
+input.type='file';input.accept='image/*,video/*';input.multiple=true
+input.onchange=async()=>{
+let errors=[]
+for(let f of input.files){
+if(group!==g||person!==who)break
+try{
+let src=await readMedia(f)
+if(group!==g||person!==who)break
+let p={id:token(),author:who,src}
+if(!validPic(p)||!hasSpace(g,p))throw Error(t('相册已满，请先删除部分内容','Album full. Remove items first.'))
+if(!sendAction('photo',p)){addMedia(g,p,who);render()}
+}catch(e){errors.push(e.message)}
+}
+if(errors.length)tip(errors[0])
+}
+input.click()
+}
+function hasSpace(g,p){return g.photos.reduce((n,x)=>n+x.src.length,p.src.length)<=maxAlbum}
+async function readMedia(f){
+if(f.type.startsWith('video/')){
+if(f.size>maxClip)throw Error(t('请选择 10 MB 以内的短视频','Choose a video up to 10 MB'))
+if(!['video/mp4','video/webm','video/quicktime'].includes(f.type))throw Error(t('请选择 MP4、MOV 或 WebM 视频','Choose MP4, MOV or WebM'))
+return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error(t('无法读取视频','Cannot read video')));r.readAsDataURL(f)})
+}
+if(!f.type.startsWith('image/'))throw Error(t('请选择图片或视频','Select a photo or video'))
+let url=URL.createObjectURL(f)
+try{
+let img=new Image();img.src=url;await img.decode()
+let c=document.createElement('canvas'),ratio=Math.min(1,1280/Math.max(img.width,img.height))
+c.width=Math.max(1,img.width*ratio);c.height=Math.max(1,img.height*ratio);c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+return c.toDataURL('image/jpeg',.82)
+}catch{throw Error(t('请换一张可读取的照片','Try a different photo'))}finally{URL.revokeObjectURL(url)}
+}
+function addMedia(g,p,author){
+g.photos.unshift({id:p.id,src:p.src,author})
+addChat(g,author,'',null,{photo:p.id})
+}
+function removePic(id){
+modal(t('从群聊和回忆中删除？','Remove from chat and album?'),'<small>'+t('已保存的副本不受影响。','Saved copies remain.')+'</small>'+act(t('确认删除','Delete'),"deletePic('"+id+"')"))
+}
+function deletePic(id){if(!sendAction('remove',id))group.photos=group.photos.filter(p=>p.id!==id);closeSheet();render()}
+
+const resumeKey=()=> 'banban.groups.v2.'+account.id
+let remember=false,saveTimer
+function resumeSettings(){
+if(!account.signed)return modal(t('在本机保存同行资料','Save group data here'),'<p>'+t('游客资料只在本页保留。保存同行资料需先验证手机号。','Guest data lasts until reload. Verify your phone to enable local saving.')+'</p>'+act(t('手机号登录','Sign in by phone'),'account.contact()'))
+modal(t('在本机保存同行资料','Save group data here'),'<p>'+t('保留同行群和私聊，方便下次继续。你和伴伴的交流不会写入本机记录。','Keep groups and direct messages on this device. Your exchanges with Banban are excluded.')+'</p><small>'+t('文字、群成员、行程、投票和账本保存在本机，可能包含私人信息。仅在个人设备上开启。超过 24 小时未更新的记录在下次打开时清除。照片、语音、邀请、守护和网络连接不恢复。','Texts, members, plans, votes and bills are stored on this device. Use only on a private device. Records older than 24 hours are discarded on next open. Media, invitations, reminders and connections are excluded.')+'</small>'+act(remember?t('关闭并清除本机副本','Disable and clear saved copy'):t('在此设备上开启','Enable on this device'),'toggleResume()')+act(t('返回','Back'),'closeSheet();menu()','bare'))
+}
+function toggleResume(){
+if(!account.signed)return
+try{
+if(remember){localStorage.removeItem(resumeKey());remember=false}
+else{remember=true;saveSession(true)}
+closeSheet();render();tip(remember?t('已开启同行资料保存','Group data saving enabled'):t('已清除本机副本','Saved copy removed'))
+}catch{remember=false;tip(t('本机存储不可用','Device storage unavailable'))}
+}
+function saveSession(first=false){
+if(!remember)return
+try{
+if(!first&&!localStorage.getItem(resumeKey())){remember=false;return}
+let data={time:Date.now(),en,nickname,lastRoom,pinned,listing,section,direct,room:rooms().indexOf(group),
+circles:circles.map(arr=>arr.map(g=>({
+state:{name:g.name,created:g.created,people:g.people,p:g.p,plans:g.plans,bills:g.bills,photos:[],chat:g.chat.map(([i,x,time,q,e])=>[i,e?.photo?t('[媒体未保存]','[Media unavailable]'):x,time,q,e?.voice||e?.photo?null:e])},
+me:dmSelf(g),read:readCounts.get(g),messages:[...mail(g)].map(([key,b])=>[key,{unread:b.unread,draft:{},messages:b.messages.map(m=>({body:m.body||t('[媒体未保存]','[Media unavailable]'),from:m.from,time:m.time}))}])
+})))}
+localStorage.setItem(resumeKey(),JSON.stringify(data))
+}catch(e){if(first)throw e;remember=false;tip(t('无法保存同行资料，请检查本机储存空间','Unable to save chats. Check device storage.'))}
+}
+function restoreSession(){
+if(invitation)return
+try{
+let v=JSON.parse(localStorage.getItem(resumeKey()))
+if(!v)return
+if(Date.now()-v.time>86400000){localStorage.removeItem(resumeKey());return}
+en=!!v.en;nickname=v.nickname;document.documentElement.lang=en?'en':'zh-CN'
+for(let k of [0,1]){
+lastRoom[k]=v.lastRoom[k];pinned[k]=v.pinned[k]
+for(let item of v.circles[k]){
+let g=item.state
+if(!validGroup(g))continue
+if(item.me)guests.set(g,{id:item.me,c:{open:false},roster:new Map(),links:new Map()})
+inboxes.set(g,new Map(item.messages));readCounts.set(g,item.read??g.chat.length)
+circles[k].push(g)
+}
+}
+group=rooms()[v.room]||null;listing=!!v.listing
+if(group){section=v.section;person=dmSelf(group);direct=v.direct}
+remember=true
+}catch{tip(t('无法读取本机同行资料','Could not restore local chats'))}
+}
+function queueSave(){
+if(!remember)return
+clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveSession(),300)
+}
+window.addEventListener('pagehide',()=>saveSession())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSession()})
+account.init()
+</script><link rel="stylesheet" href="calls.css"><script src="calls.js"></script></html>
