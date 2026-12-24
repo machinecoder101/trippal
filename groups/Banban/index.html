@@ -1138,7 +1138,7 @@ $('hold').onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();begin
 $('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
 }
 window.addEventListener('blur',()=>endSpeech(true))
-function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${act(icon('shield',17,'#0c9e82')+(safe()?t('页面提醒','Reminder'):(currentRoom()?t('守护','Safety'):t('安全守护','Safety'))),'settings()',safe()?'chip enabled':'chip')}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
+function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${shotBtn()}${act(icon('shield',17,'#0c9e82')+(safe()?t('页面提醒','Reminder'):(currentRoom()?t('守护','Safety'):t('安全守护','Safety'))),'settings()',safe()?'chip enabled':'chip')}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
 <button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
@@ -1159,7 +1159,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<div class="row">${act(icon('pin',15)+t('曼谷','Shanghai'),'scenes()','bare')}</div></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的伴伴名片','My Banban card')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的名片','My card')}</a></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }

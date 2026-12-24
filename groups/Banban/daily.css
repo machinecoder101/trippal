@@ -72,3 +72,11 @@
 .meetFoot{border-top:1px solid #e5edf8;padding-top:12px}
 .meetChoice:has(input:checked){background:#e7efff;outline:1px solid #91afff}.privateCheck{padding:16px;background:linear-gradient(110deg,#edf2ff,#f2f8ff);border-radius:18px}.privateCheck b{color:#284374}
 .meetPerson{padding:9px 0;border-bottom:1px solid #edf1f7}.meetPerson .portrait{width:32px;height:32px;border-radius:50%}.meetPerson>span{margin-left:auto;font-size:12px;color:#596c85;flex:none}
+.infoLink{display:flex;align-items:center;color:#4c6490;font-size:13px}
+.infoItem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e8eef9;overflow-wrap:anywhere}.infoItem button{flex:none;color:#596b81}
+.extractShot svg{color:#7153c5}
+.extractItem{display:grid;gap:6px;border-top:1px solid #e7eef9;padding-top:10px}.extractItem .itemKind{width:auto;padding:5px 10px;font-size:13px}.extractItem .extractText{height:52px;font-size:15px}.extractItem [hidden]{display:none!important}
+@media(max-width:520px){.dock .tools:has(.extractShot){gap:3px}.dock .tools:has(.extractShot)>.chip,.dock .tools:has(.extractShot)>.crewStart{padding:7px 5px;gap:2px;font-size:12px}.dock .tools:has(.extractShot) svg{margin:0;width:15px}}
+
+.homeCardLink{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-left:auto;padding:0 12px;border-radius:20px;text-decoration:none;color:#284571;font-weight:580;font-size:14px}
+.homeCardLink:hover,.homeCardLink:focus-visible{background:#ffffff99}.cardIcon{font:22px/1 Arial,sans-serif}

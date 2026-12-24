@@ -9,28 +9,41 @@ function chooseKind(btn,i){
 }
 const dailyKey=()=> 'banban.todos.v1.'+(account.signed?'user.'+account.id:'guest')
 const memoryTasks=new Map()
-function readDaily(){
+function readSavedItems(){
  let key=dailyKey()
  if(memoryTasks.has(key))return memoryTasks.get(key)
  try{let a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a))return a.filter(x=>x&&typeof x.name==='string'&&typeof x.when==='string')}catch{}
  return []
 }
-function saveDaily(a){
+function readDaily(){return readSavedItems().filter(item=>item.kind!=='info')}
+function savedInfo(){return readSavedItems().filter(item=>item.kind==='info')}
+function saveDaily(tasks){saveItems([...tasks,...savedInfo()])}
+function saveItems(a){
  const k=dailyKey()
  try{localStorage.setItem(k,JSON.stringify(a));memoryTasks.delete(k)}catch{memoryTasks.set(k,a);tip(t('无法写入本机，仅本次有效','Session only'))}
  const old=$('daily')
  if(old)old.outerHTML=dailyHome()
 }
-function shotBtn(){return act('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 8V4Q3 3 4 3H8 M16 3H20Q21 3 21 4V8 M21 16V20Q21 21 20 21H16 M8 21H4Q3 21 3 20V16 M3 12H21 M8 8H16 M8 16H14"/></svg>'+t('截图','Screenshot'),'importShot()','shotBtn')}
+function shotBtn(){return act('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 8V4Q3 3 4 3H8 M16 3H20Q21 3 21 4V8 M21 16V20Q21 21 20 21H16 M8 21H4Q3 21 3 20V16 M3 12H21 M8 8H16 M8 16H14"/></svg>'+t('截图提取','Extract'),'importShot()','chip extractShot')}
 function taskRows(all){
  let rows=readDaily().map((v,i)=>({...v,i})).filter(v=>all||!v.done).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||(a.when||'9999').localeCompare(b.when||'9999'))
  return rows.slice(0,all?undefined:2).map(v=>'<div class="taskRow '+(v.done?'checked':'')+'"><button class="toggleTask" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="flipTask('+v.i+','+all+')">'+(v.done?icon('check',15):'')+'</button><button class="taskName" onclick="editTask('+v.i+')">'+esc(v.name)+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</button></div>').join('')
 }
 function dailyHome(){
  let a=readDaily(),n=a.filter(x=>!x.done).length
- return '<section id="daily"><div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+shotBtn()+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('从聊天截图或通知中提取待办','Turn a chat or notice into tasks'),'importOrList()','taskEmpty'))+'</section>'
+ return '<section id="daily"><div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('信息收藏','Saved info')+icon('next',14),'showInfo()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
 }
-function importOrList(){readDaily().length?showDaily():importShot()}
+function showInfo(){
+ const entries=savedInfo()
+ const rows=entries.map((item,i)=>'<div class="infoItem"><span>'+esc(item.name)+'</span>'+act(t('删除','Delete'),'removeInfo('+i+')','bare')+'</div>')
+ modal(t('信息收藏','Saved info'),rows.join('')||'<p>'+t('从截图提取的地址、编号等资料会保存在这里。','Addresses, codes and other saved details appear here.')+'</p>')
+}
+function removeInfo(i){
+ const entries=savedInfo()
+ entries.splice(i,1)
+ saveItems([...readDaily(),...entries])
+ showInfo()
+}
 function flipTask(i,all){const a=readDaily();if(!a[i])return;a[i].done=!a[i].done;saveDaily(a);if(all)showDaily()}
 function showDaily(){
  modal(t('待办事项','Tasks'),'<div class="between"><small>'+t('仅本机保存，不发到群里','On this device only')+'</small>'+shotBtn()+'</div><section class="allTasks">'+(taskRows(true)||'<p>'+t('还没有待办，选一张截图试试。','Import a screenshot to get started.')+'</p>')+'</section>'+act(t('手动添加','Add manually'),'editTask(-1)','outline'))
@@ -52,14 +65,14 @@ function storeTasks(i){
  saveDaily(a);closeSheet();tip(t('已保存到待办事项','Tasks saved'))
 }
 function importShot(){
- modal(t('截图转待办','Import screenshot'),'<div class="shotEntry">'+icon('list',32)+'<h2>'+t('选择一张截图','Choose a screenshot')+'</h2><p>'+t('聊天记录、会议通知、预约信息都可以。','Use chats, notices or bookings.')+'</p></div><input id="shotFile" type="file" hidden accept="image/*" onchange="if(this.files[0])readShot(this.files[0])">'+act(t('从相册或文件选择','Choose an image'),"document.getElementById('shotFile').click()")+act(t('试用示例截图','Try a sample'),'sampleShot()','outline')+'<small>'+t('也可以直接粘贴截图。图片在本机识别，不上传、不保留原图。只保存你确认的文字和时间。','You can also paste an image. OCR runs locally. Only approved text and times are saved.')+'</small>')
+ modal(t('截图提取','Import screenshot'),'<div class="shotEntry">'+icon('list',32)+'<h2>'+t('选择一张截图','Choose a screenshot')+'</h2><p>'+t('提取要做的事，也可以收藏地址、订单号等信息。','Extract tasks, addresses and booking details.')+'</p></div><input id="shotFile" type="file" hidden accept="image/*" onchange="if(this.files[0])readShot(this.files[0])">'+act(t('从相册或文件选择','Choose an image'),"document.getElementById('shotFile').click()")+act(t('试用示例截图','Try a sample'),'sampleShot()','outline')+'<small>'+t('也可以直接粘贴截图。图片在本机识别，不上传、不保留原图。只保存你确认的文字和时间。','You can also paste an image. OCR runs locally. Only approved text and times are saved.')+'</small>')
 }
 document.addEventListener('paste',e=>{if(!$('shotFile')&&!($('daily')&&!$('overlay').innerHTML&&!document.querySelector('dialog[open]')))return;let f=e.clipboardData.files[0];if(f?.type.startsWith('image/')){e.preventDefault();readShot(f)}})
 function sampleShot(){
  let a=document.createElement('canvas');a.width=1080;a.height=480
  let g=a.getContext('2d');g.fillStyle='#eff4ff';g.fillRect(0,0,1080,480)
  g.fillStyle='white';g.fillRect(42,48,996,380);g.fillStyle='#162748';g.font='44px sans-serif'
- t(['明天上午10点开产品会','周五下午3点提交设计方案','今晚8点联系供应商'],['Send the proposal at 14:00','Book a table at 15:30','Call the supplier at 18:00']).forEach((x,i)=>g.fillText(x,94,145+105*i))
+ t(['明天上午10点开产品会','会议地点：静安嘉里中心','订单号：BB2086'],['Send the proposal at 14:00','Location: Jing An Kerry Centre','Order ID: BB2086']).forEach((x,i)=>g.fillText(x,94,145+105*i))
  a.toBlob(readShot)
 }
 let ocrLoad
@@ -85,7 +98,7 @@ async function workerRecognize(){
 }
 async function readShot(f){
  const key=dailyKey()
- modal(t('截图转待办','Screenshot'),'<img id="shotPreview" alt=""><div id="reading">'+t('伴伴正在本机识别文字…','Reading on this device…')+'</div>'+act(t('取消','Cancel'),'closeSheet()','outline'))
+ modal(t('截图提取','Screenshot'),'<img id="shotPreview" alt=""><div id="reading">'+t('伴伴正在本机识别文字…','Reading on this device…')+'</div>'+act(t('取消','Cancel'),'closeSheet()','outline'))
  const img=$('shotPreview'),url=URL.createObjectURL(f);img.src=url
  let worker,link,text='',timer,monitor
  try{
@@ -107,13 +120,34 @@ async function readShot(f){
  finally{clearTimeout(timer);clearInterval(monitor);worker?.terminate();if(link)URL.revokeObjectURL(link);URL.revokeObjectURL(url)}
  if(!img.isConnected||key!==dailyKey())return
  let lines=text.split(/\n|[；。]/).map(x=>x.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff\d])/g,'$1').replace(/(\d)\s+(?=[点时月日分])/g,'$1').trim()).filter(x=>x.length>=3&&!/^\d{1,2}[:：]\d\d$/.test(x)).slice(0,60)
- let active=lines.filter(x=>/明天|今天|后天|今晚|周.|星期|点|下午|上午|[0-9][:：]|会议|安排|提醒|准备|提交|联系|发送|确认|缴费|预约|记得|截止|参加|取件|call|book|send|meet|tomorrow/i.test(x))
- let chosen=active.length?active:lines.slice(0,1)
- let rows=(lines.length?lines:['']).map((name,i)=>{let on=!lines.length||chosen.includes(name)
- return {on,html:taskFields({name,when:parseWhen(name)}).replace('<input','<label class="chooseTask"><input type="checkbox" '+(on?'checked':'')+'>'+t('事项 ','Task ')+(i+1)+'</label><input')}
- }).sort((a,b)=>b.on-a.on)
- modal(t('核对待办','Review tasks'),'<small>'+t(lines.length?'请核对文字和时间，勾选要保存的事项。':'未识别到清晰文字，可手动填写或换张截图。','Check the text and times before saving.')+'</small><details><summary>'+t('查看原图和识别文字','Source image & text')+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details>'+rows.map(r=>r.html).join('')+'<div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存到待办','Save tasks'),'storeTasks(-1)')+'</div>')
+ const rows=(lines.length?lines:['']).map(name=>{
+   const category=screenshotCategory(name)
+   const isTask=category==='task'
+   return '<div class="extractItem"><div class="between"><label class="chooseTask"><input class="keepItem" type="checkbox" '+(category||!name?'checked':'')+'>'+t('保存','Keep')+'</label><select class="itemKind" aria-label="'+t('保存类型','Save as')+'" onchange="toggleExtractionTime(this)"><option value="task" '+(isTask?'selected':'')+'>'+t('待办事项','Task')+'</option><option value="info" '+(!isTask?'selected':'')+'>'+t('信息收藏','Saved info')+'</option></select></div><textarea class="extractText" aria-label="'+t('提取内容','Extracted text')+'">'+esc(name)+'</textarea><input class="todoWhen" type="datetime-local" aria-label="'+t('待办时间','Task time')+'" value="'+parseWhen(name)+'" '+(isTask?'':'hidden')+'></div>'
+ })
+ modal(t('核对提取结果','Review results'),'<small>'+t(lines.length?'勾选有用的内容，可修改文字与分类。':'未识别到清晰文字，可换图或手动填写。','Select what to keep and review the text and category.')+'</small><details><summary>'+t('查看原图和识别文字','Source image & text')+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details>'+rows.join('')+'<div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div>')
  $('sourceShot').append(img)
+}
+function toggleExtractionTime(select){
+ select.closest('.extractItem').querySelector('.todoWhen').hidden=select.value!=='task'
+}
+function screenshotCategory(text){
+ if(/^(?:会议地点|地址|地点|电话|邮箱|订单号|预约号|取件码|航班号|停车位|金额|营业时间|location|address|order id|phone|email|booking ref)\s*[:：]/i.test(text))return 'info'
+ if(/开会|开产品会|会议通知|安排|提醒|准备|提交|联系|发送|缴费|记得|截止|参加|见面|领取|取快递|报名|别忘|\b(call|book|send|meet|submit|bring|pay)\b/i.test(text)||parseWhen(text))return 'task'
+ if(/地址|地点|中心|大厦|订单|编号|取件码|票号|车位|航班|电话|酒店|预约号|营业时间|\d{5,}|https?:|@|\b(address|reference|order|code|hotel|street)\b/i.test(text))return 'info'
+ return ''
+}
+function saveExtraction(){
+ const marked=[...document.querySelectorAll('.extractItem')].filter(row=>row.querySelector('.keepItem').checked)
+ const entries=marked.map(row=>{
+   const kind=row.querySelector('.itemKind').value
+   return {kind,name:row.querySelector('.extractText').value.trim(),when:kind==='task'?row.querySelector('.todoWhen').value:'',done:false}
+ })
+ if(!entries.length||entries.some(item=>!item.name))return tip(t('请勾选并填写要保存的内容','Select items with text'))
+ saveItems([...entries,...readSavedItems()])
+ closeSheet()
+ const tasks=entries.filter(item=>item.kind==='task').length
+ tip(t('已保存 '+tasks+' 条待办，'+(entries.length-tasks)+' 条信息','Saved '+tasks+' tasks and '+(entries.length-tasks)+' details'))
 }
 function parseWhen(s){
  s=s.replace(/\s+/g,'').replace(/：/g,':')
