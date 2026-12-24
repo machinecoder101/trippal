@@ -1,5 +1,7 @@
 # banban · 伴伴 1.5
 
+**[伴伴群 · 设计预览与交互原型](groups/)**
+
 **[AI 代打电话 · 10 张页面预览及交互原型](calls/)**
 
 面向出境与来华旅行者的对话式助理。开发入口为 [页面总览](handoff/index.html)、[产品与交互规范](design.md)、[服务接口类型](handoff/contracts.ts) 和 [可交互前端](index.html)。本次交付只采用 handoff/screens 下的视觉稿，仓库根目录旧图已归档，不作为验收依据。

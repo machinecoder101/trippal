@@ -1,0 +1,74 @@
+#daily{width:min(100%,416px);background:#ffffffed;border:1px solid white;border-radius:22px;box-shadow:0 6px 24px #3456800a;padding:10px 15px;text-align:left;margin-top:6px}
+.taskTitle,.shotBtn,.taskRow,.toggleTask{display:flex;align-items:center}
+.taskTitle{font-size:16px;font-weight:620;gap:4px;min-height:38px}
+.taskTitle>svg:first-child{color:#286aff}
+.taskTitle>svg:last-child{color:#8898b2}
+.taskTitle>span{color:#2361dd;font-size:12px;background:#eaf2ff;padding:1px 7px;border-radius:12px}
+.shotBtn{border-radius:20px;background:#286afa;color:white;padding:7px 14px 7px 10px;font-size:14px;gap:3px;justify-content:center;flex:none}
+.shotBtn:hover{background:#1d54d3}
+.taskEmpty{color:#67768d;font-size:13px;padding:4px 4px 2px;display:block;width:100%;text-align:left}
+.taskRow{border-top:1px solid #edf0f6;padding:8px 0;gap:10px}
+.taskRow:first-of-type{margin-top:4px}
+.taskName{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere;text-align:left;font-size:15px}
+#daily .taskName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taskName small{display:block;color:#63748f;font-size:12px;margin-top:2px}
+.toggleTask{height:21px;width:21px;justify-content:center;border:1.6px solid #aabeeb;border-radius:50%;flex:none}
+.checked .taskName{color:#7b8798;text-decoration:line-through}
+.checked .toggleTask{background:#286aff;color:white}
+.greeting:has(#daily){gap:12px}
+.greeting:has(#daily)>.mascot{width:90px;height:90px}
+.greeting:has(#daily) .suggestions{gap:7px;margin-top:2px}
+.greeting:has(#daily) .suggest{min-height:40px;padding-block:7px}
+.now:has(#daily){padding:8px 0 18px}
+.mosaic>.mascot{width:25px;height:25px;filter:none}
+.mosaic.crowd>.mascot{width:16px;height:16px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kinds button{border-radius:14px;background:#f4f7fc;color:#4c5b74;font-size:14px;padding:9px 0;border:1px solid transparent}
+.kinds [aria-pressed=true]{border-color:#85abff;color:#205ae7;background:#eaf1ff}
+.inviteHint .mascot{width:46px;height:46px}
+.shotEntry{text-align:center;padding:22px 5px;color:#426cb6;background:#f4f8ff;border-radius:18px}
+.shotEntry h2{color:#172743;margin:8px 0}
+.shotEntry p,details summary,#reading{font-size:14px;color:#526990}
+#shotPreview{width:100%;max-height:28dvh;object-fit:contain}
+.ocrText{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 inherit}
+.taskFields{display:grid;gap:7px;border-top:1px solid #e6edfa;padding-top:9px;min-width:0}
+.taskFields .chooseTask{display:flex;align-items:center;gap:7px;color:#4263a3;font-size:14px;cursor:pointer}
+.sheet .chooseTask input{width:18px;height:18px;accent-color:#286afa}
+.sheet .taskSave{position:sticky;bottom:-24px;background:white;padding:10px 0}
+.taskSave button{flex:auto}
+.sheet:has(.taskFields) .stack{grid-template-columns:minmax(0,1fr)}
+@media(max-height:765px){.greeting:has(#daily)>.mascot{width:62px;height:62px}.greeting:has(#daily){gap:9px}.greeting:has(#daily) .suggest{min-height:34px;padding-block:5px}.greeting:has(#daily) .suggestions{gap:5px}.now:has(#daily){padding-block:2px}#daily{margin-top:1px}#daily .taskRow~.taskRow{display:none}}
+@media(max-width:365px){.tools .chip,.crewStart{padding-inline:5px}}
+.groupWelcome{text-align:center;margin:12vh auto 4vh;padding:0 16px}
+.groupWelcome .mascot{width:84px;height:84px}
+.groupWelcome h2{font-size:21px;margin:10px 0 2px}
+.groupWelcome p{color:#65748b;font-size:14px}
+.groupWelcome .primary{margin:17px auto;border-radius:22px}
+.crew .toGroup small{font-size:12px;color:#65748b}
+.meetCard{background:white;border:1px solid #e2eafa;padding:17px;border-radius:20px;max-width:420px;margin:13px auto;box-shadow:0 5px 20px #183e7609}
+.meetBy,.meetSlot,.meetFoot,.meetFinal{display:flex;align-items:center;gap:7px}
+.meetBy{color:#466189;font-size:13px}
+.meetBy .mascot{height:30px;width:30px}
+.meetBy small{margin-left:auto}.meetCard h2{margin:12px 0;font-size:20px;overflow-wrap:anywhere}
+.meetSlot{justify-content:space-between;border-top:1px solid #edf1f7;padding:10px 0;font-size:14px}
+.meetSlot b{font-size:12px;color:#49678e}
+.meetFoot{justify-content:space-between;margin:8px 0}
+.meetFoot .link,.meetLink{color:#285abe;font-size:14px}
+.meetFinal{background:#eaf6f2;color:#116f51;padding:10px;border-radius:12px}
+.meetChoice{display:flex;align-items:center;gap:10px;background:#f4f7fe;padding:12px;border-radius:14px}
+.sheet .meetChoice input{width:20px;height:20px;accent-color:#286aff}
+.meetChoice small,.meetDetail small{display:block;font-size:13px}
+.meetCard{padding:0 18px 14px;border-radius:24px;border-color:#d8e5f6;background:linear-gradient(150deg,#eaf3ff,white 44%);box-shadow:0 7px 25px #3557770b}
+.meetCard .meetBy{padding:13px 0 9px;font-weight:600}.meetBy small{font-weight:400}
+.meetingState{color:#4364a3;font-size:12px;margin:8px 0 0}
+.meetCard h2{font-size:24px;letter-spacing:-.8px;margin:1px 0 14px}
+.optionRow,.optionData>div,.meetPerson{display:flex;align-items:center;gap:10px}
+.optionRow{padding:11px 0;border-top:1px solid #e5edf8}
+.dateTile{width:42px;flex:none;text-align:center;border-radius:10px;background:#eff4fd;color:#365380;line-height:1.1;padding:5px 0}
+.dateTile small,.dateTile b,.privateCheck small{display:block}.dateTile small{font-size:10px;color:#506c99}.dateTile b{font-size:19px;margin-top:2px}
+.optionData{flex:1}.optionData>div{justify-content:space-between}.optionData strong{font-size:15px}.optionData small{font-size:12px}
+.optionData progress{appearance:none;width:100%;height:4px;border:0;border-radius:10px;overflow:hidden;background:#eef2f9}
+.optionData progress::-webkit-progress-bar{background:#eef2f9}.optionData progress::-webkit-progress-value{background:#6f96e9}.optionData progress::-moz-progress-bar{background:#6f96e9}
+.meetFoot{border-top:1px solid #e5edf8;padding-top:12px}
+.meetChoice:has(input:checked){background:#e7efff;outline:1px solid #91afff}.privateCheck{padding:16px;background:linear-gradient(110deg,#edf2ff,#f2f8ff);border-radius:18px}.privateCheck b{color:#284374}
+.meetPerson{padding:9px 0;border-bottom:1px solid #edf1f7}.meetPerson .portrait{width:32px;height:32px;border-radius:50%}.meetPerson>span{margin-left:auto;font-size:12px;color:#596c85;flex:none}

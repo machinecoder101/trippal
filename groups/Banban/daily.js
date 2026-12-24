@@ -1,0 +1,131 @@
+const groupKinds=()=>t(['家庭','朋友','工作','学习','兴趣','自定义'],['Family','Friends','Work','Study','Hobbies','Custom'])
+function kindIndex(g){return Number.isInteger(g.kind)&&g.kind>=0&&g.kind<6?g.kind:5}
+function groupKind(g){return groupKinds()[kindIndex(g)]+t('群',' group')}
+function groupGreeting(g){return t(['家庭聚餐、日常开支，@伴伴 一起安排','聚会投票、活动分账，@伴伴 就能帮忙','会议安排、方案投票，随时 @伴伴','约自习、选课题，随时 @伴伴','组织活动、选时间，随时 @伴伴','在群里 @伴伴，回复全群可见'][kindIndex(g)],'Mention @Banban for group plans, polls and expenses.')}
+function chooseKind(btn,i){
+ $('groupKind').value=i
+ for(let b of btn.parentNode.children)b.setAttribute('aria-pressed',b===btn)
+ $('roomName').placeholder=t(['例如：我们一家人','例如：周五饭搭子','例如：产品小组','例如：读书会','例如：羽毛球社','输入群名'][i],'Enter a group name')
+}
+const dailyKey=()=> 'banban.todos.v1.'+(account.signed?'user.'+account.id:'guest')
+const memoryTasks=new Map()
+function readDaily(){
+ let key=dailyKey()
+ if(memoryTasks.has(key))return memoryTasks.get(key)
+ try{let a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a))return a.filter(x=>x&&typeof x.name==='string'&&typeof x.when==='string')}catch{}
+ return []
+}
+function saveDaily(a){
+ const k=dailyKey()
+ try{localStorage.setItem(k,JSON.stringify(a));memoryTasks.delete(k)}catch{memoryTasks.set(k,a);tip(t('无法写入本机，仅本次有效','Session only'))}
+ const old=$('daily')
+ if(old)old.outerHTML=dailyHome()
+}
+function shotBtn(){return act('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 8V4Q3 3 4 3H8 M16 3H20Q21 3 21 4V8 M21 16V20Q21 21 20 21H16 M8 21H4Q3 21 3 20V16 M3 12H21 M8 8H16 M8 16H14"/></svg>'+t('截图','Screenshot'),'importShot()','shotBtn')}
+function taskRows(all){
+ let rows=readDaily().map((v,i)=>({...v,i})).filter(v=>all||!v.done).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||(a.when||'9999').localeCompare(b.when||'9999'))
+ return rows.slice(0,all?undefined:2).map(v=>'<div class="taskRow '+(v.done?'checked':'')+'"><button class="toggleTask" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="flipTask('+v.i+','+all+')">'+(v.done?icon('check',15):'')+'</button><button class="taskName" onclick="editTask('+v.i+')">'+esc(v.name)+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</button></div>').join('')
+}
+function dailyHome(){
+ let a=readDaily(),n=a.filter(x=>!x.done).length
+ return '<section id="daily"><div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+shotBtn()+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('从聊天截图或通知中提取待办','Turn a chat or notice into tasks'),'importOrList()','taskEmpty'))+'</section>'
+}
+function importOrList(){readDaily().length?showDaily():importShot()}
+function flipTask(i,all){const a=readDaily();if(!a[i])return;a[i].done=!a[i].done;saveDaily(a);if(all)showDaily()}
+function showDaily(){
+ modal(t('待办事项','Tasks'),'<div class="between"><small>'+t('仅本机保存，不发到群里','On this device only')+'</small>'+shotBtn()+'</div><section class="allTasks">'+(taskRows(true)||'<p>'+t('还没有待办，选一张截图试试。','Import a screenshot to get started.')+'</p>')+'</section>'+act(t('手动添加','Add manually'),'editTask(-1)','outline'))
+}
+function taskFields(x){
+ return '<div class="taskFields"><input aria-label="'+t('事项','Task')+'" class="todoText" placeholder="'+t('要做什么？','Task')+'" maxlength="240" value="'+esc(x.name)+'"><input aria-label="'+t('时间','Due time')+'" class="todoWhen" type="datetime-local" value="'+esc(x.when)+'"></div>'
+}
+function editTask(i){
+ const v=readDaily()[i]||{name:'',when:''}
+ modal(t('编辑待办','Edit task'),taskFields(v)+'<small>'+t('时间可留空，暂不发送系统通知。','Time optional. No system alerts.')+'</small>'+act(t('保存','Save'),'storeTasks('+i+')')+(i<0?'':act(t('删除待办','Delete'),'deleteTask('+i+')','outline')))
+}
+function deleteTask(i){let a=readDaily();a.splice(i,1);saveDaily(a);showDaily()}
+function storeTasks(i){
+ let fields=[...document.querySelectorAll('.taskFields')].filter(x=>!x.querySelector('input[type=checkbox]')||x.querySelector('input[type=checkbox]').checked)
+ let a=readDaily(),selected=fields.map(x=>({name:x.querySelector('.todoText').value.trim(),when:x.querySelector('.todoWhen').value}))
+ if(!selected.length||selected.some(v=>!v.name))return tip(t('请填写或勾选要保存的事项','Select a task and enter a title'))
+ if(i>=0){if(!a[i])return showDaily();Object.assign(a[i],selected[0])}
+ else a.unshift(...selected.map(x=>({...x,done:false})))
+ saveDaily(a);closeSheet();tip(t('已保存到待办事项','Tasks saved'))
+}
+function importShot(){
+ modal(t('截图转待办','Import screenshot'),'<div class="shotEntry">'+icon('list',32)+'<h2>'+t('选择一张截图','Choose a screenshot')+'</h2><p>'+t('聊天记录、会议通知、预约信息都可以。','Use chats, notices or bookings.')+'</p></div><input id="shotFile" type="file" hidden accept="image/*" onchange="if(this.files[0])readShot(this.files[0])">'+act(t('从相册或文件选择','Choose an image'),"document.getElementById('shotFile').click()")+act(t('试用示例截图','Try a sample'),'sampleShot()','outline')+'<small>'+t('也可以直接粘贴截图。图片在本机识别，不上传、不保留原图。只保存你确认的文字和时间。','You can also paste an image. OCR runs locally. Only approved text and times are saved.')+'</small>')
+}
+document.addEventListener('paste',e=>{if(!$('shotFile')&&!($('daily')&&!$('overlay').innerHTML&&!document.querySelector('dialog[open]')))return;let f=e.clipboardData.files[0];if(f?.type.startsWith('image/')){e.preventDefault();readShot(f)}})
+function sampleShot(){
+ let a=document.createElement('canvas');a.width=1080;a.height=480
+ let g=a.getContext('2d');g.fillStyle='#eff4ff';g.fillRect(0,0,1080,480)
+ g.fillStyle='white';g.fillRect(42,48,996,380);g.fillStyle='#162748';g.font='44px sans-serif'
+ t(['明天上午10点开产品会','周五下午3点提交设计方案','今晚8点联系供应商'],['Send the proposal at 14:00','Book a table at 15:30','Call the supplier at 18:00']).forEach((x,i)=>g.fillText(x,94,145+105*i))
+ a.toBlob(readShot)
+}
+let ocrLoad
+function getOCR(){
+ return window.banbanOCR|| (ocrLoad??=new Promise((resolve,reject)=>{
+ let script=document.createElement('script');script.src='vendor/ocr.js';script.onload=()=>resolve(window.banbanOCR);script.onerror=()=>{ocrLoad=null;reject()};document.head.append(script)
+ }))
+}
+async function workerRecognize(){
+ self.onmessage=async({data})=>{
+ try{
+ const bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
+ const m=await TesseractCore({wasmBinary:bytes(data.wasm),TesseractProgress:()=>{}})
+ for(const k of ['chi_sim','eng'])m.FS.writeFile('/'+k+'.traineddata',bytes(data[k]))
+ const api=new m.TessBaseAPI()
+ if(api.Init(null,data.lang,1,null)!==0)throw Error('Init')
+ m.FS.writeFile('/input',data.png)
+ if(api.SetImageFile(1,0)===1)throw Error('Input')
+ api.SetPageSegMode(6)
+ self.postMessage({text:api.GetUTF8Text()})
+ }catch(e){self.postMessage({error:String(e)})}
+ }
+}
+async function readShot(f){
+ const key=dailyKey()
+ modal(t('截图转待办','Screenshot'),'<img id="shotPreview" alt=""><div id="reading">'+t('伴伴正在本机识别文字…','Reading on this device…')+'</div>'+act(t('取消','Cancel'),'closeSheet()','outline'))
+ const img=$('shotPreview'),url=URL.createObjectURL(f);img.src=url
+ let worker,link,text='',timer,monitor
+ try{
+ await img.decode()
+ let a=document.createElement('canvas'),scale=Math.min(2,2600/Math.max(img.naturalWidth,img.naturalHeight),1280/img.naturalWidth)
+ a.width=img.naturalWidth*scale;a.height=img.naturalHeight*scale
+ let ctx=a.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,a.width,a.height);ctx.drawImage(img,0,0,a.width,a.height)
+ let {core,...data}=await getOCR()
+ if(!img.isConnected)return
+ link=URL.createObjectURL(new Blob([core,'\n;('+workerRecognize.toString()+')()'],{type:'text/javascript'}))
+ worker=new Worker(link)
+ const png=new Uint8Array(await (await new Promise(r=>a.toBlob(r))).arrayBuffer())
+ text=await new Promise((resolve,reject)=>{
+ worker.onmessage=({data:d})=>d.error?reject(Error(d.error)):resolve(d.text)
+ worker.onerror=reject;timer=setTimeout(reject,45000);monitor=setInterval(()=>{if(!img.isConnected)reject()},400)
+ worker.postMessage({...data,lang:en?'eng+chi_sim':'chi_sim+eng',png})
+ })
+ }catch(e){if(e)console.warn('OCR',e)}
+ finally{clearTimeout(timer);clearInterval(monitor);worker?.terminate();if(link)URL.revokeObjectURL(link);URL.revokeObjectURL(url)}
+ if(!img.isConnected||key!==dailyKey())return
+ let lines=text.split(/\n|[；。]/).map(x=>x.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff\d])/g,'$1').replace(/(\d)\s+(?=[点时月日分])/g,'$1').trim()).filter(x=>x.length>=3&&!/^\d{1,2}[:：]\d\d$/.test(x)).slice(0,60)
+ let active=lines.filter(x=>/明天|今天|后天|今晚|周.|星期|点|下午|上午|[0-9][:：]|会议|安排|提醒|准备|提交|联系|发送|确认|缴费|预约|记得|截止|参加|取件|call|book|send|meet|tomorrow/i.test(x))
+ let chosen=active.length?active:lines.slice(0,1)
+ let rows=(lines.length?lines:['']).map((name,i)=>{let on=!lines.length||chosen.includes(name)
+ return {on,html:taskFields({name,when:parseWhen(name)}).replace('<input','<label class="chooseTask"><input type="checkbox" '+(on?'checked':'')+'>'+t('事项 ','Task ')+(i+1)+'</label><input')}
+ }).sort((a,b)=>b.on-a.on)
+ modal(t('核对待办','Review tasks'),'<small>'+t(lines.length?'请核对文字和时间，勾选要保存的事项。':'未识别到清晰文字，可手动填写或换张截图。','Check the text and times before saving.')+'</small><details><summary>'+t('查看原图和识别文字','Source image & text')+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details>'+rows.map(r=>r.html).join('')+'<div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存到待办','Save tasks'),'storeTasks(-1)')+'</div>')
+ $('sourceShot').append(img)
+}
+function parseWhen(s){
+ s=s.replace(/\s+/g,'').replace(/：/g,':')
+ let m=s.match(/(\d{1,2})(?:[:点时](\d\d)?)(半)?/)
+ if(!m)return ''
+ let h=+m[1],min=m[3]?30:+(m[2]||0)
+ if(/下午|晚上|今晚|明晚|中午|pm/i.test(s)&&h<12)h+=12
+ if(h>23||min>59)return ''
+ let d=new Date(),md=s.match(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号]/),week=s.match(/(下)?(?:周|星期)([日一二三四五六天])/)
+ if(md){d.setFullYear(+(md[1]||d.getFullYear()),+md[2]-1,+md[3]);if(d.getMonth()!==+md[2]-1||d.getDate()!==+md[3])return ''}
+ else if(week){let a='一二三四五六日天'.indexOf(week[2]),delta=Math.min(a,6)-(d.getDay()+6)%7;d.setDate(d.getDate()+delta+(week[1]||delta<0?7:0))}
+ else if(/后天|明天|明早|明晚|tomorrow/i.test(s))d.setDate(d.getDate()+(/后天/.test(s)?2:1))
+ else if(!/今天|今晚|今早|today/i.test(s))return ''
+ d.setHours(h,min,0,0);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
