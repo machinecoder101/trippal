@@ -24,17 +24,17 @@ function form(fields,submit){return '<form class="panel">'+fields+'<button class
 function render(){
  const name=escapeHtml(model.name),r=model.requests[current]
  let body='',title='',tools=''
- if(!external)tools=button('owner','我的名片','link')
+ if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
- title='我的伴伴名片';tools=button('settings','名片设置','link')
- body='<section class="pass">'+face(model.name,'约我见面，可以联系我的伴伴。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码联系我的伴伴')+'</small></div></section>'+button('share','分享名片')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
+ title='我的 banban';tools=button('settings','联系设置','link')
+ body='<section class="pass">'+face(model.name,'约我见面，可以联系我的伴伴。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码联系我的伴伴')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
  const entries=Object.values(model.requests).reverse()
  if(entries.length)body+='<h2>收到的请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
  }else if(page==='settings'){
- title='名片设置';body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+'<label>谁能发起请求<select id="policy"><option value="open">持有名片的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+button('rotate','更换名片二维码','soft')
+ title='联系设置';body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+'<label>谁能发起请求<select id="policy"><option value="open">获得链接或二维码的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+button('rotate','更换联系二维码','soft')
  }else if(page==='visit'||page==='compose'){
  title='访客视角'
- if(hash.has('visit')&&hash.get('visit')!==model.key)body='<section class="panel">这张名片在当前设备无效。请向主人索取新名片。</section>'
+ if(hash.has('visit')&&hash.get('visit')!==model.key)body='<section class="panel">此联系链接在当前设备无效。请向对方索取新的链接。</section>'
  else if(model.policy==='paused')body='<section class="panel">主人已暂停接收新请求。</section>'
  else if(page==='visit')body='<section class="pass">'+face(model.name,'你想找 '+name+' 安排什么？')+'</section>'+button('assistant','让我的伴伴联系')+button('message','直接留言','soft')
  else body=form('<h2>'+channel+'</h2>'+input('你的称呼','guest','小林','text',20)+input('想安排什么？','topic','聊聊产品方案')+'<label>预计时长<select id="duration"><option>30</option><option>15</option><option>60</option></select>分钟</label><label>方便的时间或补充说明<textarea id="availability" maxlength="300">下周二或周四下午方便。</textarea></label>','发送给 '+name+' 的伴伴')
@@ -83,8 +83,8 @@ root.addEventListener('click',async e=>{
  const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Banban//Meetings//ZH','BEGIN:VEVENT','UID:'+r.id+'@banban','DTSTAMP:'+timestamp(Date.now()),'DTSTART:'+timestamp(r.time),'DTEND:'+timestamp(r.time+r.minutes*60000),'SUMMARY:'+title,'END:VEVENT','END:VCALENDAR'].join('\r\n')
  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'text/calendar'}));link.href=url;link.download='伴伴会面.ics';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return
  }
- if(a==='download'){const link=document.createElement('a');const url=URL.createObjectURL(new Blob([qr()],{type:'image/svg+xml'}));link.href=url;link.download='伴伴名片二维码.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return}
- if(a==='rotate'){if(confirm('更换后，之前的名片链接和二维码会失效。继续吗？')){model.key=freshId();persist();go('owner')}return}
+ if(a==='download'){const link=document.createElement('a');const url=URL.createObjectURL(new Blob([qr()],{type:'image/svg+xml'}));link.href=url;link.download='banban 联系二维码.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return}
+ if(a==='rotate'){if(confirm('更换后，之前的联系链接和二维码会失效。继续吗？')){model.key=freshId();persist();go('owner')}return}
  if(['owner','settings','visit','track','ownerReply','invite'].includes(a))go(a)
 })
 root.addEventListener('submit',e=>{

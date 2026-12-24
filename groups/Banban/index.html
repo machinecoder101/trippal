@@ -317,6 +317,18 @@ header{padding:10px 8px}
 .greeting .suggest{border-radius:24px;max-width:100%;min-height:44px}
 .greeting .shuffle{margin-top:-10px;padding:8px;color:#53647d}
 @media(max-height:740px){.now:has(.greeting){padding:8px 0}.greeting{gap:10px}.greeting .mascot{width:66px;height:66px}.greeting .suggestions{gap:6px;margin-top:4px}.greeting .suggest{padding-block:7px}.greeting h1{font-size:23px}}
+
+.newGroupForm{display:grid;gap:0;padding-top:14px}
+.newGroupForm label{font-size:13px;font-weight:600;color:#53627b}
+.newGroupForm #roomName{width:100%;min-width:0;margin:5px 0 0;padding:8px 0 13px;border:0;border-bottom:2px solid #b7c5dd;border-radius:0;background:transparent;color:#20324d;font-size:clamp(22px,5vw,28px);font-weight:650;outline:none}
+.newGroupForm #roomName:focus{border-color:#547bdf}
+.newGroupForm #roomName::placeholder{color:#8793a7}
+.founders{display:flex;align-items:center;gap:12px;margin:21px 0 25px;font-size:14px;font-weight:600}
+.founders small{display:block;margin-top:3px;font-size:12px;font-weight:400;color:#596981}
+.founderPair{display:flex;align-items:center}
+.founderPair>span,.founderPair img{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:2px solid white;background:#e8effa;color:#42649e}
+.founderPair img{margin-left:-9px;background:#eeedff}
+.newGroupForm .primary{min-height:46px}
 </style><link rel="stylesheet" href="daily.css"><script src="meetings.js"></script><script src="daily.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
@@ -343,31 +355,15 @@ const t=(a,b)=>en?b:a
 const act=(label,fn,cls='primary')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
 const titles=()=>t(['餐厅订位','接机联络','酒店沟通','就医咨询','购物问询','其他需求'],['Dining','Pickup','Hotel','Medical','Shopping','Custom'])
 
-let groups=[[],[]],reminder=null,draft='',nickname=''
-const tasks=()=>groups[+en],safe=()=>reminder,lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
+let groups=[[],[]],draft='',nickname=''
+const tasks=()=>groups[+en],lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
 function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
 function closeSheet(){if(account.required)return account.leave();if(location.hash==='#login'&&$('overlay').className==='accountLayer')history.replaceState(null,'',location.pathname+location.search);account.reset();if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
 document.onkeydown=e=>{if(e.key==='Escape')$('overlay').className==='accountLayer'?account.leave():closeSheet()}
 let timer
 function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
 function scenes(){modal(t('目的地与语言','Destination and language'),act('曼谷 · 中文 → 泰语','change(false)',en?'outline':'primary')+act('Shanghai · English → Mandarin','change(true)',en?'primary':'outline')+`<small>${t('切换后，界面语言、服务地点与通话语言一起变化。','This changes the interface, destination and call language.')}</small>`)}
-function remaining(){let s=safe(),m=Math.ceil((s.due-Date.now())/60000);return m<=0?t('等待报平安','Check in now'):t('距提醒还有 '+Math.floor(m/60)+' 小时 '+m%60+' 分',Math.floor(m/60)+'h '+m%60+'m until reminder')}
-function safety(){
-let s=safe()
-return `<div class="card guard safe">${icon('shield',56,'#09a47a')}<h2 id="count">${s?remaining():t('尚未开启','Off')}</h2><p class="muted">${t('仅在本页提醒，切到后台可能延迟','On this page only. Background alerts may be delayed.')}</p></div>
-<div class="card stack"><label>${t('何时提醒我？','Remind me after')}<select id="mode"><option>${t('未操作本页面','No activity on this page')}</option><option ${s?.manual?'selected':''}>${t('未主动点击「我平安」','No manual check-in')}</option></select></label>
-<label>${t('间隔时间','Interval')}<select id="hours">${[1,2,3,4,6,8,12,24].map(n=>`<option value="${n}" ${(s?.h||3)===n?'selected':''}>${n}${t(' 小时',' hours')}</option>`).join('')}</select></label>
-<small>${t('到时会在本页询问你是否平安。不会联系他人或报警。刷新或关闭页面后提醒失效。','You’ll see a prompt here. No contacts or emergency services will be notified. Reloading or closing this page stops reminders.')}</small>
-${!account.signed?act(t('验证手机号后开启','Verify phone to enable'),'account.contact()'):act(s?t('保存并重新计时','Save and restart'):t('开启页面提醒','Enable page reminder'),'enable()')}
-${s?act(t('我平安','I’m safe'),'checkin()','soft')+act(t('关闭提醒','Turn off'),'disable()','muted'):''}</div>`
-}
-function enable(){if(!account.signed)return account.contact();let h=+$('hours').value;reminder={h,manual:!!$('mode').selectedIndex,due:Date.now()+h*3600000};closeSheet();render();tip(t('页面提醒已开启','Page reminder enabled'))}
-function disable(){reminder=null;closeSheet();render()}
-function checkin(){let s=safe();s.due=Date.now()+s.h*3600000;closeSheet();render();tip(t('已报平安，重新开始计时','Checked in. Timer restarted.'))}
-function alertUser(){modal(t('你还好吗？','Are you safe?'),`<p>${t('到了约定的确认时间，请报个平安。','Time for your scheduled check-in.')}</p>${act(t('我平安','I’m safe'),'checkin()')}${act(t('我需要帮助','I need help'),'help()','soft')}<small>${t('未通知其他人','No one else has been notified')}</small>`)}
 function help(){modal(t('紧急联络','Emergency contacts'),`<h3>${t('泰国 · 医疗急救 1669 · 报警 191','Mainland China · Ambulance 120 · Police 110')}</h3><p>${t('请直接用手机拨号，告知对方你的位置。可向身边人出示下方求助语。','Call directly and give your location. Show this message to someone nearby.')}</p><div class="card">${t('กรุณาช่วยโทรเรียกรถพยาบาลให้ฉันด้วย','请帮我打电话叫救护车。')}</div><small>${t('请帮我叫救护车。此处不会自动呼救。','Please call an ambulance. No call has been placed.')}</small>`)}
-for(let e of ['pointerdown','keydown'])document.addEventListener(e,()=>{let s=safe();if(s&&!s.manual&&s.due>Date.now())s.due=Date.now()+s.h*3600000})
-setInterval(()=>{let s=safe();if(!s)return;if($('count'))$('count').textContent=remaining();if(s.due<=Date.now()&&!$('overlay').innerHTML&&s.seen!==s.due){s.seen=s.due;alertUser()}},1000)
 function profile(){
 let a=tasks().filter(j=>j.stage>=3),b=a.filter(j=>j.score),n=a.filter(j=>j.stage===3).length
 return `<h1>${t('我的','My account')}</h1><div class="card stack">${act(icon('people',17)+t('在本机保存群聊资料','Save group data here')+' · '+(remember?t('开','On'):t('关','Off')),'resumeSettings()','soft')}${act(t('建群昵称 · ','Host name · ')+esc(hostName()),'editName()','soft')}${act(city()+' · '+t('目的地与语言','Change language')+icon('next',16),'scenes()','soft')}${act(t('购物问询','Shopping assistance'),'startRequest(4)','outline')}${act(t('紧急联络卡','Emergency contacts'),'help()','outline')}</div><div class="card stack"><h2>${t('自行联系记录','Personal follow-up')}</h2><div class="between">${t('自报办妥率','Reported success')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('准备服务满意度','Preparation rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('仅统计你自行记录的结果，共收到 '+b.length+' 条评价。','Self-reported results only. '+b.length+' reviews.')}</small></div><small>${t('刷新后清空评分统计','Reloading resets rating totals')}</small>`
@@ -458,8 +454,8 @@ function requestText(index){return group.chat[index][1].match(addressed)?.[1].tr
 function botReply(index){
 let g=group,x=requestText(index),title,body,label,action
 if(/约.*时间|协调时间|安排.*会议|find a time/i.test(x))return chatCard(t('群伴伴','Group assistant'),t('发起时间征集','Find a time'),t('让大家选择能参加的时间','Ask everyone for available times'),'newMeeting()')
-if(/安全|平安|守护|私聊|safety|check.in|private/i.test(x)){
-title=t('在私人伴伴中设置','Continue in private');body=t('我不会在群里查询或公布个人安全状态。','Personal safety information stays private.');label=t('打开私人伴伴','Personal assistant');action='privateHome()'
+if(/私聊|private/i.test(x)){
+title=t('和我的伴伴私聊','Continue in private');body=t('可以单独把这件事告诉你的伴伴。','Discuss this privately with your assistant.');label=t('打开私人伴伴','Personal assistant');action='privateHome()'
 }else if(/电话|订位|预订|联系|call|book|reserve/i.test(x)){
 title=t('回到伴伴核对','Review privately');body=t('仅带入这条需求。请单独核对联系对象和要求，尚未拨号。','Only this request will be copied. No call has been placed.');label=t('准备通话','Prepare call');action='privateBrief('+index+')'
 }else if(/结算|分账|AA|欠|账本|settle|balance|split/i.test(x)){
@@ -511,18 +507,17 @@ $('sentence').dataset.origin=index
 if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
-modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
+modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
 $('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
-function settings(){if(account.required)return account.leave();closeSheet();modal(t('守护设置','Safety settings'),safety())}
 function stats(){closeSheet();modal('banban',profile())}
-function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(icon('shield')+t('安全守护','Safety'),'settings()','bare')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
+function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 const avatar=()=>`<svg class="mascot" aria-hidden="true" viewBox="0 0 110 110"><use href="#bird"/></svg>`
 let batch=0
 function welcome(){
 const items=batch?[3,4,5]:[0,1,2]
-return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是伴伴','Hi, I’m Banban')}</h1><p>${t('今天有什么交给我？','How can I help today?')}</p>${dailyHome()}<div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','shield'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('提醒我定时报平安','Set a safety reminder')),i===5?'settings()':`startRequest(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></main>`
+return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是伴伴','Hi, I’m Banban')}</h1><p>${t('今天有什么交给我？','How can I help today?')}</p>${dailyHome()}<div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','plus'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('从截图里提取待办','Find to-dos in a screenshot')),i===5?'importShot()':`startRequest(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></main>`
 }
 paths.people='M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M17 13q5 1 4 7'
 const circles=[[],[]]
@@ -607,12 +602,11 @@ paths.back='M15 5 8 12 15 19'
 paths.search='M17 17 22 22M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0'
 const field=(id,label,value='',len=50)=>`<label>${label}<input id="${id}" maxlength="${len}" value="${esc(value)}"></label>`
 function createGroup(){
-modal(t('创建伴伴群','Create a group'),`<form class="stack" onsubmit="event.preventDefault();saveGroup()">
-<div class="kinds">${groupKinds().map((x,i)=>`<button type="button" aria-pressed="${i===0}" onclick="chooseKind(this,${i})">${x}</button>`).join('')}</div><input type="hidden" id="groupKind" value="0">
-<label>${t('群名','Group name')}<input id="roomName" maxlength="28" required autocomplete="off" placeholder="${t('输入群名','Enter a group name')}" oninput="$('createQR').disabled=!this.value.trim()"></label>
-<div class="inviteHint">${avatar()}<div>${t('伴伴会自动加入','Banban joins automatically')}<br><small>${t('群伴伴汇总答复，你的私人伴伴可以帮你核对时间。','The group assistant collects replies. Your assistant can check your times.')}</small></div></div>
-<small>${t('建群后可邀请成员。私人待办和截图不会同步到群里。','Invite members later. Screenshots and tasks stay private.')}</small>
-<button class="primary" id="createQR" disabled>${t('创建伴伴群','Create group')}</button></form>`)
+modal(t('创建伴伴群','Create a group'),`<form class="newGroupForm" onsubmit="event.preventDefault();saveGroup()">
+<label for="roomName">${t('群名','Group name')}</label>
+<input id="roomName" maxlength="28" required autocomplete="off" enterkeyhint="done" placeholder="${t('给群起个名字','Name your group')}" oninput="$('createQR').disabled=!this.value.trim()">
+<div class="founders"><span class="founderPair" aria-hidden="true"><span>${icon('user',16)}</span><img src="fluffy.png" alt=""></span><span>${t('你和伴伴先加入','You and Banban join first')}<small>${t('建好后就能邀请其他人','Invite others after creating the group')}</small></span></div>
+<button class="primary" id="createQR" disabled>${t('创建群聊','Create group chat')}</button></form>`)
 $('roomName').focus()
 }
 const val=id=>$(id).value.trim()
@@ -621,7 +615,7 @@ let name=val('roomName')
 if(!name)return
 if(account.required)return account.leave()
 groupSearch='';listScroll=0
-rooms().push({name,kind:+val('groupKind'),people:[hostName()],chat:[],plans:[],created:Date.now()})
+rooms().push({name,people:[hostName()],chat:[],plans:[],created:Date.now()})
 enterGroup(rooms().length-1)
 }
 function tab(i){section=i;render()}
@@ -632,7 +626,7 @@ function crewPage(){
 let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
 return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回伴伴群','Back to groups'))}<button class="toGroup" onclick="groupPicker()"><h2>${esc(g.name)}${icon('down',14)}</h2><small>${roomSize(g)}</small></button><button class="goHome" aria-label="${t('回到私人伴伴','Personal assistant')}" onclick="privateHome()">${avatar()}</button><span class="memberOpener">${btn('people','membersSheet()',t('群成员','Members'))}<span id="dmBadge" class="readMark">${dmCount(g,person)||''}</span></span></header>${chat?'':'<nav>'+act(icon('back',16)+t('返回群聊','Back to chat'),'tab(2)','bare')+act(t('群记录','Group records'),'groupRecords()','bare')+'</nav>'}
 <div class="board">${chat?onlineBar(g):''}
-${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${section===4?t('选中即共享至群聊 · 视频限 10 MB · 刷新清空','Shared to chat on selection · 10 MB per clip · Temporary'):remember?t('本机保存文字 · 不共享私聊和安全状态','Text saved locally · Private chats excluded'):t('刷新清空 · 不共享私聊和安全状态','Reload clears data · Private chats excluded')}</footer>`}</section>`
+${[voting,itinerary,discussion,ledger,memories][section]()}</div>${chat?chatBar():`<footer>${section===4?t('选中即共享至群聊 · 视频限 10 MB · 刷新清空','Shared to chat on selection · 10 MB per clip · Temporary'):remember?t('本机保存文字 · 不共享私聊','Text saved locally · Private chats excluded'):t('刷新清空 · 不共享私聊','Reload clears data · Private chats excluded')}</footer>`}</section>`
 }
 function verdict(){
 let ideas=group.p.ideas,ranked=ideas.map((o,i)=>({i,c:counts(o)})).filter(x=>!x.c[2].length&&x.c[0].length+x.c[1].length===group.people.length).sort((a,b)=>b.c[0].length-a.c[0].length)
@@ -1138,7 +1132,7 @@ $('hold').onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();begin
 $('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
 }
 window.addEventListener('blur',()=>endSpeech(true))
-function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${shotBtn()}${act(icon('shield',17,'#0c9e82')+(safe()?t('页面提醒','Reminder'):(currentRoom()?t('守护','Safety'):t('安全守护','Safety'))),'settings()',safe()?'chip enabled':'chip')}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
+function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${shotBtn()}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
 <button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
@@ -1159,7 +1153,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的伴伴名片','My Banban card')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的名片','My card')}</a></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的 banban','My banban')}</a></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }
@@ -1189,7 +1183,6 @@ confirm:a('自行拨号','Call myself','prepareNumber()','primary')+a('复制要
 result:a('已办妥','Done','finish(3)','primary')+a('未办妥','Unresolved','finish(4)')+a('重新核对','Review','confirmCall()'),
 
 rating:[1,2,3,4,5].map(n=>`<button class="stars" aria-label="${n}${t('星',' stars')}" onclick="rate(${n})">★</button>`).join(''),
-safety:a('设置守护','Safety settings','settings()','soft')+(safe()?a('我平安','Check in','checkin()'):''),
 help:a('紧急联络卡','Emergency contacts','help()'),
 choose:a('选择服务','Choose a service','more()')
 }[s]
@@ -1225,7 +1218,6 @@ if(step==='rating'&&/^[1-5]星?$/.test(x))return rate(+x[0])
 if(step==='confirm'&&/^(更换对象|换一家|change recipient)$/i.test(x))return recipient()
 if(!attached)consumeInput()
 if(/急救|救命|ambulance|emergency/i.test(x))return say(t('如有紧急情况，请直接拨打泰国医疗急救电话 1669。','For an emergency in mainland China call 120 directly.'),'help')
-if(/平安|守护|安全提醒|safety|check.in reminder/i.test(x))return say(t('你可以按页面闲置时间提醒，也可以要求自己定时报平安。提醒仅在本页生效。','Choose an inactivity timer or manual check-ins. Reminders only work on this page.'),'safety')
 if(idx===undefined&&['recipient','time','edit','confirm'].includes(step)&&/^(取消|cancel)$/i.test(x))return cancelCall()
 if(idx===undefined&&step==='recipient'){focusTask.name=x;return confirmCall()}
 if(idx===undefined&&(step==='time'||step==='edit')){focusTask.need=step==='edit'?x:focusTask.need+' · '+x;return confirmCall()}
@@ -1233,7 +1225,7 @@ if(step==='confirm'&&idx===undefined){
 focusTask.need+=' · '+x;return confirmCall()
 }
 let i=idx??[/餐|吃|订位|table|dinner|food|restaurant/i,/司机|接机|机场|driver|airport|pickup/i,/酒店|退房|hotel|checkout/i,/医院|医生|clinic|hospital/i,/购物|商场|shop|mall/i].findIndex(r=>r.test(x))
-if(i<0&&!/电话|联系|call/i.test(x)&&step!=='choose')return say(t('我可以帮你整理通话要点、设置报平安提醒，也可以和群友一起安排日程。','I can help with call preparation, check-ins and group plans.'),'choose')
+if(i<0&&!/电话|联系|call/i.test(x)&&step!=='choose')return say(t('我可以帮你整理通话要点、从截图里提取待办，也可以和群友一起安排日程。','I can help with call preparation, screenshot extraction and group plans.'),'choose')
 focusTask.i=i<0?5:i;focusTask.need=x;focusTask.name='';focusTask.task=null
 if(i===0&&!/点|:|\d\s*(pm|am)/i.test(x))return say(t('想订几点？人数和座位偏好也可以一起告诉我。','What time, party size and seating preferences?'),'time')
 askRecipient()
@@ -1677,7 +1669,7 @@ const resumeKey=()=> 'banban.groups.v2.'+account.id
 let remember=false,saveTimer
 function resumeSettings(){
 if(!account.signed)return modal(t('在本机保存群聊资料','Save group data here'),'<p>'+t('游客资料只在本页保留。保存群聊资料需先验证手机号。','Guest data lasts until reload. Verify your phone to enable local saving.')+'</p>'+act(t('手机号登录','Sign in by phone'),'account.contact()'))
-modal(t('在本机保存群聊资料','Save group data here'),'<p>'+t('保留伴伴群和私聊，方便下次继续。你和伴伴的交流不会写入本机记录。','Keep groups and direct messages on this device. Your exchanges with Banban are excluded.')+'</p><small>'+t('文字、群成员、日程、投票和账本保存在本机，可能包含私人信息。仅在个人设备上开启。超过 24 小时未更新的记录在下次打开时清除。照片、语音、邀请、守护和网络连接不恢复。','Texts, members, plans, votes and bills are stored on this device. Use only on a private device. Records older than 24 hours are discarded on next open. Media, invitations, reminders and connections are excluded.')+'</small>'+act(remember?t('关闭并清除本机副本','Disable and clear saved copy'):t('在此设备上开启','Enable on this device'),'toggleResume()')+act(t('返回','Back'),'closeSheet();menu()','bare'))
+modal(t('在本机保存群聊资料','Save group data here'),'<p>'+t('保留伴伴群和私聊，方便下次继续。你和伴伴的交流不会写入本机记录。','Keep groups and direct messages on this device. Your exchanges with Banban are excluded.')+'</p><small>'+t('文字、群成员、日程、投票和账本保存在本机，可能包含私人信息。仅在个人设备上开启。超过 24 小时未更新的记录在下次打开时清除。照片、语音、邀请和网络连接不恢复。','Texts, members, plans, votes and bills are stored on this device. Use only on a private device. Records older than 24 hours are discarded on next open. Media, invitations and connections are excluded.')+'</small>'+act(remember?t('关闭并清除本机副本','Disable and clear saved copy'):t('在此设备上开启','Enable on this device'),'toggleResume()')+act(t('返回','Back'),'closeSheet();menu()','bare'))
 }
 function toggleResume(){
 if(!account.signed)return

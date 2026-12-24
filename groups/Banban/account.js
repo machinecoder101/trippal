@@ -67,7 +67,7 @@ challenge=null
 let name=!guest&&invitation?readInviteName(invitation[4]):''
 screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到伴伴','Welcome to banban')}</p></div>
 <form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div>
-<small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('用于验证身份。安全提醒需登录后单独开启。','Verify your identity. Safety reminders are optional after sign-in.')}</small>
+<small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('用于验证你的身份。','Verify your identity.')}</small>
 <button class="primary" id="requestCode" disabled>${t('获取短信验证码','Send SMS code')}</button></form>
 ${online()?`<div class="consent"><input id="accept" type="checkbox" ${accepted?'checked':''} onchange="account.agree(this.checked)" aria-label="${t('同意条款','Agree to terms')}"><span>${t('我已阅读并同意','I agree to the ')}${button(t('《用户协议》','Terms'),"legal(false)",'inlineLink')}${t('和',' and ')}${button(t('《隐私政策》','Privacy Policy'),"legal(true)",'inlineLink')}</span></div>`:'<small class="authNotice">'+unavailable()+'</small>'}
 ${button(guest?t('返回继续使用','Return to app'):t('跳过注册，直接体验','Continue as guest'),'skip()',online()?'outline':'primary')}
@@ -163,7 +163,7 @@ function hub(){
 screen(t('个人设置','Settings'),entryPoint().replace('account.hub()','account.edit()')+row(t('个人资料','Profile'),'','edit()')+row(t('账号与安全','Account security'),'','security()')+row(t('登录设备','Signed-in devices'),'','devices()')+row(t('退出登录','Sign out'),'',"confirmAction('logout')")+row(t('注销账号','Delete account'),'',"confirmAction('delete')"))
 }
 function security(){
-screen(t('账号与安全','Account security'),'<h3>'+esc(userInfo.maskedPhone)+'</h3><small>'+t('手机号已验证 · 唯一登录方式','Verified phone · SMS sign-in only')+'</small><p class="authNotice">'+t('手机号不会展示给伴伴群成员。','Group members cannot see it.')+'</p>'+button(t('安全守护','Safety check'),'guard()','soft'),'hub()')
+screen(t('账号与安全','Account security'),'<h3>'+esc(userInfo.maskedPhone)+'</h3><small>'+t('手机号已验证 · 唯一登录方式','Verified phone · SMS sign-in only')+'</small><p class="authNotice">'+t('手机号不会展示给伴伴群成员。','Group members cannot see it.')+'</p>','hub()')
 }
 function devices(){
 screen(t('登录设备','Devices'),userInfo.devices.map((v,i)=>row(esc(v.name),v.current?t('当前设备','This device'):t('移除','Remove'),v.current?'hub()':"confirmAction('revoke',"+i+")")).join(''),'hub()')
@@ -179,7 +179,7 @@ if(kind==='logout'||kind==='delete'){remember=false;try{localStorage.removeItem(
 if(!valid(u))return error(t('请重新验证','Please verify again'));userInfo=u;kind==='revoke'?devices():security()
 })
 }
-return {skip,selectAvatar(i){portraitChoice=i;$('profilePick').innerHTML=avatarChoices()},entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,guard:()=>settings(),
+return {skip,selectAvatar(i){portraitChoice=i;$('profilePick').innerHTML=avatarChoices()},entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,
 agree(v){accepted=v;validate()},pick(c){region=c;contact()},
 digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==6||busy},
 verify(){if(/^\d{6}$/.test(val('otp')))run('verify',{challengeId:challenge.id,code:val('otp')},complete)},

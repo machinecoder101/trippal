@@ -1,12 +1,7 @@
 const groupKinds=()=>t(['家庭','朋友','工作','学习','兴趣','自定义'],['Family','Friends','Work','Study','Hobbies','Custom'])
 function kindIndex(g){return Number.isInteger(g.kind)&&g.kind>=0&&g.kind<6?g.kind:5}
-function groupKind(g){return groupKinds()[kindIndex(g)]+t('群',' group')}
+function groupKind(g){if(g.kind==null)return t('伴伴群','Banban group');return groupKinds()[kindIndex(g)]+t('群',' group')}
 function groupGreeting(g){return t(['家庭聚餐、日常开支，@伴伴 一起安排','聚会投票、活动分账，@伴伴 就能帮忙','会议安排、方案投票，随时 @伴伴','约自习、选课题，随时 @伴伴','组织活动、选时间，随时 @伴伴','在群里 @伴伴，回复全群可见'][kindIndex(g)],'Mention @Banban for group plans, polls and expenses.')}
-function chooseKind(btn,i){
- $('groupKind').value=i
- for(let b of btn.parentNode.children)b.setAttribute('aria-pressed',b===btn)
- $('roomName').placeholder=t(['例如：我们一家人','例如：周五饭搭子','例如：产品小组','例如：读书会','例如：羽毛球社','输入群名'][i],'Enter a group name')
-}
 const dailyKey=()=> 'banban.todos.v1.'+(account.signed?'user.'+account.id:'guest')
 const memoryTasks=new Map()
 function readSavedItems(){
