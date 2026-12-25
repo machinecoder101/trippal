@@ -507,7 +507,7 @@ $('sentence').dataset.origin=index
 if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
-modal(`<div class="brand" aria-label="banban">banban</div>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('我的助理头像','My assistant avatar'),'chooseAssistantAvatar()','bare')+act(icon('globe')+t('语言设置','Language settings'),'languageSettings()','bare')+'</div>')
+modal(`<div class="brand" aria-label="banban">banban</div>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('banban 头像','Banban avatar'),'chooseAssistantAvatar()','bare')+act(icon('globe')+t('语言设置','Language settings'),'languageSettings()','bare')+'</div>')
 $('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
 function stats(){closeSheet();modal('banban',profile())}
@@ -525,14 +525,14 @@ const avatar=()=>'<img class="mascot" src="'+assistantAvatarSource()+'" alt="ban
 function chooseAssistantAvatar(){
  const selected=assistantAvatar()
  const custom=localStorage.getItem(customAssistantAvatarKey)
- modal(t('我的助理头像','My assistant avatar'),'<div class="avatarIntro"><img src="'+(custom||('avatars/'+avatarFile(selected)))+'" alt=""><div><h2>选一个你喜欢的 banban</h2><p>它会出现在首页、群聊和朋友扫码看到的页面。</p></div></div><div class="assistantAvatarGrid">'+avatarOptions.map(([id,label])=>'<button class="'+(!custom&&id===selected?'selected':'')+'" data-avatar="'+id+'"><img src="avatars/'+avatarFile(id)+'" alt="'+label+'"><small>'+label+'</small></button>').join('')+'</div><label class="customAvatarUpload">上传自己的图片<input id="customAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><small>以后可以随时更换，记忆和会话不会受影响。</small>')
+ modal(t('banban 头像','Banban avatar'),'<div class="avatarIntro"><img src="'+(custom||(selected==='assistant_core'?'avatars/assistant_core.svg':'avatars/'+avatarFile(selected)))+'" alt=""><div><h2>选一个你喜欢的 banban</h2><p>它会出现在首页、群聊和朋友扫码看到的页面。</p></div></div><div class="assistantAvatarGrid">'+avatarOptions.map(([id,label])=>'<button class="'+(!custom&&id===selected?'selected':'')+'" data-avatar="'+id+'"><img src="'+(id==='assistant_core'?'avatars/assistant_core.svg':'avatars/'+avatarFile(id))+'" alt="'+label+'"><small>'+label+'</small></button>').join('')+'</div><label class="customAvatarUpload">上传自己的图片<input id="customAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><small>以后可以随时更换，记忆和会话不会受影响。</small>')
  document.querySelectorAll('[data-avatar]').forEach(button=>button.onclick=()=>{localStorage.removeItem(customAssistantAvatarKey);localStorage.setItem(assistantAvatarKey,button.dataset.avatar);closeSheet();render()})
  document.getElementById('customAvatarFile').onchange=async event=>{const file=event.target.files[0];if(file)await setCustomAssistantAvatar(file)}
 }
 async function setCustomAssistantAvatar(file){
  if(file.size>8*1024*1024)return tip('图片不能超过 8 MB。')
  const url=URL.createObjectURL(file),image=new Image();image.src=url
- try{await image.decode();const size=320,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d'),scale=Math.max(size/image.naturalWidth,size/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);localStorage.setItem(customAssistantAvatarKey,canvas.toDataURL('image/webp',.82));localStorage.removeItem(assistantAvatarKey);closeSheet();render();tip('已换成你的助理头像')}catch{tip('图片读取失败，请换一张图片。')}finally{URL.revokeObjectURL(url)}
+ try{await image.decode();const size=320,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d'),scale=Math.max(size/image.naturalWidth,size/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);localStorage.setItem(customAssistantAvatarKey,canvas.toDataURL('image/webp',.82));localStorage.removeItem(assistantAvatarKey);closeSheet();render();tip('banban 头像已更新')}catch{tip('图片读取失败，请换一张图片。')}finally{URL.revokeObjectURL(url)}
 }
 let batch=0
 function welcome(){
