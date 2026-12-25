@@ -23,7 +23,7 @@
    return '<div class="callChat">'+rows+'</div>'
   }
   function draw(){
-   let title='帮我打电话',body='',foot='',back='home'
+   let title='帮我打电话',body='',foot='',back='exit'
    if(state==='chat'){
     if(!messages.length)append('assistant','你好。把目标电话号码和你想完成的事情告诉我，我会先帮你整理。比如：<br>“<b>+1 415 555 0188</b>，帮我问客服订单什么时候送到。”')
     body=hero('把这件事交给 banban','你说清楚，banban 负责沟通。')+chatBody()+panel('<form id="callChatForm" class="callComposer"><textarea id="callDraft" rows="2" maxlength="300" placeholder="输入电话号码和你想让 banban 完成的事…">'+esc(draft)+'</textarea><button class="send" aria-label="发送">'+I('up')+'</button></form>')
@@ -52,9 +52,13 @@
    if(!text)return
    draft='';append('user',esc(text))
    const match=text.match(/(?:\+?\d[\d ()-]{6,}\d)/)
-  if(match)phone=match[0].trim()
-  if(!phone){append('assistant','为了保护你，我还需要目标电话号码。把号码和要说的事情一起发给我就好。');state='chat';draw();return}
-   goal=text.replace(phone,'').replace(/[，,。.!！?？]/g,' ').replace(/^(帮我|请|麻烦帮我|打电话给)/,'').trim()||'把事情说明白并拿到明确答复'
+   if(match)phone=match[0].trim()
+   const currentGoal=text.replace(phone,'').replace(/[，,。.!！?？]/g,' ').replace(/^(帮我|请|麻烦帮我|打电话给)/,'').trim()
+   if(!phone){
+    if(currentGoal)goal=goal?goal+'；'+currentGoal:currentGoal
+    append('assistant','为了保护你，我还需要目标电话号码。把号码和要说的事情一起发给我就好。');state='chat';draw();return
+   }
+   goal=[goal,currentGoal].filter(Boolean).join('；')||'把事情说明白并拿到明确答复'
    append('assistant',summary())
    state='authorize';draw()
   }
