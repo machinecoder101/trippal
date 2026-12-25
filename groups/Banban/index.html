@@ -536,7 +536,7 @@ async function setCustomAssistantAvatar(file){
 }
 let batch=0
 function welcome(){
-return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是 banban','Hi, I’m banban')}</h1><p>${t('今天有什么交给我？','How can I help today?')}</p>${dailyHome()}<div class="suggestions"><a class="suggest" href="card.html">${icon('share',18)}${t('把我的 banban 分享给朋友','Share my banban')}</a>${act(icon('list',18)+t('交代一件要跟进的事','Add a follow-up'),'editTask(-1)','suggest')}</div></div></main>`
+return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是 banban','Hi, I’m banban')}</h1><p>${t('今天有什么交给我？','How can I help today?')}</p>${dailyHome()}<div class="suggestions"><a class="suggest" href="card.html">${icon('share',18)}${t('把我的 banban 分享给朋友','Share my banban')}</a></div></div></main>`
 
 }
 paths.people='M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M17 13q5 1 4 7'
