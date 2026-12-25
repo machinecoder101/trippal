@@ -76,6 +76,23 @@ function visitorSays(words){
  render()
  document.querySelector('.talkBottom')?.scrollIntoView({block:'nearest'})
 }
+function ownerBrief(){
+ const today=new Date().toDateString()
+ const notes=(liveSession?liveSession.notes:(model.notes||[])).filter(n=>new Date(n.time).toDateString()===today)
+ const groups=new Map()
+ for(const note of notes){
+  const sentences=note.text.split(/(?<=[。！？!?；;])|\n/).map(s=>s.trim()).filter(Boolean)
+  const lead=sentences.find(s=>/确认|审批|决定|能否|可否|是否|可以吗|请问|[?？]/.test(s))||sentences.find(s=>/合作|项目|报价|预约|周[一二三四五六日]|发票|合同|方案|截止/.test(s))||sentences[0]||note.text
+  const category=note.reply?'已回复':/确认|审批|决定|能否|是否|请问|[?？]/.test(lead)?'等你答复':/见面|约|周[一二三四五六日].*方便/.test(lead)?'约见意向':/合作|项目|报价/.test(lead)?'合作线索':'信息更新'
+  if(!groups.has(category))groups.set(category,[])
+  groups.get(category).push({note,lead})
+ }
+ const sections=['等你答复','约见意向','合作线索','信息更新','已回复'].filter(key=>groups.has(key)).map(key=>{
+  const entries=groups.get(key)
+  return '<h3>'+key+' <small>'+entries.length+'</small></h3>'+entries.map(({note,lead})=>'<details class="digestItem"><summary>'+escapeHtml(lead)+'</summary><small>'+display(note.time)+' · 访客原话</small><p>'+escapeHtml(note.text)+'</p>'+(note.reply?'<p>你的回复 · '+escapeHtml(note.reply)+'</p>':liveSession?button('locate:'+note.id,'去回复','link'):'')+'</details>').join('')
+ }).join('')
+ return '<section class="panel brief"><small>'+new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'</small><h2>今日简报</h2><p>'+(notes.length?'收到 '+notes.length+' 条转达'+(liveSession?'，其中 '+notes.filter(n=>!n.reply).length+' 条尚未回复':''):'今天还没有访客转达留言。')+'</p>'+sections+'</section>'
+}
 function render(){
  const name=escapeHtml(model.name),r=model.requests[current]
  let body='',title='',tools=''
@@ -83,6 +100,7 @@ function render(){
  if(page==='owner'){
  title='我的 banban';tools=liveSession?'':button('settings','联系设置','link')
  body='<section class="pass">'+face(model.name,'把我分享给朋友，他们就能来和我聊。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码和我的 banban 聊天')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
+ body=ownerBrief()+body
  if(liveSession)body+=button('refreshInbox','刷新收件箱','soft')+liveSession.notes.map(n=>'<section class="panel"><small>访客留言</small><p>'+escapeHtml(n.text)+'</p>'+(n.reply?'<small>已回复 · '+escapeHtml(n.reply)+'</small>':'<label>回复给朋友<input maxlength="500" id="reply-'+n.id+'"></label>'+button('answer:'+n.id,'发送回复'))+'</section>').join('')
  if(model.notes?.length)body+='<h2>访客留言</h2>'+model.notes.map(note=>'<section class="panel"><small>'+display(note.time)+'</small><p>'+escapeHtml(note.text)+'</p></section>').join('')
  const entries=Object.values(model.requests).reverse()
@@ -141,6 +159,7 @@ root.addEventListener('click',async e=>{
  model=load()||model
  const r=model.requests[current]
  if(a==='visit'&&liveSession&&page==='owner'){window.open(liveSession.visit,'_blank','noopener');return}
+ if(a.startsWith('locate:')){document.getElementById('reply-'+a.slice(7))?.focus();return}
  if(a==='refreshInbox')return loadLiveOwner()
  if(a.startsWith('answer:')&&liveSession){
   const id=a.slice(7),text=document.getElementById('reply-'+id).value.trim()
