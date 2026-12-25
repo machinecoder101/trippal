@@ -72,7 +72,7 @@ function appendTurn(who,text,action=''){
 function visitorConversation(){
  const name=escapeHtml(model.name),turns=readThread()
  const messages=turns.map((turn,index)=>'<div class="talkBubble '+(turn.who==='guest'?'mine':'')+'">'+escapeHtml(turn.text)+(index===turns.length-1&&(turn.action==='slots'||(turn.action?.startsWith('owner:')&&turn.text.includes('请在这里选择')))?button('times','看可约时间','talkAction'):index===turns.length-1&&turn.action==='relay'?button('relay','确认转达','talkAction'):'')+'</div>').join('')
- return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+(!turns.length?'<div class="talkChoices">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>':'')+'<form id="visitorInput"><button type="button" class="voiceInput" aria-label="按住说话">🎙</button><input id="visitorWords" required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off"><button type="button" class="moreInput" aria-label="更多">＋</button><button class="sendInput" aria-label="发送消息">↑</button></form></div></section>'
+ return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+(!turns.length?'<div class="talkChoices">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>':'')+'<form id="visitorInput" class="composer cardComposer"><button type="button" id="toggle" aria-label="切换输入模式">⌨</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="visitorWords" required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off"></textarea><button type="button" aria-label="拍照">◉</button><button type="button" aria-label="更多">＋</button><button class="send" aria-label="发送消息">↑</button></form></div></section>'
 }
 async function visitorSays(words){
  if(!words)return
@@ -180,7 +180,7 @@ function memoryPage(){
  const count=memories().length
  const rows=memories().slice(0,4).map(m=>'<div class="manageBubble mine">'+escapeHtml(m.text)+'</div>').join('')
  const prompt=managePrompt?'<div class="manageBubble">好呀。'+escapeHtml(managePrompt)+'</div>':''
- return '<section class="manageChat"><div class="manageHero"><img src="'+assistantAvatarSource()+'" alt=""><h1>管理我的 banban</h1><p>把你的偏好、时间和常用说法告诉我，我会一直记住。</p></div><div class="manageLog" role="log"><div class="manageBubble">你好，我可以帮你管理自己的长期记忆。你可以直接告诉我想让我记住的事。</div>'+rows+prompt+'</div><div class="manageComposer"><div class="manageQuick">'+button('manageTime','设定我的时间','quick')+button('managePhrase','设定常用语','quick')+button('memoryFile','导入资料','quick')+'</div><form id="memoryForm"><input hidden id="memoryFile" type="file" accept=".txt,.md,.markdown,.csv"><button type="button" class="voiceInput" aria-label="按住说话">🎙</button><textarea id="memoryText" required placeholder="和我的 banban 说句话…">'+escapeHtml(memoryDraft)+'</textarea><button type="button" class="moreInput" aria-label="更多">＋</button><button class="sendInput" aria-label="发送">↑</button></form><small>你的内容仅自己可见 · 已记住 '+count+' 条</small></div></section>'
+ return '<section class="manageChat"><div class="manageHero"><img src="'+assistantAvatarSource()+'" alt=""><h1>管理我的 banban</h1><p>把你的偏好、时间和常用说法告诉我，我会一直记住。</p></div><div class="manageLog" role="log"><div class="manageBubble">你好，我可以帮你管理自己的长期记忆。你可以直接告诉我想让我记住的事。</div>'+rows+prompt+'</div><div class="manageComposer"><div class="manageQuick">'+button('manageTime','设定我的时间','quick')+button('managePhrase','设定常用语','quick')+button('memoryFile','导入资料','quick')+'</div><form id="memoryForm" class="composer cardComposer"><input hidden id="memoryFile" type="file" accept=".txt,.md,.markdown,.csv"><button type="button" id="toggle" aria-label="切换输入模式">⌨</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="memoryText" required placeholder="和我的 banban 说句话…">'+escapeHtml(memoryDraft)+'</textarea><button type="button" aria-label="拍照">◉</button><button type="button" aria-label="更多">＋</button><button class="send" aria-label="发送">↑</button></form><small>你的内容仅自己可见 · 已记住 '+count+' 条</small></div></section>'
 }
 root.addEventListener('input',e=>{
  if(e.target.id==='memoryText')memoryDraft=e.target.value
@@ -217,8 +217,8 @@ function startVoice(targetId){
 }
 function stopVoice(){if(voiceRecognition){voiceRecognition.stop();voiceRecognition=null}}
 function update(record,changes){Object.assign(record,changes);persist();render()}
-root.addEventListener('pointerdown',e=>{if(e.target.closest('.voiceInput'))startVoice(page==='manage'?'memoryText':'visitorWords')})
-root.addEventListener('pointerup',e=>{if(e.target.closest('.voiceInput'))stopVoice()})
+root.addEventListener('pointerdown',e=>{if(e.target.closest('#hold'))startVoice(page==='manage'?'memoryText':'visitorWords')})
+root.addEventListener('pointerup',e=>{if(e.target.closest('#hold'))stopVoice()})
 root.addEventListener('click',async e=>{
  const a=e.target.closest('[data-action]')?.dataset.action;if(!a)return
  model=load()||model
