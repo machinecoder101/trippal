@@ -1172,6 +1172,7 @@ if(account.required)return
 queueSave()
 finishRecording(true);stopPlayback();endSpeech(true)
 document.title=t('banban · banban','banban · Personal assistant')
+if(shotChatOpen){renderShotChat();return}
 if(listing){$('app').innerHTML=listPage();$('roomRows').scrollTop=listScroll;return}
 if(group&&direct!==null){$('app').innerHTML=dmPage();wireGroupMic();updateComposer();$('dmBoard').scrollTop=$('dmBoard').scrollHeight;return}
 if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
