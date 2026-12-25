@@ -39,8 +39,7 @@ function dial(){
  if(id===5)return finish('done','餐厅询问能否提前 15 分钟到店，尚未承诺。')
  if(!dinner())return finish('stop','自定义任务仅演示流程，未获得真实回复。')
  if(d.policy==='只问，不预约')return finish('done','已询问可用座位，没有下单。')
- if(d.time==='19:00'&&d.policy==='先问我'){stage=2;return jump('decision')}
- if(d.time==='19:00')d.time='19:30'
+ if(d.time==='19:00'&&(d.policy==='先问我'||d.policy==='前后 30 分钟都可以'))d.time='19:30'
  confirmSeat()
  })})
  })
@@ -71,13 +70,11 @@ function draw(){
  break
  case 'confirm':
  title='确认电话'
- body=hero(id===5?'餐厅正在回电':dinner()?'帮你'+(d.policy==='只问，不预约'?'询问座位':'预约晚餐'):'帮你联系'+(id===2?'司机':'对方'),'曼谷当地时间 · 使用'+d.lang+'沟通')+
+ body=hero(id===5?'餐厅正在回电':dinner()?'帮你预约晚餐':'帮你联系'+(id===2?'司机':'对方'),'banban 会替你完成这件事')+
  panel(line(id,esc(d.name),esc(d.tel),r?.[2]||'phone','home'))+
- flex(sub('这次要做的事')+B('edit','修改要求','link'),'spread')+
- panel((dinner()?row('时间','今晚 '+d.time)+row('人数',d.n+' 人')+row('预约姓名',esc(d.who)): '<div class="info">'+esc(d.task)+'</div>')+(d.note?'<div class="info">'+esc(d.note)+'</div>':''))+
- (dinner()?sub('如果没有位置')+panel(['先问我','前后 30 分钟都可以','只问，不预约'].map((p,i)=>B('p'+i,'<span>'+p+'</span>'+(p===d.policy?'<b class="blue">'+I('check')+'</b>':''),'line')).join('')):'')+
- '<div class="info label">banban 会说明 AI 身份。涉及费用或额外个人信息时，先征求你的同意。</div>'
- foot=hint('模拟电话 · 最多 3 分钟 · 费用 ¥0.00')+cta(id===5?'让 banban 接听':id===4?'按顺序联系 3 家':'让 banban 去打')
+ panel((dinner()?row('今晚',d.time+' · '+d.n+' 人 · '+esc(d.who)): '<div class="info">'+esc(d.task)+'</div>')+(d.note?'<div class="info">'+esc(d.note)+'</div>':''))+
+ '<div class="info label">开始后，banban 会直接沟通。涉及费用、付款或额外信息时会暂停并告诉你。</div>'
+ foot=hint('模拟电话 · 不拨号、不扣费')+flex(B('edit','修改','link')+cta(id===5?'让 banban 接听':id===4?'按顺序联系 3 家':'让 banban 去打'),'spread')
  break
  case 'edit':case 'manual':{
  let edit=state==='edit';title=edit?'修改要求':'填写联系信息';back=edit?'confirm':'home'
@@ -97,9 +94,9 @@ function draw(){
  if(state==='take')body+=panel(line(1,'实时翻译通话','模拟你说中文，对方听到泰语','phone','trans')+line(2,'直接通话','预览本人接管状态','user','direct')+B('return','返回','line'))
  if(state==='hang')body+=panel('<div class="info">确定结束本次模拟通话？未获确认的预约不会视为成功。</div>'+flex(B('return','继续通话')+B('none','结束','pill danger')))
  if(d.note)body+='<div class="private">补充要求 · '+esc(d.note)+'</div>';if(id===4)body+=panel(row('01 花园餐厅','未接通')+row('02 河畔餐厅','已满座')+row('03 暹罗小馆','沟通中'))
- body+=flex('<b>实时字幕</b>'+B('raw',raw?'仅看中文':'查看泰语原文','link'),'spread')+talk()
+ body+=talk()
  if(!['hang','take'].includes(state)){
- foot='<div class="bar"><input id="whisper" maxlength="100" value="'+esc(draftMsg)+'" placeholder="'+(mode?'模拟本人发言…':'悄悄告诉 banban…')+'">'+B('send',I('up'),'ic blue')+'</div>'+hint(mode?'模拟接管 · 麦克风未开启':'仅 banban 可见 · 模拟回复按预设剧情进行')+flex(B(mode?'give':'take',mode?'交还 banban':'我来接听')+B('hang','结束通话','pill danger'))
+ foot=hint('banban 正在替你沟通 · 你可以随时结束')+B('hang','结束通话','pill danger')
  }break}
  case 'done':case 'fail':case 'stop':{
  let v=record,book=v.s==='done'&&[0,3,4].includes(v.id)&&v.policy!=='只问，不预约'
