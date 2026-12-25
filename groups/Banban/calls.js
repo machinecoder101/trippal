@@ -2,6 +2,7 @@
   const dlg=document.createElement('dialog'),badge=document.createElement('button')
   dlg.id='calls';badge.id='callBack';badge.hidden=true;document.body.append(dlg,badge)
   const I=(k,s=20)=>icon(k,s)
+  const G=k=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z"/><circle cx="12" cy="12.6" r="3.5"/>':k==='keyboard'?'<circle cx="12" cy="12" r="9.8"/><path d="M9.3 16h5.4"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/>':'<circle cx="12" cy="12" r="9.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/>')+'</svg>'
   const B=(id,label,cls='pill')=>'<button type="button" class="'+cls+'" data-e="'+id+'">'+label+'</button>'
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   let state='chat',messages=[],draft='',phone='',goal='',timer,start,elapsed=0,job=false
@@ -27,7 +28,7 @@
     return '<div class="callChat" role="log">'+rows+'</div>'+collection()
   }
   function composer(){
-    return '<form id="callChatForm" class="callComposer"><button type="button" class="voice" data-e="voice" aria-label="语音输入">'+I('mic',20)+'</button><textarea id="callDraft" rows="1" maxlength="300" placeholder="告诉 banban 号码或要完成的事…">'+esc(draft)+'</textarea><button class="send" aria-label="发送">'+I('up',21)+'</button></form>'
+    return '<form id="callChatForm" class="callComposer composer"><input hidden id="callCapture" type="file" accept="image/*" capture="environment"><button type="button" id="callToggle" aria-label="切换键盘输入">'+G('keyboard')+'</button><button type="button" id="callHold" class="hold">按住说话</button><textarea rows="1" id="callDraft" hidden maxlength="300" aria-label="给 banban 发消息" placeholder="发消息或按住说话…">'+esc(draft)+'</textarea><button type="button" aria-label="拍照" data-e="camera">'+G('camera')+'</button><button type="button" id="callExtras" aria-label="更多" data-e="extras">'+G('plus')+'</button><button class="send" id="callSend" hidden aria-label="发送">'+I('up')+'</button></form>'
   }
   function screenHero(title,subtitle,cl=''){
     return '<div class="screenHero '+cl+'"><div class="screenAvatar">'+avatar()+'</div><h1>'+title+'</h1><p>'+subtitle+'</p></div>'
@@ -77,14 +78,38 @@
     state='authorize';draw()
   }
   function authorize(){job=true;start=Date.now();state='dial';draw();clearTimeout(timer);timer=setTimeout(()=>{start=Date.now();state='live';draw();timer=setTimeout(()=>{job=false;state='result';draw()},5000)},1300)}
+  let speech=null
   function voice(){
+    if(speech){speech.stop();speech=null;return}
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
     if(!Speech){const note=document.querySelector('#calls .composerHint');if(note)note.textContent='当前浏览器不支持语音输入，请直接打字。';return}
-    const recognition=new Speech();recognition.lang='zh-CN';recognition.interimResults=false;recognition.onresult=e=>{const input=document.getElementById('callDraft');if(input){input.value=Array.from(e.results).map(r=>r[0].transcript).join('');input.focus()}};recognition.start()
+    const recognition=new Speech();speech=recognition;recognition.lang='zh-CN';recognition.interimResults=false;recognition.onresult=e=>{const input=document.getElementById('callDraft');if(input){input.value=Array.from(e.results).map(r=>r[0].transcript).join('');input.focus();draft=input.value;switchMode(true,false)}};recognition.onend=()=>{if(speech===recognition)speech=null};recognition.start()
+  }
+  function switchMode(text,focus=true){
+    const input=document.getElementById('callDraft'),hold=document.getElementById('callHold'),toggle=document.getElementById('callToggle'),sendBtn=document.getElementById('callSend'),extras=document.getElementById('callExtras')
+    if(!input||!hold||!toggle||!sendBtn||!extras)return
+    input.hidden=!text;hold.hidden=text;toggle.innerHTML=text?'<span class="callSound">'+G('sound')+'</span>':G('keyboard');toggle.setAttribute('aria-label',text?'切换语音输入':'切换键盘输入');sendBtn.hidden=!(text&&input.value.trim());extras.hidden=!sendBtn.hidden
+    if(focus&&text)input.focus()
+  }
+  function setupComposer(){
+    const input=document.getElementById('callDraft'),hold=document.getElementById('callHold'),toggle=document.getElementById('callToggle')
+    if(!input||!hold||!toggle)return
+    switchMode(false,false)
+    toggle.onclick=()=>switchMode(input.hidden,true)
+    let held=false,timer
+    const clear=cancel=>{clearTimeout(timer);if(held&&speech){speech[cancel?'abort':'stop']();speech=null}held=false}
+    hold.onpointerdown=e=>{if(e.button!==0)return;hold.setPointerCapture(e.pointerId);timer=setTimeout(()=>{held=true;voice()},300)}
+    hold.onpointerup=()=>clear(false);hold.onlostpointercapture=hold.onpointercancel=()=>clear(true)
+    hold.oncontextmenu=e=>e.preventDefault()
+    input.oninput=()=>{draft=input.value;switchMode(true,false)}
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}}
   }
   dlg.addEventListener('submit',e=>{e.preventDefault();send()})
   dlg.onclick=e=>{const a=e.target.closest('[data-e]')?.dataset.e;if(!a)return;if(a==='authorize')return authorize();if(a==='again')return reset();if(a==='voice')return voice();if(a==='hang'){clearTimeout(timer);job=false;state='result';draw();return}if(a==='exit')return close();if(a==='chat'){state='chat';return draw()}}
   dlg.oninput=e=>{if(e.target.id==='callDraft')draft=e.target.value}
+  dlg.addEventListener('click',e=>{if(e.target.closest('[data-e="camera"]'))document.getElementById('callCapture')?.click()})
+  const oldDraw=draw
+  draw=()=>{oldDraw();if(state==='chat')setupComposer()}
   setInterval(()=>{if(state==='live'&&dlg.open&&start){elapsed=Math.floor((Date.now()-start)/1000);const el=document.getElementById('clock');if(el)el.textContent=clock(elapsed)}},500)
   if(location.search.includes('demo=call')&&typeof account!=='undefined'&&!account.required)callDemo()
 })()
