@@ -21,23 +21,63 @@ function status(r){return {pending:'等待主人回复',proposed:'等待访客�
 function summary(r){return '<section class="panel"><span class="status">'+status(r)+'</span><h1 class="title">'+escapeHtml(r.topic)+'</h1><div class="row"><small>参与人</small><b>'+escapeHtml(model.name)+'、'+escapeHtml(r.guest)+'</b></div><div class="row"><small>预计时长</small><b>'+r.minutes+' 分钟</b></div>'+(r.time?'<p class="times">'+display(r.time)+'</p>':'')+'</section>'}
 function input(label,id,value='',type='text',max=60){return '<label>'+label+'<input required id="'+id+'" type="'+type+'" maxlength="'+max+'" value="'+escapeHtml(value)+'"></label>'}
 function form(fields,submit){return '<form class="panel">'+fields+'<button class="cta">'+submit+'</button></form>'}
+let selectedTime=0,rescheduleId=null
+function bookingRules(){return model.booking||{start:13,end:17,minutes:30,buffer:15}}
+function availableTimes(except=null){
+ const rules=bookingRules(),choices=[]
+ for(let day=0;day<14&&choices.length<6;day++){
+  const date=new Date()
+  date.setDate(date.getDate()+day)
+  if(!date.getDay()||date.getDay()===6)continue
+  let count=0
+  for(let minute=rules.start*60;minute+rules.minutes<=rules.end*60&&count<2;minute+=rules.minutes+rules.buffer){
+   date.setHours(0,minute,0,0)
+   const start=+date
+   if(start<=Date.now())continue
+   const busy=Object.values(model.requests).some(r=>r.id!==except&&['confirmed','proposed'].includes(r.state)&&start<r.time+(r.minutes+rules.buffer)*60000&&start+(rules.minutes+rules.buffer)*60000>r.time)
+   if(!busy){choices.push(start);count++}
+  }
+ }
+ return choices
+}
+function visitorSlots(){
+ const rules=bookingRules()
+ const slots=availableTimes(rescheduleId)
+ const cards=slots.map(time=>button('slot:'+time,'<small>'+new Date(time).toLocaleDateString('zh-CN',{weekday:'short',month:'numeric',day:'numeric'})+'</small><b>'+new Date(time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})+'</b>','slot')).join('')
+ return '<section class="bookingHero"><img src="fluffy.png" alt=""><small>私人预约助手</small><h1>和 '+escapeHtml(model.name)+' 约个时间</h1><p>'+rules.minutes+' 分钟 · 一对一会面</p></section><section class="panel"><h2>选个方便的时间</h2><small>你的当地时间 · '+escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone)+'</small><div class="slotGrid">'+(cards||'近期暂无可选时间')+'</div></section>'+button('assistant','时间都不合适？告诉 banban','soft')+button('message','直接留言','link')
+}
+function ruleFields(){
+ const r=bookingRules()
+ const pick=(name,id,values,current,suffix)=>'<label>'+name+'<select id="'+id+'">'+values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+v+suffix+'</option>').join('')+'</select></label>'
+ return '<h2>工作日可约时段</h2><div class="ruleGrid">'+pick('开始','startHour',Array.from({length:24},(_,i)=>i),r.start,' 点')+pick('结束','endHour',Array.from({length:24},(_,i)=>i+1),r.end,' 点')+pick('每次会面','slotMinutes',[15,20,30,45,60],r.minutes,' 分钟')+pick('会面间隔','slotBuffer',[0,5,10,15,30],r.buffer,' 分钟')+'</div>'
+}
 function render(){
  const name=escapeHtml(model.name),r=model.requests[current]
  let body='',title='',tools=''
  if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
  title='我的 banban';tools=button('settings','联系设置','link')
- body='<section class="pass">'+face(model.name,'约我见面，可以联系我的 banban。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码联系我的 banban')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
+ body='<section class="pass">'+face(model.name,'朋友可以直接选时间，也可以请 banban 帮忙协调。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码联系我的 banban')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
  const entries=Object.values(model.requests).reverse()
- if(entries.length)body+='<h2>收到的请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
+ if(entries.length)body+='<h2>会面与请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
+ }else if(page==='share'){
+ title='分享给朋友'
+ const invitation=shareInvitation()
+ const text=encodeURIComponent([invitation.text,invitation.url].filter(Boolean).join(' '))
+ body='<section class="panel">'+face(model.name,'选择聊天应用，再选择好友发送。')+'</section><div class="shareTargets">'+
+ [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div>'+button('owner','返回我的 banban','link')
+ if(location.protocol==='file:')body+='<small>本地预览分享邀请文字。跨设备联系需要上线访客页面和请求服务。</small>'
  }else if(page==='settings'){
- title='联系设置';body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+'<label>谁能发起请求<select id="policy"><option value="open">获得链接或二维码的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+button('rotate','更换联系二维码','soft')
+ title='联系设置';body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+ruleFields()+'<label>谁能发起请求<select id="policy"><option value="open">获得链接或二维码的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+button('rotate','更换联系二维码','soft')
  }else if(page==='visit'||page==='compose'){
  title='访客视角'
  if(hash.has('visit')&&hash.get('visit')!==model.key)body='<section class="panel">此联系链接在当前设备无效。请向对方索取新的链接。</section>'
  else if(model.policy==='paused')body='<section class="panel">主人已暂停接收新请求。</section>'
- else if(page==='visit')body='<section class="pass">'+face(model.name,'你想找 '+name+' 安排什么？')+'</section>'+button('assistant','让我的 banban 联系')+button('message','直接留言','soft')
+ else if(page==='visit')body=visitorSlots()
  else body=form('<h2>'+channel+'</h2>'+input('你的称呼','guest','小林','text',20)+input('想安排什么？','topic','聊聊产品方案')+'<label>预计时长<select id="duration"><option>30</option><option>15</option><option>60</option></select>分钟</label><label>方便的时间或补充说明<textarea id="availability" maxlength="300">下周二或周四下午方便。</textarea></label>','发送给 '+name+' 的 banban')
+ }else if(page==='book'){
+ title=rescheduleId?'确认改期':'确认会面'
+ body='<section class="bookingHero"><img src="fluffy.png" alt=""><h1>'+display(selectedTime)+'</h1><p>'+bookingRules().minutes+' 分钟 · 和 '+name+' 会面</p></section>'+form(input('怎么称呼你？','bookingGuest',model.requests[rescheduleId]?.guest||'','text',20),'确认这个时间')+button('visit','重新选时间','link')
  }else if(!r)body='<section class="panel">当前设备找不到这件事项，请核对回访链接。</section>'
  else if(page==='invite'||page==='group'){
  title=page==='invite'?'邀请一起参与':'多人事项预览'
@@ -53,7 +93,7 @@ function render(){
  }else{
  title='我的事项';body=summary(r)
  if(r.state==='proposed')body+=button('accept','确认这个时间')+form('<label>其他方便的时间<input required id="alternative" maxlength="160" placeholder="例如：周五下午三点"></label>','建议换个时间')
- if(r.state==='confirmed')body+=button('calendar','加入日程')
+ if(r.state==='confirmed')body+=button('calendar','加入日程')+button('reschedule','换个时间','soft')
  body+=button('returnLink','复制本次回访链接','soft')
  if(!external)body+=button('ownerReply','体验 '+name+' 的私人确认页','soft')
  }
@@ -61,21 +101,31 @@ function render(){
 }
 const go=next=>{page=next;render();scrollTo(0,0)}
 async function copy(value){try{await navigator.clipboard.writeText(value);notice('链接已复制')}catch{notice(value)}}
+function shareInvitation(){
+ const title='和 '+model.name+' 约个时间'
+ if(/^https?:$/.test(location.protocol))return {title,text:'这是我的私人助手。想约时间，可以联系我的 banban。',url:address('visit',model.key)}
+ return {title,text:title+'。把你方便的时段发给我，我让 banban 来安排。'}
+}
 function notice(s){document.querySelector('#notice').textContent=s}
 function update(record,changes){Object.assign(record,changes);persist();render()}
 root.addEventListener('click',async e=>{
  const a=e.target.closest('[data-action]')?.dataset.action;if(!a)return
  model=load()||model
  const r=model.requests[current]
+ if(a==='reschedule'&&r?.state==='confirmed'){rescheduleId=r.id;return go('visit')}
+ if(a.startsWith('slot:')){selectedTime=Number(a.slice(5));return go('book')}
+ if(a==='owner')rescheduleId=null
  if(a==='assistant'||a==='message'){channel=a==='assistant'?'私人 banban 代为转达':'访客留言';return go('compose')}
  if(a.startsWith('open:')){current=a.slice(5);return go('ownerReply')}
  if(a==='accept'&&r?.state==='proposed')return update(r,{state:'confirmed'})
  if(a==='decline')return update(r,{state:'declined',time:null})
  if(a==='returnLink')return copy(requestLink())
  if(a==='share'){
- const url=address('visit',model.key)
- if(navigator.share&&location.protocol!=='file:'){try{await navigator.share({title:model.name+' 的 banban',url});return}catch(error){if(error.name==='AbortError')return}}
- return copy(url)
+ if(navigator.share){
+  try{await navigator.share(shareInvitation());return}
+  catch(error){if(error.name==='AbortError')return}
+ }
+ return go('share')
  }
  if(a==='calendar'&&r?.state==='confirmed'){
  const timestamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')
@@ -90,7 +140,14 @@ root.addEventListener('click',async e=>{
 root.addEventListener('submit',e=>{
  e.preventDefault();model=load()||model
  const field=id=>document.getElementById(id).value.trim(),r=model.requests[current]
- if(page==='settings'){if(!field('ownerName'))return;model.name=field('ownerName');model.policy=field('policy');persist();return go('owner')}
+ if(page==='settings'){if(!field('ownerName'))return;const start=+field('startHour'),end=+field('endHour');if(end<=start)return notice('结束时间需要晚于开始时间');model.booking={start,end,minutes:+field('slotMinutes'),buffer:+field('slotBuffer')};model.name=field('ownerName');model.policy=field('policy');persist();return go('owner')}
+ if(page==='book'){
+  if(!field('bookingGuest'))return
+  if(model.policy==='paused'||(hash.has('visit')&&hash.get('visit')!==model.key)||!availableTimes(rescheduleId).includes(selectedTime)){go('visit');return notice('可约时间有变化，请重新选择')}
+  current=rescheduleId||freshId()
+  model.requests[current]={...model.requests[current],id:current,state:'confirmed',topic:model.requests[current]?.topic||'一对一会面',guest:field('bookingGuest'),minutes:bookingRules().minutes,time:selectedTime,channel:'直接预约'}
+  rescheduleId=null;persist();return go('track')
+ }
  if(page==='compose'){
  if(model.policy==='paused'||(hash.has('visit')&&hash.get('visit')!==model.key))return go('visit')
  if(!field('topic')||!field('guest'))return
