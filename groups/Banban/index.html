@@ -329,7 +329,7 @@ header{padding:10px 8px}
 .founderPair>span,.founderPair img{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:2px solid white;background:#e8effa;color:#42649e}
 .founderPair img{margin-left:-9px;background:#eeedff}
 .newGroupForm .primary{min-height:46px}
-</style><link rel="stylesheet" href="daily.css"><script src="meetings.js"></script><script src="daily.js"></script><script src="chat-help.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+</style><link rel="stylesheet" href="daily.css"><script src="meetings.js"></script><script src="daily.js"></script><script src="chat-help.js"></script><script src="email.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
 
@@ -1132,7 +1132,7 @@ $('hold').onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();begin
 $('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
 }
 window.addEventListener('blur',()=>endSpeech(true))
-function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${currentRoom()?'':act(icon('chat',17,'#7161bd')+t('帮我聊天','Help me chat'),'delegateChat()','chip')}${shotBtn()}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
+function composer(){return `<div class="dock"><div class="tools">${shortcut()}${act(icon('phone',17,'#3475ff')+(currentRoom()?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')}${currentRoom()?'':act(icon('chat',17,'#7161bd')+t('帮我聊天','Help me chat'),'delegateChat()','chip')+emailShortcut()}${shotBtn()}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
 <button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
