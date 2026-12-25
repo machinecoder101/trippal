@@ -41,6 +41,9 @@
 #calls .label{color:var(--m);font-size:14px}
 #calls .info{font-size:14px;padding:12px 3px;overflow-wrap:anywhere}
 #calls .bubble{background:white;padding:11px 15px;border-radius:6px 20px 20px 20px;margin:5px 0 13px;width:fit-content;max-width:92%;overflow-wrap:anywhere}
+#calls .callField{display:grid;gap:6px;padding:12px 0;color:var(--m);font-size:13px}
+#calls .callField+.callField{border-top:1px solid var(--l)}
+#calls .callField input,#calls .callField textarea{border:0;background:#f4f7fc;border-radius:13px;padding:11px 12px;color:#16233b}
 #calls .mine{background:#e0ecff;border-radius:20px 6px 20px 20px;margin-left:auto}
 #calls .right{text-align:right}
 #calls .tag{font-size:12px;color:var(--m);margin:0 5px}
