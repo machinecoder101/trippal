@@ -19,14 +19,14 @@ function saveItems(a){
  const old=$('daily')
  if(old)old.outerHTML=dailyHome()
 }
-function shotBtn(){return act(icon('search',18)+t('截图','Screenshots'),'showShotSearch()','chip extractShot')}
+function shotBtn(){return act(icon('search',18)+t('截图','Screenshots'),'showShotChat()','chip extractShot')}
 function taskRows(all){
  let rows=readDaily().map((v,i)=>({...v,i})).filter(v=>all||!v.done).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||(a.when||'9999').localeCompare(b.when||'9999'))
  return rows.slice(0,all?undefined:2).map(v=>'<div class="taskRow '+(v.done?'checked':'')+'"><button class="toggleTask" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="flipTask('+v.i+','+all+')">'+(v.done?icon('check',15):'')+'</button><button class="taskName" onclick="'+(v.mail?'mailDetail':'editTask')+'('+v.i+')">'+esc(v.name)+(v.mail?'<small>'+esc(mailStatus(v))+'</small>':'')+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</button></div>').join('')
 }
 function dailyHome(){
  let a=readDaily(),n=a.filter(x=>!x.done).length
- return '<section id="daily">'+conversationBrief()+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('搜索截图','Search screenshots')+icon('next',14),'showShotSearch()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
+ return '<section id="daily">'+conversationBrief()+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('问问截图','Ask screenshots')+icon('next',14),'showShotChat()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
 }
 function showInfo(){
  const entries=savedInfo()
@@ -69,13 +69,37 @@ function saveShotArchive(text){
  items.unshift({id:crypto.randomUUID?.()||String(Date.now()),text:clean,time:Date.now()})
  try{localStorage.setItem(shotArchiveKey(),JSON.stringify(items.slice(0,300)))}catch{localStorage.setItem(shotArchiveKey(),JSON.stringify(items.slice(0,80)))}
 }
-function showShotSearch(query=''){
- const items=readShotArchive(),q=query.trim().toLowerCase()
- const rows=items.filter(item=>!q||item.text.toLowerCase().includes(q)).map(item=>'<button class="shotSearchRow" data-shot-id="'+esc(item.id)+'"><small>'+new Date(item.time).toLocaleDateString('zh-CN')+'</small><b>'+esc(item.text.split('\n').find(Boolean)?.slice(0,90)||'截图')+'</b><span>'+esc(item.text.replace(/\s+/g,' ').slice(0,150))+'</span></button>').join('')
- modal(t('搜索截图','Search screenshots'),'<div class="shotSearch"><div class="shotSearchIntro"><img src="fluffy.png" alt=""><div><h2>你的截图，会被 banban 记住</h2><p>搜索聊天、订单、地址和活动信息。</p></div></div><input id="shotSearchInput" type="search" placeholder="搜索截图里的内容" value="'+esc(query)+'" aria-label="搜索截图里的内容"><div class="shotSearchRows">'+(rows||'<p class="hint">'+(q?'没有找到相关截图。':'还没有截图，先添加一张。')+'</p>')+'</div>'+act(t('添加最新截图','Add a screenshot'),'importShot()','primary')+'</div>')
- $('shotSearchInput').oninput=e=>showShotSearch(e.target.value)
- document.querySelectorAll('.shotSearchRow').forEach(row=>row.onclick=()=>{const item=items.find(x=>x.id===row.dataset.shotId);if(item)showExtractedShot(item.text,null)})
+let shotChatMessages=[]
+function shotHistoryRows(query=''){
+ const q=query.trim().toLowerCase(),items=readShotArchive().filter(item=>!q||item.text.toLowerCase().includes(q))
+ return items.map(item=>'<button class="shotChatResult" data-shot-id="'+esc(item.id)+'"><small>'+new Date(item.time).toLocaleDateString('zh-CN')+'</small><b>'+esc(item.text.split('\n').find(Boolean)?.slice(0,90)||'截图')+'</b><span>'+esc(item.text.replace(/\s+/g,' ').slice(0,150))+'</span></button>').join('')
 }
+function renderShotChat(){
+ const rows=shotChatMessages.map(m=>'<div class="shotChatMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<img src="fluffy.png" alt="">':'')+'<div><small>'+t(m.who==='user'?'你':'banban',m.who==='user'?'You':'banban')+'</small><div class="shotChatBubble">'+m.text+'</div></div></div>').join('')
+ modal(t('截图助手','Screenshot assistant'),'<section class="shotChat"><div class="shotChatIntro"><img src="fluffy.png" alt=""><div><h2>'+t('把截图交给 banban','Give screenshots to banban')+'</h2><p>'+t('我会提取待办，也能帮你找回截图里的信息。','I can extract tasks and find information from your screenshots.')+'</p></div></div><div id="shotChatLog" class="shotChatLog">'+(rows||'<div class="shotChatMessage assistant"><img src="fluffy.png" alt=""><div><small>banban</small><div class="shotChatBubble">'+t('你好。你可以让我分析最新截图，或者直接问我之前截图里的内容。','Ask me to analyze your latest screenshot or search anything from your screenshot history.')+'</div></div></div>')+'</div><div class="shotChatQuick"><button type="button" onclick="shotChatQuick(\'analyze\')">'+t('分析最新截图','Analyze latest')+'</button><button type="button" onclick="shotChatQuick(\'search\')">'+t('搜索截图历史','Search history')+'</button><button type="button" onclick="importShot()">'+t('添加一张截图','Add a screenshot')+'</button></div><form id="shotChatForm" class="composer shotChatComposer"><button type="button" class="shotChatMode" aria-label="切换键盘">'+icon('keyboard',24)+'</button><textarea id="shotChatInput" rows="1" autocomplete="off" placeholder="问 banban 截图里的内容…" aria-label="询问截图内容"></textarea><button type="button" aria-label="添加截图" onclick="importShot()">'+icon('camera',21)+'</button><button type="submit" class="send" aria-label="发送">'+icon('up',21)+'</button></form></section>')
+ const form=$('shotChatForm'),input=$('shotChatInput')
+ if(form)form.onsubmit=e=>{e.preventDefault();shotChatSend(input.value)}
+ document.querySelectorAll('.shotChatResult').forEach(row=>row.onclick=()=>{const item=readShotArchive().find(x=>x.id===row.dataset.shotId);if(item)showExtractedShot(item.text,null)})
+}
+function showShotChat(){shotChatMessages=[];renderShotChat()}
+function shotChatQuick(action){
+ if(action==='analyze'){shotChatMessages.push({who:'assistant',text:t('好，我先处理最新截图，把里面需要行动的事情提取出来。','I will process the latest screenshot and extract anything that needs action.')});renderShotChat();setTimeout(()=>{closeSheet();importShot()},0);return}
+ shotChatMessages.push({who:'assistant',text:t('你可以问我“之前截图里的订单号是什么”或“找有地址的截图”，我会从历史记录里找。','Ask “what was the order number in my screenshots?” or “find the screenshot with an address.” I will search your history.')});renderShotChat()
+}
+function shotChatSend(raw){
+ const text=String(raw||'').trim();if(!text)return
+ shotChatMessages.push({who:'user',text:esc(text)})
+ const searchWords=/搜索|找|之前|历史|哪张|哪一个|订单|地址|餐厅|酒店|号码|信息|search|find|history|order|address/i
+ const actionWords=/分析|提取|待办|任务|最新截图|生成|analy[sz]e|extract|task/i
+ if(actionWords.test(text)&&!searchWords.test(text)||/最新截图/.test(text)){
+  shotChatMessages.push({who:'assistant',text:t('我来处理最新截图，并把需要做的事情整理成待办。','I will process the latest screenshot and turn actionable items into tasks.')});renderShotChat();setTimeout(()=>{closeSheet();importShot()},0);return
+ }
+ const query=text.replace(/请|帮我|搜索|找一下|找出|截图里|截图中的|历史截图|信息|search|find/gi,'').trim()
+ const rows=shotHistoryRows(query)
+ shotChatMessages.push({who:'assistant',text:rows?(t('我找到这些截图。点开任意一条，我会继续帮你提取。','I found these screenshots. Open one and I can extract more from it.')+'<div class="shotChatResults">'+rows+'</div>'):t('我没有找到相关截图。你可以换个关键词，或者让我分析最新截图。','I could not find a matching screenshot. Try another keyword or ask me to analyze the latest screenshot.')})
+ renderShotChat()
+}
+function showShotSearch(query=''){showShotChat();if(query)shotChatSend(query)}
 const shotSessions=new Map()
 function latestShotCard(){
  const session=shotSessions.get(dailyKey())
@@ -207,7 +231,8 @@ function showExtractedShot(text,img){
  const actionCopy={task:t('提取时间和下一步，放进首页待办','Extract the date and next action into your homepage'),save:t('把地址、订单号和商品信息保存下来','Keep useful details for later')}
  const actionButton=key=>'<button type="button" class="shotAction '+(key===primary?'recommended ':'')+'" data-shot-action="'+key+'"><b>'+actionLabel[key]+'</b><small>'+actionCopy[key]+'</small></button>'
 
- modal(t('截图想做什么？','What should banban do with this screenshot?'),'<div class="shotDecision"><p>'+t('我识别到了内容，先选择要留下的结果。','I found some content. Choose what you want to keep.')+'</p>'+actionButton('task')+actionButton('save')+'</div><details><summary>'+(img?t('查看原图和识别文字','Source image & text'):t('查看识别文字','Recognized text'))+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details><section class="extractEditor"><small>'+t('识别结果 · 可编辑','Recognized text · Editable')+'</small>'+rows.join('')+'</section><div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div>')
+ const preview=lines.filter(Boolean).slice(0,4).map(x=>'<div>'+esc(x)+'</div>').join('')
+ modal(t('截图对话','Screenshot chat'),'<section class="shotExtractChat"><div class="shotChatMessage assistant"><img src="fluffy.png" alt=""><div><small>banban</small><div class="shotChatBubble">'+t('我看完这张截图了。下面这些内容可能需要你行动或留存：','I read this screenshot. These are the parts that may need action or saving:')+'<div class="shotExtractPreview">'+(preview||t('暂时没有读到清晰文字。','I could not read clear text yet.'))+'</div></div></div></div><div class="shotDecision"><p>'+t('你想让我先做什么？','What should I do first?')+'</p>'+actionButton('task')+actionButton('save')+'</div><details><summary>'+(img?t('查看原图和识别文字','Source image & text'):t('查看识别文字','Recognized text'))+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details><section class="extractEditor"><small>'+t('识别结果 · 可编辑','Recognized text · Editable')+'</small>'+rows.join('')+'</section><div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div></section>')
  if(img)$('sourceShot').append(img)
  if(readDaily().some(x=>!x.done)){
   const attach=document.createElement('button');attach.className='soft';attach.textContent='补充到已有事项'
