@@ -340,6 +340,7 @@ home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
 list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
 shield:'M12 2 21 6V12Q20 19 12 22Q4 19 3 12V6Z M8 12 11 15 16 9',
 user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+globe:'M12 3A9 9 0 1 0 12 21A9 9 0 0 0 12 3ZM3 12H21M12 3C14.2 5.4 15.4 8.5 15.4 12S14.2 18.6 12 21M12 3C9.8 5.4 8.6 8.5 8.6 12S9.8 18.6 12 21',
 phone:'M5 3H8L10 8 7.5 10Q9 14 14 16.5L16 14 21 16V19Q21 22 17 21Q5 19 3 7Q2 3 5 3Z',
 pin:'M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10M15 10A3 3 0 1 1 9 10 3 3 0 1 1 15 10',
 down:'M6 9 12 15 18 9',next:'M9 6 15 12 9 18',close:'M6 6 18 18M6 18 18 6',up:'M12 20V4M5 11 12 4 19 11',
@@ -356,17 +357,16 @@ const act=(label,fn,cls='primary')=>`<button class="${cls}" onclick="${fn}">${la
 const titles=()=>t(['餐厅订位','接机联络','酒店沟通','就医咨询','购物问询','其他需求'],['Dining','Pickup','Hotel','Medical','Shopping','Custom'])
 
 let groups=[[],[]],draft='',nickname=''
-const tasks=()=>groups[+en],lang=()=>t('泰语','Mandarin'),city=()=>t('泰国 · 曼谷','Shanghai, CN')
+const tasks=()=>groups[+en],lang=()=>t('泰语','Mandarin')
 function modal(title,body){$('overlay').innerHTML=`<section class="sheet" role="dialog" aria-modal="true"><div class="between"><h2>${title}</h2><button aria-label="Close" onclick="closeSheet()">${icon('close')}</button></div><div class="stack">${body}</div></section>`;document.body.style.overflow='hidden'}
 function closeSheet(){if(account.required)return account.leave();if(location.hash==='#login'&&$('overlay').className==='accountLayer')history.replaceState(null,'',location.pathname+location.search);account.reset();if(joining){joining.destroy();joining=null}endSpeech(true);$('overlay').className='';$('overlay').innerHTML='';document.body.style.overflow=''}
 document.onkeydown=e=>{if(e.key==='Escape')$('overlay').className==='accountLayer'?account.leave():closeSheet()}
 let timer
 function tip(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
-function scenes(){modal(t('目的地与语言','Destination and language'),act('曼谷 · 中文 → 泰语','change(false)',en?'outline':'primary')+act('Shanghai · English → Mandarin','change(true)',en?'primary':'outline')+`<small>${t('切换后，界面语言、服务地点与通话语言一起变化。','This changes the interface, destination and call language.')}</small>`)}
 function help(){modal(t('紧急联络','Emergency contacts'),`<h3>${t('泰国 · 医疗急救 1669 · 报警 191','Mainland China · Ambulance 120 · Police 110')}</h3><p>${t('请直接用手机拨号，告知对方你的位置。可向身边人出示下方求助语。','Call directly and give your location. Show this message to someone nearby.')}</p><div class="card">${t('กรุณาช่วยโทรเรียกรถพยาบาลให้ฉันด้วย','请帮我打电话叫救护车。')}</div><small>${t('请帮我叫救护车。此处不会自动呼救。','Please call an ambulance. No call has been placed.')}</small>`)}
 function profile(){
 let a=tasks().filter(j=>j.stage>=3),b=a.filter(j=>j.score),n=a.filter(j=>j.stage===3).length
-return `<h1>${t('我的','My account')}</h1><div class="card stack">${act(icon('people',17)+t('在本机保存群聊资料','Save group data here')+' · '+(remember?t('开','On'):t('关','Off')),'resumeSettings()','soft')}${act(t('建群昵称 · ','Host name · ')+esc(hostName()),'editName()','soft')}${act(city()+' · '+t('目的地与语言','Change language')+icon('next',16),'scenes()','soft')}${act(t('购物问询','Shopping assistance'),'startRequest(4)','outline')}${act(t('紧急联络卡','Emergency contacts'),'help()','outline')}</div><div class="card stack"><h2>${t('自行联系记录','Personal follow-up')}</h2><div class="between">${t('自报办妥率','Reported success')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('准备服务满意度','Preparation rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('仅统计你自行记录的结果，共收到 '+b.length+' 条评价。','Self-reported results only. '+b.length+' reviews.')}</small></div><small>${t('刷新后清空评分统计','Reloading resets rating totals')}</small>`
+return `<h1>${t('我的','My account')}</h1><div class="card stack">${act(icon('people',17)+t('在本机保存群聊资料','Save group data here')+' · '+(remember?t('开','On'):t('关','Off')),'resumeSettings()','soft')}${act(t('建群昵称 · ','Host name · ')+esc(hostName()),'editName()','soft')}${act(icon('globe',17)+t('语言设置','Language settings')+icon('next',16),'languageSettings()','soft')}</div><div class="card stack"><h2>${t('自行联系记录','Personal follow-up')}</h2><div class="between">${t('自报办妥率','Reported success')}<b>${a.length?Math.round(n/a.length*100)+'%':'—'} (${n}/${a.length})</b></div><div class="between">${t('准备服务满意度','Preparation rating')}<b>${b.length?(b.reduce((v,j)=>v+j.score,0)/b.length).toFixed(1):'—'} / 5</b></div><small>${t('仅统计你自行记录的结果，共收到 '+b.length+' 条评价。','Self-reported results only. '+b.length+' reviews.')}</small></div><small>${t('刷新后清空评分统计','Reloading resets rating totals')}</small>`
 }
 const hostName=()=>nickname||t('群主','Host')
 function editName(){modal(t('建群昵称','Host name'),field('nickname',t('用于新建的 banban 群','For new groups'),hostName(),14)+act(t('保存','Save'),'saveName()'))}
@@ -507,10 +507,11 @@ $('sentence').dataset.origin=index
 if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
-modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('我的助理头像','My assistant avatar'),'chooseAssistantAvatar()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
+modal(`<div class="brand" aria-label="banban">banban</div>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('我的助理头像','My assistant avatar'),'chooseAssistantAvatar()','bare')+act(icon('globe')+t('语言设置','Language settings'),'languageSettings()','bare')+'</div>')
 $('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
 function stats(){closeSheet();modal('banban',profile())}
+function languageSettings(){modal(t('语言设置','Language settings'),act('中文','change(false)',en?'outline':'primary')+act('English','change(true)',en?'primary':'outline')+`<small>${t('只切换 banban 的界面语言。','Switch banban interface language only.')}</small>`)}
 function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 const avatarOptions=[['panda_head','耳机熊猫'],['duck_reporter','小鸭记者'],['monster_furry','乱毛怪'],['octopus_helper','章鱼助手'],['bunny_detective','兔兔侦探'],['corgi_checklist','柯基清单官'],['koala_orbit','宇宙考拉'],['cat_idea','灵感猫'],['bear_robot','齿轮熊'],['duck_voice','播报小鸭'],['hippo_chat','聊天河马'],['hedgehog_battery','电量刺猬'],['raccoon_device','设备浣熊'],['dinosaur_cloud','云朵小恐龙'],['sheep_reader','阅读绵羊'],['bat_analyst','分析蝙蝠']]
