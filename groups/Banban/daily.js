@@ -19,14 +19,14 @@ function saveItems(a){
  const old=$('daily')
  if(old)old.outerHTML=dailyHome()
 }
-function shotBtn(){return act('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 8V4Q3 3 4 3H8 M16 3H20Q21 3 21 4V8 M21 16V20Q21 21 20 21H16 M8 21H4Q3 21 3 20V16 M3 12H21 M8 8H16 M8 16H14"/></svg>'+t('截图提取','Extract'),'importShot()','chip extractShot')}
+function shotBtn(){return act(icon('search',18)+t('截图','Screenshots'),'showShotSearch()','chip extractShot')}
 function taskRows(all){
  let rows=readDaily().map((v,i)=>({...v,i})).filter(v=>all||!v.done).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||(a.when||'9999').localeCompare(b.when||'9999'))
  return rows.slice(0,all?undefined:2).map(v=>'<div class="taskRow '+(v.done?'checked':'')+'"><button class="toggleTask" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="flipTask('+v.i+','+all+')">'+(v.done?icon('check',15):'')+'</button><button class="taskName" onclick="'+(v.mail?'mailDetail':'editTask')+'('+v.i+')">'+esc(v.name)+(v.mail?'<small>'+esc(mailStatus(v))+'</small>':'')+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</button></div>').join('')
 }
 function dailyHome(){
  let a=readDaily(),n=a.filter(x=>!x.done).length
- return '<section id="daily">'+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('信息收藏','Saved info')+icon('next',14),'showInfo()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
+ return '<section id="daily">'+conversationBrief()+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('搜索截图','Search screenshots')+icon('next',14),'showShotSearch()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
 }
 function showInfo(){
  const entries=savedInfo()
@@ -48,7 +48,7 @@ function taskFields(x){
 }
 function editTask(i){
  const v=readDaily()[i]||{name:'',when:''}
- modal(t('编辑待办','Edit task'),taskFields(v)+'<small>'+t('时间可留空，暂不发送系统通知。','Time optional. No system alerts.')+'</small>'+act(t('保存','Save'),'storeTasks('+i+')')+(i<0?'':act(t('删除待办','Delete'),'deleteTask('+i+')','outline')))
+ modal(t('编辑待办','Edit task'),taskFields(v)+caseHistory(v)+'<small>'+t('时间可留空，暂不发送系统通知。','Time optional. No system alerts.')+'</small>'+act(t('保存','Save'),'storeTasks('+i+')')+(i<0?'':act(t('删除待办','Delete'),'deleteTask('+i+')','outline')))
 }
 function deleteTask(i){let a=readDaily();a.splice(i,1);saveDaily(a);showDaily()}
 function storeTasks(i){
@@ -58,6 +58,23 @@ function storeTasks(i){
  if(i>=0){if(!a[i])return showDaily();Object.assign(a[i],selected[0])}
  else a.unshift(...selected.map(x=>({...x,done:false})))
  saveDaily(a);closeSheet();tip(t('已保存到待办事项','Tasks saved'))
+}
+const shotArchiveKey=()=> 'banban.screenshots.v1.'+(account.signed?'user.'+account.id:'guest')
+function readShotArchive(){
+ try{const items=JSON.parse(localStorage.getItem(shotArchiveKey())||'[]');return Array.isArray(items)?items.filter(x=>x&&typeof x.text==='string'):[]}catch{return []}
+}
+function saveShotArchive(text){
+ const clean=text.trim();if(!clean)return
+ const items=readShotArchive().filter(x=>x.text!==clean)
+ items.unshift({id:crypto.randomUUID?.()||String(Date.now()),text:clean,time:Date.now()})
+ try{localStorage.setItem(shotArchiveKey(),JSON.stringify(items.slice(0,300)))}catch{localStorage.setItem(shotArchiveKey(),JSON.stringify(items.slice(0,80)))}
+}
+function showShotSearch(query=''){
+ const items=readShotArchive(),q=query.trim().toLowerCase()
+ const rows=items.filter(item=>!q||item.text.toLowerCase().includes(q)).map(item=>'<button class="shotSearchRow" data-shot-id="'+esc(item.id)+'"><small>'+new Date(item.time).toLocaleDateString('zh-CN')+'</small><b>'+esc(item.text.split('\n').find(Boolean)?.slice(0,90)||'截图')+'</b><span>'+esc(item.text.replace(/\s+/g,' ').slice(0,150))+'</span></button>').join('')
+ modal(t('搜索截图','Search screenshots'),'<div class="shotSearch"><div class="shotSearchIntro"><img src="fluffy.png" alt=""><div><h2>你的截图，会被 banban 记住</h2><p>搜索聊天、订单、地址和活动信息。</p></div></div><input id="shotSearchInput" type="search" placeholder="搜索截图里的内容" value="'+esc(query)+'" aria-label="搜索截图里的内容"><div class="shotSearchRows">'+(rows||'<p class="hint">'+(q?'没有找到相关截图。':'还没有截图，先添加一张。')+'</p>')+'</div>'+act(t('添加最新截图','Add a screenshot'),'importShot()','primary')+'</div>')
+ $('shotSearchInput').oninput=e=>showShotSearch(e.target.value)
+ document.querySelectorAll('.shotSearchRow').forEach(row=>row.onclick=()=>{const item=items.find(x=>x.id===row.dataset.shotId);if(item)showExtractedShot(item.text,null)})
 }
 const shotSessions=new Map()
 function latestShotCard(){
@@ -177,15 +194,32 @@ async function recognizeShot(f,img,active){
  return text
 }
 function showExtractedShot(text,img){
+ saveShotArchive(text)
  let lines=text.split(/\n|[；。]/).map(x=>x.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff\d])/g,'$1').replace(/(\d)\s+(?=[点时月日分])/g,'$1').trim()).filter(x=>x.length>=3&&!/^\d{1,2}[:：]\d\d$/.test(x)).slice(0,60)
  const rows=(lines.length?lines:['']).map(name=>{
    const category=screenshotCategory(name)
    const isTask=category==='task'
    return '<div class="extractItem"><div class="between"><label class="chooseTask"><input class="keepItem" type="checkbox" '+(category||!name?'checked':'')+'>'+t('保存','Keep')+'</label><select class="itemKind" aria-label="'+t('保存类型','Save as')+'" onchange="toggleExtractionTime(this)"><option value="task" '+(isTask?'selected':'')+'>'+t('待办事项','Task')+'</option><option value="info" '+(!isTask?'selected':'')+'>'+t('信息收藏','Saved info')+'</option></select></div><textarea class="extractText" aria-label="'+t('提取内容','Extracted text')+'">'+esc(name)+'</textarea><input class="todoWhen" type="datetime-local" aria-label="'+t('待办时间','Task time')+'" value="'+parseWhen(name)+'" '+(isTask?'':'hidden')+'></div>'
  })
- modal(t('核对提取结果','Review results'),'<button id="replyFromShot" class="soft">'+icon('chat',17)+t('用这张截图帮我回复','Draft a reply from this screenshot')+'</button><small>'+t(lines.length?'勾选有用的内容，可修改文字与分类。':'未识别到清晰文字，可换图或手动填写。','Select what to keep and review the text and category.')+'</small><details><summary>'+(img?t('查看原图和识别文字','Source image & text'):t('查看识别文字','Recognized text'))+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details>'+rows.join('')+'<div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div>')
+ const hasTask=lines.some(x=>screenshotCategory(x)==='task'||parseWhen(x))
+ const primary=hasTask?'task':'save'
+ const actionLabel={task:t('生成待办','Create a task'),save:t('保存起来','Save for later')}
+ const actionCopy={task:t('提取时间和下一步，放进首页待办','Extract the date and next action into your homepage'),save:t('把地址、订单号和商品信息保存下来','Keep useful details for later')}
+ const actionButton=key=>'<button type="button" class="shotAction '+(key===primary?'recommended ':'')+'" data-shot-action="'+key+'"><b>'+actionLabel[key]+'</b><small>'+actionCopy[key]+'</small></button>'
+
+ modal(t('截图想做什么？','What should banban do with this screenshot?'),'<div class="shotDecision"><p>'+t('我识别到了内容，先选择要留下的结果。','I found some content. Choose what you want to keep.')+'</p>'+actionButton('task')+actionButton('save')+'</div><details><summary>'+(img?t('查看原图和识别文字','Source image & text'):t('查看识别文字','Recognized text'))+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details><section class="extractEditor"><small>'+t('识别结果 · 可编辑','Recognized text · Editable')+'</small>'+rows.join('')+'</section><div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div>')
  if(img)$('sourceShot').append(img)
- $('replyFromShot').onclick=()=>openChatHelp(text,1)
+ if(readDaily().some(x=>!x.done)){
+  const attach=document.createElement('button');attach.className='soft';attach.textContent='补充到已有事项'
+  attach.onclick=()=>{const lines=[...document.querySelectorAll('.extractItem')].filter(row=>row.querySelector('.keepItem').checked).map(row=>row.querySelector('.extractText').value.trim()).filter(Boolean);if(lines.length)attachMaterial('截图',lines.join('\n'));else tip('请先勾选内容')}
+  $('sourceShot').before(attach)
+ }
+ document.querySelectorAll('[data-shot-action]').forEach(button=>button.onclick=()=>{
+  const action=button.dataset.shotAction
+  document.querySelectorAll('.keepItem').forEach(input=>input.checked=true)
+  document.querySelectorAll('.itemKind').forEach(select=>{select.value=action==='task'?'task':'info';toggleExtractionTime(select)})
+  saveExtraction()
+ })
 }
 function toggleExtractionTime(select){
  select.closest('.extractItem').querySelector('.todoWhen').hidden=select.value!=='task'
@@ -221,4 +255,19 @@ function parseWhen(s){
  else if(/后天|明天|明早|明晚|tomorrow/i.test(s))d.setDate(d.getDate()+(/后天/.test(s)?2:1))
  else if(!/今天|今晚|今早|today/i.test(s))return ''
  d.setHours(h,min,0,0);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+
+function caseHistory(item){
+ return (item?.materials||[]).map(m=>'<div class="chatQuote"><small>'+esc(m.source)+'</small><p>'+esc(m.text)+'</p></div>').join('')
+}
+function attachMaterial(source,text){
+ const tasks=readDaily()
+ const choices=tasks.map((task,i)=>task.done?'':'<option value="'+i+'">'+esc(task.name)+'</option>').join('')
+ if(!choices)return tip(t('先在首页创建一条待办','Create a task first'))
+ modal(t('补充到已有事项','Attach to a task'),'<div class="chatQuote"><small>'+esc(source)+'</small><p>'+esc(text)+'</p></div><label>选择事项<select id="attachTarget">'+choices+'</select></label><button class="primary" id="attachConfirm">保存到这条事项</button>')
+ $('attachConfirm').onclick=()=>{
+  const i=+$('attachTarget').value,current=readDaily()
+  if(!current[i]||JSON.stringify(current[i])!==JSON.stringify(tasks[i]))return tip('事项有变动，请重新选择')
+  current[i].materials??=[];current[i].materials.push({source,text,time:Date.now()});saveDaily(current);closeSheet();tip('已补充到同一条事项')
+ }
 }

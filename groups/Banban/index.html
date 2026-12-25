@@ -329,7 +329,7 @@ header{padding:10px 8px}
 .founderPair>span,.founderPair img{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:2px solid white;background:#e8effa;color:#42649e}
 .founderPair img{margin-left:-9px;background:#eeedff}
 .newGroupForm .primary{min-height:46px}
-</style><link rel="stylesheet" href="daily.css"><script src="meetings.js"></script><script src="daily.js"></script><script src="chat-help.js"></script><script src="email.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+</style><link rel="stylesheet" href="daily.css"><script src="meetings.js"></script><script src="daily.js"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
 
@@ -390,9 +390,9 @@ const unseen=g=>dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)
 const badge=n=>n?'<span class="readMark">'+(n>99?'99+':n)+'</span>':''
 function shortcut(){
 let g=currentRoom()
-if(!g)return act(icon('people',17)+t('banban 群','Groups'),'groupList()','crewStart row')
+if(!g)return act(icon('people',17)+t('会话','Chats'),'groupList()','crewStart row')
 let i=rooms().indexOf(g)
-return '<div class="fastGroup"><button class="fastName" onpointerdown="holdSwitch(event)" onclick="if(!$(&quot;overlay&quot;).innerHTML)groupList()" oncontextmenu="event.preventDefault();groupPicker()" title="'+esc(g.name)+'">'+mosaic(g,0)+'<b>'+t('banban 群','Groups')+'</b>'+badge(unseen(g))+'</button>'+btn('down','groupPicker()',t('切换 banban 群','Switch groups'),'switchGroup')+'</div>'
+return '<div class="fastGroup"><button class="fastName" onpointerdown="holdSwitch(event)" onclick="if(!$(&quot;overlay&quot;).innerHTML)groupList()" oncontextmenu="event.preventDefault();groupPicker()" title="'+esc(g.name)+'">'+mosaic(g,0)+'<b>'+t('会话','Chats')+'</b>'+badge(unseen(g))+'</button>'+btn('down','groupPicker()',t('切换 banban 群','Switch groups'),'switchGroup')+'</div>'
 }
 function holdSwitch(e){
 if(e.button!==0)return
@@ -419,7 +419,7 @@ dms.push({time:b.messages.at(-1)?.time||0,line:act(portrait(g,j)+'<b>'+esc(name)
 })
 return act(mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g)),'enterGroup('+i+')','roomLink bare')
 })
-return '<div class="between"><small>'+t('我的 banban 群','My groups')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+act(icon('plus',18)+t('创建 banban 群','Create group'),'closeSheet();createGroup()','bare')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
+return '<div class="between"><small>'+t('我的 banban 群','My groups')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
 }
 function privateHome(){
 closeSheet();group=null;direct=null;listing=false;render()
@@ -507,17 +507,34 @@ $('sentence').dataset.origin=index
 if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
-modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
+modal(`<button class="brand" aria-label="${t('banban · 目的地与语言','banban · Destination and language')}" onclick="closeSheet();scenes()">banban${icon('down',15)}</button>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('我的助理头像','My assistant avatar'),'chooseAssistantAvatar()','bare')+act(icon('user')+t('个人设置与评价','Profile and ratings'),'stats()','bare')+'</div>')
 $('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
 function stats(){closeSheet();modal('banban',profile())}
 function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
-const avatar=()=>`<svg class="mascot" aria-hidden="true" viewBox="0 0 110 110"><use href="#bird"/></svg>`
+const avatarOptions=[['blue','banban'],['lilac','小云'],['cat','小猫'],['dog','小狗'],['frog','小蛙'],['bunny','小兔'],['fox','小狐'],['bear','小熊']]
+const assistantAvatarKey='banban.assistant.avatar'
+const customAssistantAvatarKey='banban.assistant.avatar.custom'
+const assistantAvatar=()=>localStorage.getItem(assistantAvatarKey)||'blue'
+const assistantAvatarSource=()=>localStorage.getItem(customAssistantAvatarKey)||('avatars/'+assistantAvatar()+'.png')
+const avatar=()=>'<img class="mascot" src="'+assistantAvatarSource()+'" alt="banban">'
+function chooseAssistantAvatar(){
+ const selected=assistantAvatar()
+ const custom=localStorage.getItem(customAssistantAvatarKey)
+ modal(t('我的助理头像','My assistant avatar'),'<div class="avatarIntro"><img src="'+(custom||('avatars/'+selected+'.png'))+'" alt=""><div><h2>选一个你喜欢的 banban</h2><p>它会出现在首页、群聊和朋友扫码看到的页面。</p></div></div><div class="assistantAvatarGrid">'+avatarOptions.map(([id,label])=>'<button class="'+(!custom&&id===selected?'selected':'')+'" data-avatar="'+id+'"><img src="avatars/'+id+'.png" alt="'+label+'"><small>'+label+'</small></button>').join('')+'</div><label class="customAvatarUpload">上传自己的图片<input id="customAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><small>以后可以随时更换，记忆和会话不会受影响。</small>')
+ document.querySelectorAll('[data-avatar]').forEach(button=>button.onclick=()=>{localStorage.removeItem(customAssistantAvatarKey);localStorage.setItem(assistantAvatarKey,button.dataset.avatar);closeSheet();render()})
+ document.getElementById('customAvatarFile').onchange=async event=>{const file=event.target.files[0];if(file)await setCustomAssistantAvatar(file)}
+}
+async function setCustomAssistantAvatar(file){
+ if(file.size>8*1024*1024)return tip('图片不能超过 8 MB。')
+ const url=URL.createObjectURL(file),image=new Image();image.src=url
+ try{await image.decode();const size=320,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d'),scale=Math.max(size/image.naturalWidth,size/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);localStorage.setItem(customAssistantAvatarKey,canvas.toDataURL('image/webp',.82));localStorage.removeItem(assistantAvatarKey);closeSheet();render();tip('已换成你的助理头像')}catch{tip('图片读取失败，请换一张图片。')}finally{URL.revokeObjectURL(url)}
+}
 let batch=0
 function welcome(){
-const items=batch?[3,4,5]:[0,1,2]
-return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是 banban','Hi, I’m banban')}</h1><p>${t('今天有什么交给我？','How can I help today?')}</p>${dailyHome()}<div class="suggestions">${items.map(i=>act(icon(['food','car','bed','med','bag','plus'][i],19,['#ff873c','#397aff','#9365ef','#ef577b','#3574ec','#11a282'][i])+(prompts()[i]||t('从截图里提取待办','Find to-dos in a screenshot')),i===5?'importShot()':`startRequest(${i})`,'suggest')).join('')}</div>${act(icon('refresh',16)+t('换一换','More ideas'),'batch=1-batch;render()','bare shuffle')}</div></main>`
+return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('嗨，我是 banban','Hi, I’m banban')}</h1><p>${t('今天有什么交给我？','How can I help today?')}</p>${dailyHome()}<div class="suggestions"><a class="suggest" href="card.html">${icon('share',18)}${t('把我的 banban 分享给朋友','Share my banban')}</a>${act(icon('list',18)+t('交代一件要跟进的事','Add a follow-up'),'editTask(-1)','suggest')}</div></div></main>`
+
 }
 paths.people='M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M17 13q5 1 4 7'
 const circles=[[],[]]
@@ -562,7 +579,7 @@ return '<span class="mosaic '+(g.people.length>=4?'crowd':'')+'">'+avatar()+g.pe
 function groupList(){direct=null;
 closeSheet()
 if(!group){groupSearch='';listScroll=0}
-group=null;listing=true;render()
+group=null;listing=true;render();loadVisitors()
 }
 function relativeDay(time){
 if(!Number.isFinite(time)||!time)return ''
@@ -583,16 +600,18 @@ let media=event?.photo&&g.photos?.find(p=>p.id===event.photo)
 return g.people[i]+' · '+(event?.photo?(media?(isClip(media)?t('[视频]','[Video]'):t('[图片]','[Photo]')):t('[已删除]','[Removed]')):x)
 }
 function roomRows(){
-if(!rooms().length)return `<div class="firstGroup">${avatar()}<h2>${t('和谁一起建个群？','Who’s in your group?')}</h2><p>${t('家人、朋友、同事都可以。每个群都有 banban，随时 @banban 一起做安排。','Every group includes banban. Mention @banban to plan together.')}</p>${act(icon('plus',18)+t('创建 banban 群','Create a group'),'createGroup()','primary')}</div>`
+if(!rooms().length&&!visitorNotes.length)return '<div class="firstGroup">'+avatar()+'<h2>'+t('还没有会话','No conversations yet')+'</h2><p>'+t('分享你的 banban 接待朋友，也可以先建一个群。','Share your banban or start a group.')+'</p><a href="card.html">'+t('分享我的 banban','Share my banban')+'</a></div>'
 let rows=rooms().map((g,i)=>({g,i,time:g.chat.at(-1)?.[2]||g.created||0})).filter(({g})=>[g.name,botName(),groupKind(g),...g.people].some(x=>x.toLowerCase().includes(groupSearch.toLowerCase().trim()))).sort((a,b)=>b.time-a.time||b.i-a.i)
-return rows.map(({g,i,time})=>{
+const groupEntries=rows.map(({g,i,time})=>{
 let unread=dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
-return act(mosaic(g,unread)+'<span class="roomDetails"><span><b>'+esc(g.name)+'</b><span class="amount">('+(g.people.length+1)+')</span><time>'+relativeDay(time)+'</time></span><span class="snippet">'+groupKind(g)+' · '+esc(recent(g))+'</span></span>','enterGroup('+i+')','roomRow')
-}).join('')||'<center class="muted" style="margin:40px">'+t('没有匹配的群或成员','No group or member found')+'</center>'
+return {time,html:act(mosaic(g,unread)+'<span class="roomDetails"><span><b>'+esc(g.name)+'</b><span class="amount">('+(g.people.length+1)+')</span><time>'+relativeDay(time)+'</time></span><span class="snippet">'+groupKind(g)+' · '+esc(recent(g))+'</span></span>','enterGroup('+i+')','roomRow')}
+})
+const results=[...groupEntries,...visitorEntries()].sort((a,b)=>b.time-a.time).map(row=>row.html).join('')||'<center class="muted" style="margin:40px">'+t('没有匹配的会话','No group or member found')+'</center>'
+return results
 }
 function listPage(){
-return `<section class="inbox"><div class="roomsWrap"><header>${btn('back','listing=false;render()',t('返回','Back'))}<h1>${t('banban 群','banban groups')}</h1>${act(icon('plus',17)+t('建群','New'),'createGroup()','bare create')}</header>
-${rooms().length?`<label class="roomSearch">${icon('search',18)}<input type="search" value="${esc(groupSearch)}" placeholder="${t('搜索群聊或成员','Find a group or member')}" oninput="groupSearch=this.value;listScroll=0;$('roomRows').innerHTML=roomRows()"></label>`:''}
+return `<section class="inbox"><div class="roomsWrap"><header>${btn('back','listing=false;render()',t('返回','Back'))}<h1>${t('会话','Chats')}</h1>${act(icon('plus',17)+t('建群','New'),'createGroup()','bare create')}</header>
+${(rooms().length||visitorNotes.length)?`<label class="roomSearch">${icon('search',18)}<input type="search" value="${esc(groupSearch)}" placeholder="${t('搜索访客、群聊或成员','Find a group or member')}" oninput="groupSearch=this.value;listScroll=0;$('roomRows').innerHTML=roomRows()"></label>`:''}
 <div id="roomRows" onscroll="listScroll=this.scrollTop">${roomRows()}</div><footer>${remember?t('群聊资料保存在本机 · 刷新后需重新连接','Text saved locally · Reconnect after reload'):t('刷新将清空记录，可在个人设置中开启本机保存','Save group data in Settings to keep it on reload')}</footer></div></section>`
 }
 paths.share='M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2'
@@ -1135,7 +1154,8 @@ window.addEventListener('blur',()=>endSpeech(true))
 function composer(){
 const room=currentRoom()
 const call=act(icon('phone',17,'#3475ff')+(room?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')
-const tools=room?call+shotBtn():shotBtn()+emailShortcut()+act(icon('chat',17,'#7161bd')+t('帮我聊天','Help me chat'),'delegateChat()','chip')+call
+const receive=act(icon('phone',17,'#5e6fd0')+t('帮我接电话','Answer calls'),'receiveCall()','chip')
+const tools=room?receive+call+shotBtn():shotBtn()+receive+call+emailShortcut()
 return `<div class="dock"><div class="tools">${shortcut()}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
@@ -1195,6 +1215,7 @@ return b?'<div class="actions">'+b+'</div>':''
 }
 function startRequest(i){if(!en&&i<3)return callDemo([0,2,1][i]);discardFocus();submitText(prompts()[i],i)}
 function phone(){if(!en)return callDemo();return oldPhone()}
+function receiveCall(){callDemo(5)}
 function oldPhone(){if(focusTask?.step==='confirm')return prepareNumber();if(!draft.trim()&&focusTask?.step==='choose')return more();if(draft.trim())return submitText();consumeInput();say(t('代拨暂不可用。我可以整理通话要点，供你自行拨号。你想联系谁、问什么？','Assisted calling is unavailable. I can prepare a brief for your call. Who do you need to reach and why?'),'choose')}
 function replyTime(h=7){submitText(t('今晚 '+(h+12)+':00',h+' PM tonight'))}
 function submitText(msg=draft,idx){
@@ -1689,7 +1710,7 @@ try{
 if(!first&&!localStorage.getItem(resumeKey())){remember=false;return}
 let data={time:Date.now(),en,nickname,lastRoom,pinned,listing,section,direct,room:rooms().indexOf(group),
 circles:circles.map(arr=>arr.map(g=>({
-state:{name:g.name,kind:g.kind,created:g.created,people:g.people,p:g.p,plans:g.plans,bills:g.bills,photos:[],chat:g.chat.map(([i,x,time,q,e])=>[i,e?.photo?t('[媒体未保存]','[Media unavailable]'):x,time,q,e?.voice||e?.photo?null:e])},
+state:{name:g.name,visitorSource:g.visitorSource,kind:g.kind,created:g.created,people:g.people,p:g.p,plans:g.plans,bills:g.bills,photos:[],chat:g.chat.map(([i,x,time,q,e])=>[i,e?.photo?t('[媒体未保存]','[Media unavailable]'):x,time,q,e?.voice||e?.photo?null:e])},
 me:dmSelf(g),read:readCounts.get(g),messages:[...mail(g)].map(([key,b])=>[key,{unread:b.unread,draft:{},messages:b.messages.map(m=>({body:m.body||t('[媒体未保存]','[Media unavailable]'),from:m.from,time:m.time}))}])
 })))}
 localStorage.setItem(resumeKey(),JSON.stringify(data))
@@ -1724,5 +1745,6 @@ clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveSession(),300)
 window.addEventListener('pagehide',()=>saveSession())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSession()})
 account.init()
+loadVisitors()
 previewMeetingGroup()
 </script><link rel="stylesheet" href="calls.css"><script src="calls.js"></script></html>

@@ -6,19 +6,21 @@ let model=load()||{name:'Tim',key:freshId(),policy:'open',requests:{}}
 const persist=()=>localStorage.setItem(storageKey,JSON.stringify(model))
 persist()
 const hash=new URLSearchParams(location.hash.slice(1))
-let liveSession=null
+let liveSession=null,liveSlots=[],guestReady=false
 const live=hash.get('live')
 const external=!!live||hash.has('visit')||hash.has('request')
-let page=live||hash.has('visit')?'visit':hash.has('request')?'track':'owner'
+let page=live||hash.has('visit')?'visit':hash.has('request')?'track':location.hash==='#manage'?'manage':'owner'
 let current=hash.get('request'),channel='留言'
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const button=(action,title,style='cta')=>'<button class="'+style+'" data-action="'+action+'">'+title+'</button>'
 const address=(param,value)=>location.href.split('#')[0]+'#'+param+'='+encodeURIComponent(value)
 const requestLink=()=>address('request',current)
+const shareUrl=()=>liveSession?.visit||address('visit',model.key)
 const localTime=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16)
 const display=ms=>new Date(ms).toLocaleString('zh-CN',{month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})
-function qr(){const q=qrcode(0,'M');q.addData(liveSession?.visit||address('visit',model.key));q.make();return q.createSvgTag(4,16)}
-function face(name,description){return '<div class="face"><img src="fluffy.png" alt=""><h1>'+escapeHtml(name)+' 的 banban</h1><small>'+description+'</small></div>'}
+function qr(){const q=qrcode(0,'M');q.addData(shareUrl());q.make();return q.createSvgTag(4,16)}
+const assistantAvatarSource=()=>localStorage.getItem('banban.assistant.avatar.custom')||('avatars/'+(localStorage.getItem('banban.assistant.avatar')||'blue')+'.png')
+function face(name,description){return '<div class="face"><img src="'+assistantAvatarSource()+'" alt=""><h1>'+escapeHtml(name)+' 的 banban</h1><small>'+description+'</small></div>'}
 function status(r){return {pending:'等待主人回复',proposed:'等待访客确认',confirmed:'双方已确认',declined:'已婉拒'}[r.state]}
 function summary(r){return '<section class="panel"><span class="status">'+status(r)+'</span><h1 class="title">'+escapeHtml(r.topic)+'</h1><div class="row"><small>参与人</small><b>'+escapeHtml(model.name)+'、'+escapeHtml(r.guest)+'</b></div><div class="row"><small>预计时长</small><b>'+r.minutes+' 分钟</b></div>'+(r.time?'<p class="times">'+display(r.time)+'</p>':'')+'</section>'}
 function input(label,id,value='',type='text',max=60){return '<label>'+label+'<input required id="'+id+'" type="'+type+'" maxlength="'+max+'" value="'+escapeHtml(value)+'"></label>'}
@@ -26,6 +28,7 @@ function form(fields,submit){return '<form class="panel">'+fields+'<button class
 let selectedTime=0,rescheduleId=null
 function bookingRules(){return model.booking||{start:13,end:17,minutes:30,buffer:15}}
 function availableTimes(except=null){
+ if(live)return liveSlots
  const rules=bookingRules(),choices=[]
  for(let day=0;day<14&&choices.length<6;day++){
   const date=new Date()
@@ -46,84 +49,101 @@ function visitorSlots(){
  const rules=bookingRules()
  const slots=availableTimes(rescheduleId)
  const cards=slots.map(time=>button('slot:'+time,'<small>'+new Date(time).toLocaleDateString('zh-CN',{weekday:'short',month:'numeric',day:'numeric'})+'</small><b>'+new Date(time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})+'</b>','slot')).join('')
- return '<section class="bookingHero"><img src="fluffy.png" alt=""><small>私人预约助手</small><h1>和 '+escapeHtml(model.name)+' 约个时间</h1><p>'+rules.minutes+' 分钟 · 一对一会面</p></section><section class="panel"><h2>选个方便的时间</h2><small>你的当地时间 · '+escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone)+'</small><div class="slotGrid">'+(cards||'近期暂无可选时间')+'</div></section>'+button('assistant','时间都不合适？告诉 banban','soft')+button('message','直接留言','link')
+ return '<section class="bookingHero"><img src="'+assistantAvatarSource()+'" alt=""><small>私人预约助手</small><h1>和 '+escapeHtml(model.name)+' 约个时间</h1><p>'+rules.minutes+' 分钟 · 一对一会面</p></section><section class="panel"><h2>选个方便的时间</h2><small>你的当地时间 · '+escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone)+'</small><div class="slotGrid">'+(cards||'近期暂无可选时间')+'</div></section>'+button('assistant','时间都不合适？告诉 banban','soft')+button('message','直接留言','link')
 }
 function ruleFields(){
  const r=bookingRules()
  const pick=(name,id,values,current,suffix)=>'<label>'+name+'<select id="'+id+'">'+values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+v+suffix+'</option>').join('')+'</select></label>'
  return '<h2>工作日可约时段</h2><div class="ruleGrid">'+pick('开始','startHour',Array.from({length:24},(_,i)=>i),r.start,' 点')+pick('结束','endHour',Array.from({length:24},(_,i)=>i+1),r.end,' 点')+pick('每次会面','slotMinutes',[15,20,30,45,60],r.minutes,' 分钟')+pick('会面间隔','slotBuffer',[0,5,10,15,30],r.buffer,' 分钟')+'</div>'
 }
-const threadKey=()=> 'banban.visitor.thread.'+(live||model.key)
-function readThread(){return JSON.parse(sessionStorage.getItem(threadKey())||'[]')}
+const visitorKey='banban.case.'+(live||model.key)
+const caseId=hash.get('case')||localStorage.getItem(visitorKey)||freshId()
+localStorage.setItem(visitorKey,caseId)
+const threadKey=()=>visitorKey+'.'+caseId
+const guestKey=threadKey()+'.guest'
+function readThread(){return JSON.parse(localStorage.getItem(threadKey())||'[]')}
 function appendTurn(who,text,action=''){
  const turns=readThread()
  turns.push({who,text,action})
- sessionStorage.setItem(threadKey(),JSON.stringify(turns))
+ localStorage.setItem(threadKey(),JSON.stringify(turns))
 }
 function visitorConversation(){
  const name=escapeHtml(model.name),turns=readThread()
- const messages=turns.map((turn,index)=>'<div class="talkBubble '+(turn.who==='guest'?'mine':'')+'">'+escapeHtml(turn.text)+(index===turns.length-1&&turn.action==='slots'?button('times','看可约时间','talkAction'):index===turns.length-1&&turn.action==='relay'?button('relay','确认转达','talkAction'):'')+'</div>').join('')
- return '<section class="visitorTalk"><div class="talkIdentity"><img src="fluffy.png" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+(!turns.length?'<div class="talkChoices">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>':'')+'<form id="visitorInput"><input id="visitorWords" required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off"><button aria-label="发送消息">↑</button></form></div></section>'
+ const messages=turns.map((turn,index)=>'<div class="talkBubble '+(turn.who==='guest'?'mine':'')+'">'+escapeHtml(turn.text)+(index===turns.length-1&&(turn.action==='slots'||(turn.action?.startsWith('owner:')&&turn.text.includes('请在这里选择')))?button('times','看可约时间','talkAction'):index===turns.length-1&&turn.action==='relay'?button('relay','确认转达','talkAction'):'')+'</div>').join('')
+ return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+(!turns.length?'<div class="talkChoices">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>':'')+'<form id="visitorInput"><button type="button" class="voiceInput" aria-label="按住说话">🎙</button><input id="visitorWords" required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off"><button type="button" class="moreInput" aria-label="更多">＋</button><button class="sendInput" aria-label="发送消息">↑</button></form></div></section>'
 }
-function visitorSays(words){
+async function visitorSays(words){
  if(!words)return
  const previous=readThread().at(-1)
  appendTurn('guest',words)
+ if(previous?.action==='name'){
+  localStorage.setItem(guestKey,words.slice(0,20))
+  return sendRelay(previous.note,previous.event)
+ }
+ const explicit=/^(请转达|请告诉|帮我转达|请帮我转达)/.test(words)
+ if(explicit)return startRelay(words)
  if(words==='帮我捎句话')appendTurn('assistant','好，你想告诉 '+model.name+' 什么？可以在消息里留下你的称呼。','note')
- else if(!live&&previous?.action!=='note'&&/约|见面|喝咖啡|碰面|方便的时间/.test(words))appendTurn('assistant','我可以帮你看看 '+model.name+' 开放的时段。如果时间不合适，也可以留下你的安排。','slots')
+ else if(model.auto!==false&&!(model.ask??'报价、合同').split(/[、,，]/).some(k=>k.trim()&&words.includes(k.trim()))&&previous?.action!=='note'&&/约|见面|喝咖啡|碰面|方便的时间/.test(words))appendTurn('assistant','我可以帮你看看 '+model.name+' 开放的时段。如果时间不合适，也可以留下你的安排。','slots')
  else if(/^(你好|嗨|hi|hello)[！!.。 ]*$/i.test(words))appendTurn('assistant','你好呀。你可以跟我说想约的时间，或者让我给 '+model.name+' 带句话。')
+ else if(previous?.action==='note')return startRelay(words)
  else appendTurn('assistant','要把你刚才这句话原样留给 '+model.name+' 吗？','relay')
  render()
  document.querySelector('.talkBottom')?.scrollIntoView({block:'nearest'})
 }
-function ownerBrief(){
- const today=new Date().toDateString()
- const notes=(liveSession?liveSession.notes:(model.notes||[])).filter(n=>new Date(n.time).toDateString()===today)
- const groups=new Map()
- for(const note of notes){
-  const sentences=note.text.split(/(?<=[。！？!?；;])|\n/).map(s=>s.trim()).filter(Boolean)
-  const lead=sentences.find(s=>/确认|审批|决定|能否|可否|是否|可以吗|请问|[?？]/.test(s))||sentences.find(s=>/合作|项目|报价|预约|周[一二三四五六日]|发票|合同|方案|截止/.test(s))||sentences[0]||note.text
-  const category=note.reply?'已回复':/确认|审批|决定|能否|是否|请问|[?？]/.test(lead)?'等你答复':/见面|约|周[一二三四五六日].*方便/.test(lead)?'约见意向':/合作|项目|报价/.test(lead)?'合作线索':'信息更新'
-  if(!groups.has(category))groups.set(category,[])
-  groups.get(category).push({note,lead})
+async function startRelay(note){
+ const event=freshId(),guest=localStorage.getItem(guestKey)||note.match(/(?:我是|我叫)([^，。！,\s]{1,8})/)?.[1]
+ if(!guest){
+  const turns=readThread();turns.push({who:'assistant',text:'我怎么向 '+model.name+' 称呼你？',action:'name',note,event})
+  localStorage.setItem(threadKey(),JSON.stringify(turns));return render()
  }
- const sections=['等你答复','约见意向','合作线索','信息更新','已回复'].filter(key=>groups.has(key)).map(key=>{
-  const entries=groups.get(key)
-  return '<h3>'+key+' <small>'+entries.length+'</small></h3>'+entries.map(({note,lead})=>'<details class="digestItem"><summary>'+escapeHtml(lead)+'</summary><small>'+display(note.time)+' · 访客原话</small><p>'+escapeHtml(note.text)+'</p>'+(note.reply?'<p>你的回复 · '+escapeHtml(note.reply)+'</p>':liveSession?button('locate:'+note.id,'去回复','link'):'')+'</details>').join('')
- }).join('')
- return '<section class="panel brief"><small>'+new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'</small><h2>今日简报</h2><p>'+(notes.length?'收到 '+notes.length+' 条转达'+(liveSession?'，其中 '+notes.filter(n=>!n.reply).length+' 条尚未回复':''):'今天还没有访客转达留言。')+'</p>'+sections+'</section>'
+ localStorage.setItem(guestKey,guest);return sendRelay(note,event)
+}
+async function sendRelay(text,event){
+ const guest=localStorage.getItem(guestKey)
+ try{
+  if(live)await mailbox(live,{id:caseId,guest,text,event})
+  else{
+   model=load()||model;model.notes??=[]
+   let note=model.notes.find(n=>n.id===caseId)
+   if(!note){note={id:caseId,guest,history:[]};model.notes.unshift(note)}
+   note.history.push({who:'guest',text,time:Date.now(),event});Object.assign(note,{time:Date.now(),text,done:false,reply:''});persist()
+  }
+  appendTurn('assistant','已转达给 '+model.name+'。本人的回复会出现在这里。','sent:'+event)
+  render()
+ }catch{notice('暂时无法转达，请检查连接后再试。')}
 }
 function render(){
  const name=escapeHtml(model.name),r=model.requests[current]
  let body='',title='',tools=''
  if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
- title='我的 banban';tools=liveSession?'':button('settings','联系设置','link')
+ title='我的 banban';tools=button('manage','管理我的 banban','link')
  body='<section class="pass">'+face(model.name,'把我分享给朋友，他们就能来和我聊。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码和我的 banban 聊天')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
- body=ownerBrief()+body
- if(liveSession)body+=button('refreshInbox','刷新收件箱','soft')+liveSession.notes.map(n=>'<section class="panel"><small>访客留言</small><p>'+escapeHtml(n.text)+'</p>'+(n.reply?'<small>已回复 · '+escapeHtml(n.reply)+'</small>':'<label>回复给朋友<input maxlength="500" id="reply-'+n.id+'"></label>'+button('answer:'+n.id,'发送回复'))+'</section>').join('')
- if(model.notes?.length)body+='<h2>访客留言</h2>'+model.notes.map(note=>'<section class="panel"><small>'+display(note.time)+'</small><p>'+escapeHtml(note.text)+'</p></section>').join('')
+ body+='<a class="soft" href="index.html#guest">回首页处理来访</a>'
  const entries=Object.values(model.requests).reverse()
  if(entries.length)body+='<h2>会面与请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
  }else if(page==='share'){
  title='分享给朋友'
  const invitation=shareInvitation()
  const text=encodeURIComponent([invitation.text,invitation.url].filter(Boolean).join(' '))
- body='<section class="panel">'+face(model.name,'选择聊天应用，再选择好友发送。')+'</section><div class="shareTargets">'+
- [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div>'+button('owner','返回我的 banban','link')
+ body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'这是我的私人 AI 助理，扫码就能直接聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">扫码和 '+escapeHtml(model.name)+' 的 banban 聊天</div>'+qr()+'<small>二维码长期有效，除非你主动更换</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存二维码','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
+ [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div></section>'+button('owner','返回我的 banban','link')
  if(location.protocol==='file:')body+='<small>本地预览分享邀请文字。跨设备联系需要上线访客页面和请求服务。</small>'
- }else if(page==='settings'){
- title='联系设置';body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+ruleFields()+'<label>谁能发起请求<select id="policy"><option value="open">获得链接或二维码的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+button('rotate','更换联系二维码','soft')
+ }else if(page==='manage'&&!external){
+ title='管理我的 banban';body=memoryPage()
+ }else if(page==='settings'&&!external){
+ title='接待与预约';tools=button('manage','返回管理','link');body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+'<label>访客想约时间时<select id="directBook"><option value="yes">直接提供可约时段</option><option value="no" '+(model.auto===false?'selected':'')+'>先问我</option></select></label><label>这些话题先问我<input id="askFirst" maxlength="100" value="'+escapeHtml(model.ask??'报价、合同')+'" placeholder="用顿号分隔"></label>'+ruleFields()+'<label>谁能发起请求<select id="policy"><option value="open">获得链接或二维码的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+(liveSession?'':button('rotate','更换联系二维码','soft'))
  }else if(page==='visit'||page==='times'||page==='compose'){
  title='访客视角'
- if(hash.has('visit')&&hash.get('visit')!==model.key)body='<section class="panel">此联系链接在当前设备无效。请向对方索取新的链接。</section>'
+ if(live&&!guestReady)body='<section class="panel">正在连接私人助理…</section>'
+ else if(hash.has('visit')&&hash.get('visit')!==model.key)body='<section class="panel">此联系链接在当前设备无效。请向对方索取新的链接。</section>'
  else if(model.policy==='paused')body='<section class="panel">主人已暂停接收新请求。</section>'
- else if(page==='visit'){title='和 banban 聊聊';body=visitorConversation()}
+ else if(page==='visit'){title='和 banban 聊聊';body=visitorConversation()+(live&&readThread().length?button('keepThread','保存私人回访链接','link'):'')}
  else if(page==='times')body=visitorSlots()
  else body=form('<h2>'+channel+'</h2>'+input('你的称呼','guest','小林','text',20)+input('想安排什么？','topic','聊聊产品方案')+'<label>预计时长<select id="duration"><option>30</option><option>15</option><option>60</option></select>分钟</label><label>方便的时间或补充说明<textarea id="availability" maxlength="300">下周二或周四下午方便。</textarea></label>','发送给 '+name+' 的 banban')
  }else if(page==='book'){
  title=rescheduleId?'确认改期':'确认会面'
- body='<section class="bookingHero"><img src="fluffy.png" alt=""><h1>'+display(selectedTime)+'</h1><p>'+bookingRules().minutes+' 分钟 · 和 '+name+' 会面</p></section>'+form(input('怎么称呼你？','bookingGuest',model.requests[rescheduleId]?.guest||'','text',20),'确认这个时间')+button('times','重新选时间','link')
+ body='<section class="bookingHero"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+display(selectedTime)+'</h1><p>'+bookingRules().minutes+' 分钟 · 和 '+name+' 会面</p></section>'+form(input('怎么称呼你？','bookingGuest',model.requests[rescheduleId]?.guest||'','text',20),'确认这个时间')+button('times','重新选时间','link')
  }else if(!r)body='<section class="panel">当前设备找不到这件事项，请核对回访链接。</section>'
  else if(page==='invite'||page==='group'){
  title=page==='invite'?'邀请一起参与':'多人事项预览'
@@ -143,21 +163,76 @@ function render(){
  body+=button('returnLink','复制本次回访链接','soft')
  if(!external)body+=button('ownerReply','体验 '+name+' 的私人确认页','soft')
  }
- root.innerHTML='<header>'+(live||liveSession?'<span class="brand">banban</span>':'<a href="index.html#guest">‹ banban</a>')+'<strong>'+escapeHtml(title)+'</strong>'+tools+'</header>'+body+'<p id="notice" role="status"></p><p class="quiet">'+(live||liveSession?'同 Wi-Fi 体验 · 消息保留到服务重启':'本机交互原型 · 使用示例资料')+'</p>'
+ root.innerHTML='<header>'+(live||liveSession?'<span class="brand">banban</span>':'<a href="index.html#guest">‹ banban</a>')+'<strong>'+escapeHtml(title)+'</strong>'+tools+'</header>'+body+'<p id="notice" role="status"></p><p class="quiet">'+(live||liveSession?'同 Wi-Fi 体验':'本机交互原型 · 使用示例资料')+'</p>'
 }
+let memoryDraft='',memorySource='',editingMemory='',memoryQuery='',managePrompt=''
+const memoryPrefix='banban.owner-memory.v1.'
+function memories(){
+ return Object.keys(localStorage).filter(k=>k.startsWith(memoryPrefix)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.updated-a.updated)
+}
+function memoryRows(){
+ const rows=memories().filter(m=>(m.text+' '+m.source).toLowerCase().includes(memoryQuery.toLowerCase()))
+ return rows.map(m=>'<details class="memoryRow"><summary><small>'+escapeHtml(m.source||'我的交代')+'</small><strong>'+escapeHtml(m.text.split('\n').find(Boolean)?.slice(0,70)||'记忆')+'</strong></summary><p>'+escapeHtml(m.text)+'</p><div>'+button('memoryEdit:'+m.id,'编辑','link')+button('memoryRemove:'+m.id,'忘记这条','link')+'</div></details>').join('')||'<p class="hint">'+(memoryQuery?'没有找到相关记忆。':'记下第一条交代后，会收在这里。')+'</p>'
+}
+function memoryPage(){
+ const count=memories().length
+ const rows=memories().slice(0,4).map(m=>'<div class="manageBubble mine">'+escapeHtml(m.text)+'</div>').join('')
+ const prompt=managePrompt?'<div class="manageBubble">好呀。'+escapeHtml(managePrompt)+'</div>':''
+ return '<section class="manageChat"><div class="manageHero"><img src="'+assistantAvatarSource()+'" alt=""><h1>管理我的 banban</h1><p>把你的偏好、时间和常用说法告诉我，我会一直记住。</p></div><div class="manageLog" role="log"><div class="manageBubble">你好，我可以帮你管理自己的长期记忆。你可以直接告诉我想让我记住的事。</div>'+rows+prompt+'</div><div class="manageComposer"><div class="manageQuick">'+button('manageTime','设定我的时间','quick')+button('managePhrase','设定常用语','quick')+button('memoryFile','导入资料','quick')+'</div><form id="memoryForm"><input hidden id="memoryFile" type="file" accept=".txt,.md,.markdown,.csv"><button type="button" class="voiceInput" aria-label="按住说话">🎙</button><textarea id="memoryText" required placeholder="和我的 banban 说句话…">'+escapeHtml(memoryDraft)+'</textarea><button type="button" class="moreInput" aria-label="更多">＋</button><button class="sendInput" aria-label="发送">↑</button></form><small>你的内容仅自己可见 · 已记住 '+count+' 条</small></div></section>'
+}
+root.addEventListener('input',e=>{
+ if(e.target.id==='memoryText')memoryDraft=e.target.value
+ if(e.target.id==='memorySearch'){memoryQuery=e.target.value;document.getElementById('memoryRows').innerHTML=memoryRows()}
+})
+root.addEventListener('change',async e=>{
+ if(e.target.id!=='memoryFile'||external)return
+ const file=e.target.files[0]
+ if(!file)return
+ if(!/\.(txt|md|markdown|csv)$/i.test(file.name)||file.size>512*1024)return notice('请选择 512 KB 以内的文本文件。')
+ try{
+  const text=(await file.text()).trim()
+  if(!text)return notice('文件里没有文字。')
+  if(page!=='manage')return
+  if(memoryDraft.trim()&&!confirm('用文件内容替换当前草稿？'))return
+  memoryDraft=text;memorySource=file.name;editingMemory='';render()
+ }catch{notice('无法读取文件，可以直接粘贴文字。')}
+})
 const go=next=>{page=next;render();scrollTo(0,0)}
 async function copy(value){try{await navigator.clipboard.writeText(value);notice('链接已复制')}catch{notice(value)}}
 function shareInvitation(){
  const title='和 '+model.name+' 的 banban 聊聊'
- if(/^https?:$/.test(location.protocol))return {title,text:'这是我的私人助理，打开就能和它聊天。',url:liveSession?.visit||address('visit',model.key)}
- return {title,text:title+'。把你方便的时段发给我，我让 banban 来安排。'}
+ return {title,text:/^https?:$/.test(location.protocol)?'这是我的私人助理，打开就能和它聊天。':title+'。扫码或打开链接，就能和我的 banban 聊天。',url:shareUrl()}
 }
 function notice(s){document.querySelector('#notice').textContent=s}
+let voiceRecognition=null
+function startVoice(targetId){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!Speech)return notice('当前浏览器暂不支持语音输入')
+ voiceRecognition=new Speech();voiceRecognition.lang='zh-CN';voiceRecognition.interimResults=true
+ voiceRecognition.onresult=e=>{const text=Array.from(e.results).map(r=>r[0].transcript).join('');const field=document.getElementById(targetId);if(field){field.value=text;field.dispatchEvent(new Event('input',{bubbles:true}))}}
+ voiceRecognition.onerror=()=>notice('没有听清，请再试一次')
+ voiceRecognition.start()
+}
+function stopVoice(){if(voiceRecognition){voiceRecognition.stop();voiceRecognition=null}}
 function update(record,changes){Object.assign(record,changes);persist();render()}
+root.addEventListener('pointerdown',e=>{if(e.target.closest('.voiceInput'))startVoice(page==='manage'?'memoryText':'visitorWords')})
+root.addEventListener('pointerup',e=>{if(e.target.closest('.voiceInput'))stopVoice()})
 root.addEventListener('click',async e=>{
  const a=e.target.closest('[data-action]')?.dataset.action;if(!a)return
  model=load()||model
  const r=model.requests[current]
+ if(page==='manage'&&!external){
+  if(a==='memoryFile')return document.getElementById('memoryFile').click()
+  if(a==='manageTime'){managePrompt='请告诉我你通常什么时候方便处理事情，例如工作日 9 点到 18 点。';memoryDraft='我的常用时间是：';render();return}
+  if(a==='managePhrase'){managePrompt='请告诉我你希望我经常使用的表达方式，例如“先简短回复，再给出下一步”。';memoryDraft='我的常用语是：';render();return}
+  if(a.startsWith('memoryEdit:')||a.startsWith('memoryRemove:')){
+   const id=a.split(':')[1],m=memories().find(row=>row.id===id)
+   if(!m)return render()
+   if(a.startsWith('memoryEdit:')){editingMemory=id;memoryDraft=m.text;memorySource=m.source;render();return document.getElementById('memoryText').focus()}
+   if(confirm('让 banban 忘记这条记忆？')){localStorage.removeItem(memoryPrefix+id);if(editingMemory===id){editingMemory='';memoryDraft='';memorySource=''}render()}
+   return
+  }
+ }
  if(a==='visit'&&liveSession&&page==='owner'){window.open(liveSession.visit,'_blank','noopener');return}
  if(a.startsWith('locate:')){document.getElementById('reply-'+a.slice(7))?.focus();return}
  if(a==='refreshInbox')return loadLiveOwner()
@@ -169,36 +244,32 @@ root.addEventListener('click',async e=>{
  }
  if(['chatBook','chatNote','relay','times'].includes(a)){
   if(model.policy==='paused'||(hash.has('visit')&&hash.get('visit')!==model.key))return go('visit')
-  if(a==='times')return go('times')
+  if(a==='times'){if(live)await syncVisitor();return go('times')}
   if(a!=='relay')return visitorSays(a==='chatBook'?'想约个时间':'帮我捎句话')
   const turns=readThread()
   if(turns.at(-1)?.action!=='relay')return
   const note=turns.at(-2).text
-  if(live){
-   const id=turns.at(-1).id||freshId()
-   turns.at(-1).id=id;sessionStorage.setItem(threadKey(),JSON.stringify(turns))
-   try{await mailbox(live,{id,text:note})}catch{return notice('转达失败，请检查连接后重试。')}
-   appendTurn('assistant','已转达给 Tim。他的回复会出现在这里。','sent:'+id);return render()
-  }
-  model.notes=[{text:note,time:Date.now()},...(model.notes||[])];persist()
-  appendTurn('assistant','这句话已放进 '+model.name+' 的访客留言。')
-  return render()
+  return startRelay(note)
  }
  if(a==='reschedule'&&r?.state==='confirmed'){rescheduleId=r.id;return go('times')}
  if(a.startsWith('slot:')){selectedTime=Number(a.slice(5));return go('book')}
  if(a==='owner')rescheduleId=null
+ if(live&&(a==='assistant'||a==='message')){appendTurn('assistant','告诉我你的安排，我可以替你转达。','note');return go('visit')}
  if(a==='assistant'||a==='message'){channel=a==='assistant'?'私人 banban 代为转达':'访客留言';return go('compose')}
  if(a.startsWith('open:')){current=a.slice(5);return go('ownerReply')}
  if(a==='accept'&&r?.state==='proposed')return update(r,{state:'confirmed'})
  if(a==='decline')return update(r,{state:'declined',time:null})
+ if(a==='keepThread')return copy(location.href.split('#')[0]+'#live='+encodeURIComponent(live)+'&case='+caseId)
  if(a==='returnLink')return copy(requestLink())
- if(a==='share'){
- if(navigator.share){
-  try{await navigator.share(shareInvitation());return}
-  catch(error){if(error.name==='AbortError')return}
+ if(a==='share')return go('share')
+ if(a==='shareNow'){
+  if(navigator.share){
+   try{await navigator.share(shareInvitation());return}
+   catch(error){if(error.name==='AbortError')return}
+  }
+  return copy(shareUrl())
  }
- return go('share')
- }
+ if(a==='copyShare')return copy(shareUrl())
  if(a==='calendar'&&r?.state==='confirmed'){
  const timestamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')
  const title=r.topic.replace(/\\/g,'\\\\').replace(/[;,]/g,c=>'\\'+c).replace(/[\r\n]+/g,' ')
@@ -207,19 +278,32 @@ root.addEventListener('click',async e=>{
  }
  if(a==='download'){const link=document.createElement('a');const url=URL.createObjectURL(new Blob([qr()],{type:'image/svg+xml'}));link.href=url;link.download='banban 联系二维码.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return}
  if(a==='rotate'){if(confirm('更换后，之前的联系链接和二维码会失效。继续吗？')){model.key=freshId();persist();go('owner')}return}
- if(['owner','settings','visit','track','ownerReply','invite'].includes(a))go(a)
+ if(['owner','manage','settings','visit','track','ownerReply','invite'].includes(a))go(a)
 })
-root.addEventListener('submit',e=>{
+root.addEventListener('submit',async e=>{
  e.preventDefault();model=load()||model
  const field=id=>document.getElementById(id).value.trim(),r=model.requests[current]
+ if(page==='manage'&&e.target.id==='memoryForm'&&!external){
+  const text=field('memoryText')
+  if(!text)return
+  const id=editingMemory||freshId()
+  try{localStorage.setItem(memoryPrefix+id,JSON.stringify({id,text,source:memorySource,updated:Date.now()}))}catch{return notice('本机存储空间不足，请缩短内容或删除旧资料。')}
+  memoryDraft='';editingMemory='';memorySource='';memoryQuery='';managePrompt='';render();notice('已记入长期记忆');return
+ }
  if(page==='visit'&&e.target.id==='visitorInput'){
   if(model.policy==='paused'||(hash.has('visit')&&hash.get('visit')!==model.key))return render()
   return visitorSays(field('visitorWords'))
  }
- if(page==='settings'){if(!field('ownerName'))return;const start=+field('startHour'),end=+field('endHour');if(end<=start)return notice('结束时间需要晚于开始时间');model.booking={start,end,minutes:+field('slotMinutes'),buffer:+field('slotBuffer')};model.name=field('ownerName');model.policy=field('policy');persist();return go('owner')}
+ if(page==='settings'){if(!field('ownerName'))return;const start=+field('startHour'),end=+field('endHour');if(end<=start)return notice('结束时间需要晚于开始时间');model.booking={start,end,minutes:+field('slotMinutes'),buffer:+field('slotBuffer')};model.name=field('ownerName');model.policy=field('policy');model.auto=field('directBook')==='yes';model.ask=field('askFirst')
+ if(liveSession){try{const {name,policy,auto,ask,booking}=model;const r=await fetch('/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,policy,auto,ask,booking})});if(!r.ok)throw Error()}catch{return notice('保存失败，请重试')}}
+ persist();return go('manage')}
  if(page==='book'){
   if(!field('bookingGuest'))return
   if(model.policy==='paused'||(hash.has('visit')&&hash.get('visit')!==model.key)||!availableTimes(rescheduleId).includes(selectedTime)){go('visit');return notice('可约时间有变化，请重新选择')}
+  if(live){
+   try{await mailbox(live,{id:caseId,guest:field('bookingGuest'),slot:selectedTime,text:'确认会面',event:freshId()})}catch{await syncVisitor();go('times');return notice('时段可能已变动，请重新选择')}
+   localStorage.setItem(guestKey,field('bookingGuest'));appendTurn('assistant','已约定 '+display(selectedTime)+'，会面已记入主人的会话。');return go('visit')
+  }
   current=rescheduleId||freshId()
   model.requests[current]={...model.requests[current],id:current,state:'confirmed',topic:model.requests[current]?.topic||'一对一会面',guest:field('bookingGuest'),minutes:bookingRules().minutes,time:selectedTime,channel:'直接预约'}
   rescheduleId=null;persist();return go('track')
@@ -243,22 +327,23 @@ async function mailbox(key,data){
  if(!result.ok)throw Error('Mailbox unavailable')
 }
 async function loadLiveOwner(){
- try{const response=await fetch('/session');if(!response.ok)return;const session=await response.json();if(session.visit){liveSession=session;if(model.name!=='Tim'){model.name='Tim';persist()}render()}}catch{}
+ try{const response=await fetch('/session');if(!response.ok)return;const session=await response.json();if(session.visit){liveSession=session;Object.assign(model,session.profile||{});persist();render()}}catch{}
 }
-async function checkReplies(){
- if(document.hidden||page!=='visit')return
- for(const turn of readThread().filter(t=>t.action?.startsWith('sent:'))){
-  const id=turn.action.slice(5)
-  if(readThread().some(t=>t.action==='received:'+id))continue
-  try{const response=await fetch('/mailbox?invite='+encodeURIComponent(live)+'&thread='+encodeURIComponent(id));if(!response.ok)continue
-   const data=await response.json()
-   if(data.reply&&!readThread().some(t=>t.action==='received:'+id)){
-    appendTurn('assistant','Tim 回复：'+data.reply,'received:'+id)
-    if(document.getElementById('visitorWords')?.value)continue
-    render()
-   }
-  }catch{}
+async function syncVisitor(){
+ const res=await fetch('/mailbox?invite='+encodeURIComponent(live)+'&thread='+encodeURIComponent(caseId))
+ if(!res.ok)throw Error('Invite unavailable')
+ const data=await res.json()
+ Object.assign(model,data.profile);persist();liveSlots=data.slots||[]
+ const turns=readThread()
+ for(const m of data.history||[]){
+  if(m.who==='owner'&&!turns.some(t=>t.action==='owner:'+m.time))turns.push({who:'assistant',text:model.name+' 回复：'+m.text,action:'owner:'+m.time})
+  else if(m.who==='guest'&&hash.has('case')&&!turns.some(t=>t.who==='guest'&&t.text===m.text))turns.push({who:'guest',text:m.text})
  }
+ const changed=turns.length!==readThread().length
+ localStorage.setItem(threadKey(),JSON.stringify(turns))
+ if(!guestReady||changed){guestReady=true;if(page==='visit'){const draft=document.getElementById('visitorWords')?.value;render();if(draft&&document.getElementById('visitorWords')){document.getElementById('visitorWords').value=draft;document.getElementById('visitorWords').focus()}}}
 }
-if(live){checkReplies();setInterval(checkReplies,1800)}
-else if(!external&&location.hostname==='127.0.0.1')loadLiveOwner()
+if(live){
+ syncVisitor().catch(()=>notice('无法连接，请核对邀请或稍后刷新。'))
+ setInterval(()=>{if(!document.hidden&&page==='visit')syncVisitor().catch(()=>{})},2500)
+}else if(!external&&location.hostname==='127.0.0.1')loadLiveOwner()

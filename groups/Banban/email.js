@@ -9,12 +9,12 @@ function mailStatus(item){
 }
 function openEmail(){
  modal(t('处理邮件','Email'),`<div class="chatHelp"><div class="chatHero"><img src="fluffy.png" alt=""><h3>${t('哪封邮件需要我跟进？','Which email needs a follow-up?')}</h3></div>
- ${act(t('粘贴一封邮件','Paste an email'),'prepareMail(false)','primary')}
+ ${act(t('粘贴邮件开始跟进','Paste an email'),'prepareMail(false)','primary')}
  ${act(t('试用退款邮件','Try a refund email'),'prepareMail(true)','soft')}
- ${act(t('连接邮箱','Connect inbox'),'mailConnection()','outline')}</div>`)
+ </div>`)
 }
 function mailConnection(){
- modal(t('连接邮箱','Connect inbox'),'<p>'+t('当前原型支持粘贴邮件。自动接收转发和同步回信需要接入邮箱服务。','Paste email in this prototype. Forwarding and reply sync require an email provider connection.')+'</p>'+act(t('粘贴一封邮件','Paste an email'),'prepareMail(false)'))
+ modal(t('连接邮箱','Connect inbox'),'<p>'+t('当前原型支持粘贴邮件。自动接收转发和同步回信需要接入邮箱服务。','Paste email in this prototype. Forwarding and reply sync require an email provider connection.')+'</p>'+act(t('粘贴邮件开始跟进','Paste an email'),'prepareMail(false)'))
 }
 function prepareMail(sample){
  const title=sample?t('退款进度','Refund status'):''
@@ -31,7 +31,9 @@ function prepareMail(sample){
  <label>${t('要我跟进什么？','What should I follow up on?')}<textarea id="mailGoal" required rows="2">${esc(goal)}</textarea></label>
  <label>${t('跟进时间','Follow up at')}<input id="mailWhen" required type="datetime-local" value="${date}"></label>
  <small>${t('邮件和提醒保存在本机，到期可在首页查看。','Saved on this device. Check the homepage for due items.')}</small>
+ ${readDaily().some(x=>!x.done)?'<button type="button" class="soft" id="attachEmail">补充到已有事项</button>':''}
  <button class="primary">${t('加入首页待办','Add to tasks')}</button></form>`)
+ if($('attachEmail'))$('attachEmail').onclick=()=>{const text=$('mailOriginal').value.trim();if(text)attachMaterial('邮件',text);else tip('请填写邮件原文')}
  $('mailForm').onsubmit=e=>{
   e.preventDefault()
   const name=$('mailTitle').value.trim(),original=$('mailOriginal').value.trim(),goal=$('mailGoal').value.trim()
@@ -44,7 +46,7 @@ function mailDetail(index){
  const tasks=readDaily(),item=tasks[index]
  if(!item?.mail)return showDaily()
  modal(esc(item.name),`<div class="chatHelp"><div class="replyAdvice"><b>${mailStatus(item)}</b><p>${esc(item.goal)}</p><small>${esc(item.when.replace('T',' '))}</small></div>
- <details><summary>${t('邮件原文','Original email')}</summary><p>${esc(item.original)}</p></details>
+ ${caseHistory(item)}<details><summary>${t('邮件原文','Original email')}</summary><p>${esc(item.original)}</p></details>
  ${item.reply?'<div class="chatQuote"><small>'+t('最新回信','Latest reply')+'</small><p>'+esc(item.reply)+'</p></div>':''}
  ${item.done?'':`<label for="mailReply">${t('补充最新回信','Add a reply')}</label><textarea id="mailReply" rows="2"></textarea>
  ${item.sample?act(t('填入示例回信','Use sample reply'),"document.getElementById('mailReply').value=this.dataset.reply",'bare'):''}

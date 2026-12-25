@@ -111,7 +111,7 @@ function draw(){
  (v.s==='fail'?sub('下一步')+panel(line(0,'现在重试','模拟第二次接通','phone','retry')+line(1,'换一家餐厅','查看其他联系对象','search','home')):'')+
  sub('通话详情')+panel(row('模拟时长',v.elapsed)+row('本次费用','¥0.00')+(v.msg.length?'<div class="info">'+v.msg.map(esc).join('<br>')+'</div>':''))+
  (book?B('copy','复制预约信息，分享给朋友','line blue'):'')+'<div class="hint" id="copied"></div>'
- foot=go('exit','完成，返回首页')+hint(B('home','再体验一次','link'));break}
+ foot=(typeof readDaily==='function'&&readDaily().some(x=>!x.done)?B('attachResult','补充到已有事项','pill'):'')+go('exit','完成，返回首页')+hint(B('home','再体验一次','link'));break}
  }
  dlg.innerHTML='<article><nav>'+B(back,I(back==='exit'?'down':'back'),'ic')+'<strong>'+title+'</strong><span class="status">'+tag+'</span></nav><main class="'+(state==='confirm'?'compact':'')+'">'+body+'</main><div class="foot">'+foot+'</div></article>'
  if(state==='live'&&messages.length&&!mode)dlg.querySelector('main').scrollTop=9999
@@ -150,6 +150,7 @@ function action(k){
  case 'none':return finish('stop','已停止联系，没有确认预约。')
  case 'a':case 'b':d.time=k==='a'?'19:30':'20:00';return confirmSeat()
  case 'direct':case 'trans':case 'give':mode=k==='direct'?'本人直接通话':k==='trans'?'双向翻译中':'';return jump(stage===2?'decision':'live')
+ case 'attachResult':dlg.close();return attachMaterial('电话 · 模拟结果',record.name+' · '+record.txt)
  case 'send':if(!draftMsg.trim())return;if(!mode&&/不订了|停止任务|取消预约|结束通话/.test(draftMsg))return action('hang');messages.push((mode?'本人模拟发言 · ':'banban 已收到 · ')+draftMsg.trim());draftMsg='';return draw()
  case 'copy':navigator.clipboard.writeText('【模拟预约】'+(record.id===4?'暹罗小馆':record.name)+' · '+record.summary+' · '+record.who).then(()=>$('copied').textContent='已复制模拟预约信息').catch(()=>$('copied').textContent='请手动复制上面的信息');return
  default:jump(k)

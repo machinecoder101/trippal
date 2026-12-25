@@ -132,7 +132,9 @@ function delegationStatus(job){
  ${finished?'<div class="chatQuote"><small>'+t('示例客服回复','Sample support reply')+'</small><p>'+t('黑色 M 码有货，今天可以发货，周五送达暂时无法保证。','In stock. Ships today, but Friday delivery is not guaranteed.')+'</p></div>':''}
  ${!sample?'<p>'+t('此网页尚未接入。可在原网页查看指定的聊天对象。','This site is not connected yet. Open the original page to find the conversation.')+'</p><a target="_blank" rel="noopener noreferrer" href="'+esc(job.page)+'">'+t('打开指定网页','Open webpage')+'</a>':''}
  ${sample&&!finished?'<button id="progressDemo" class="primary">'+(job.stage==='waiting'?t('查看示例答复','View sample reply'):job.auto?t('预览代发','Preview sending'):t('确认这句并模拟发送','Approve and simulate sending'))+'</button>':''}
+ ${readDaily().some(x=>!x.done)?'<button class="soft" id="attachWeb">补充到已有事项</button>':''}
  <button id="endDelegate" class="outline">${finished?t('收起并结束','Close task'):t('撤回授权并结束','Revoke and end task')}</button></div>`)
+ if($('attachWeb'))$('attachWeb').onclick=()=>attachMaterial('网页聊天 · 演示',finished?'黑色 M 码有货，今天可以发货，周五送达暂时无法保证。':job.goal+' · '+status)
  if($('progressDemo'))$('progressDemo').onclick=()=>{job.stage=job.stage==='waiting'?'done':'waiting';delegationStatus(job)}
  $('endDelegate').onclick=()=>{delegatedChats.delete(dailyKey());refreshLatestShot();closeSheet()}
 }
