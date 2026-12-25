@@ -17,7 +17,7 @@
   window.callDemo=()=>{if(!job&&state==='result'&&!badge.hidden)return open();if(!job)reset();open()}
   badge.onclick=open
   dlg.oncancel=e=>{e.preventDefault();close()}
-  function summary(){return '我明白了。我要用这个号码 <b>'+esc(phone||'你提供的号码')+'</b> 联系对方，帮你完成：<br>'+esc(goal||'把事情说明白并拿到明确答复')+'<br><small>我会先说明自己是 AI 助理。遇到付款、费用或需要你决定的事情，我会暂停并问你。</small>'}
+  function summary(){return '<div class="summaryRow"><span>目标号码</span><b>'+esc(phone)+'</b></div><div class="summaryRow"><span>要完成的事</span><b>'+esc(goal)+'</b></div><small>我会先说明自己是 AI 助理。遇到付款、费用或需要你决定的事情，我会暂停并问你。</small>'}
   function chatBody(){
    const rows=messages.map(m=>'<div class="tag '+(m.who==='user'?'right':'')+'">'+(m.who==='user'?'你':'banban')+'</div><div class="bubble '+(m.who==='user'?'mine':'')+'">'+m.text+'</div>').join('')
    return '<div class="callChat">'+rows+'</div>'
@@ -26,12 +26,12 @@
    let title='帮我打电话',body='',foot='',back='exit'
    if(state==='chat'){
     if(!messages.length)append('assistant','你好。把目标电话号码和你想完成的事情告诉我，我会先帮你整理。比如：<br>“<b>+1 415 555 0188</b>，帮我问客服订单什么时候送到。”')
-    body=hero('把这件事交给 banban','你说清楚，banban 负责沟通。')+chatBody()+panel('<form id="callChatForm" class="callComposer"><textarea id="callDraft" rows="2" maxlength="300" placeholder="输入电话号码和你想让 banban 完成的事…">'+esc(draft)+'</textarea><button class="send" aria-label="发送">'+I('up')+'</button></form>')
-    foot=hint('电话号码和目标确认后，才会请求授权。')
+    body=hero('把这件事交给 banban','你说清楚，banban 负责沟通。')+chatBody()+panel('<form id="callChatForm" class="callComposer"><textarea id="callDraft" rows="2" maxlength="300" placeholder="继续告诉 banban 号码或要完成的事…">'+esc(draft)+'</textarea><button class="send" aria-label="发送">'+I('up')+'</button></form>')
+    foot=hint('号码和任务都确认后，才会请求授权。')
    }else if(state==='authorize'){
     title='确认并授权';back='chat'
-    body=hero('banban 已经整理好了','确认一次，电话就会马上开始。')+panel('<div class="bubble">'+summary()+'</div>')
-    foot=hint('授权只针对这一次电话。')+B('authorize','授权 banban 打电话','cta')
+    body=hero('banban 已经整理好了','确认一次，电话就会马上开始。')+panel('<div class="bubble">我会按下面的内容替你沟通。<div class="summary">'+summary()+'</div></div>')
+    foot=hint('授权只针对这一次电话，点击后立即启动。')+B('authorize','授权并开始通话','cta')
    }else if(state==='dial'){
     title='正在连接';back='exit'
     body='<div class="dial">'+hero('正在联系对方','banban 正在拨号…')+panel('<div class="info"><b>'+esc(phone)+'</b><br>'+esc(goal)+'</div>')+'</div>'
@@ -54,11 +54,15 @@
    const match=text.match(/(?:\+?\d[\d ()-]{6,}\d)/)
    if(match)phone=match[0].trim()
    const currentGoal=text.replace(phone,'').replace(/[，,。.!！?？]/g,' ').replace(/^(帮我|请|麻烦帮我|打电话给)/,'').trim()
+   if(currentGoal)goal=goal?goal+'；'+currentGoal:currentGoal
    if(!phone){
-    if(currentGoal)goal=goal?goal+'；'+currentGoal:currentGoal
-    append('assistant','为了保护你，我还需要目标电话号码。把号码和要说的事情一起发给我就好。');state='chat';draw();return
+    append('assistant',goal?'我记下了这件事。为了开始通话，还需要目标电话号码。':'我可以帮你沟通。先告诉我目标电话号码，以及你希望我帮你完成什么。')
+    state='chat';draw();return
    }
-   goal=[goal,currentGoal].filter(Boolean).join('；')||'把事情说明白并拿到明确答复'
+   if(!goal){
+    append('assistant','号码我记下了。你希望我打过去帮你完成什么？说清楚目标就可以。')
+    state='chat';draw();return
+   }
    append('assistant',summary())
    state='authorize';draw()
   }

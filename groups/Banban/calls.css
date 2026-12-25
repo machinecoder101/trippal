@@ -41,6 +41,10 @@
 #calls .label{color:var(--m);font-size:14px}
 #calls .info{font-size:14px;padding:12px 3px;overflow-wrap:anywhere}
 #calls .bubble{background:white;padding:11px 15px;border-radius:6px 20px 20px 20px;margin:5px 0 13px;width:fit-content;max-width:92%;overflow-wrap:anywhere}
+#calls .summary{margin-top:11px;padding-top:10px;border-top:1px solid var(--l)}
+#calls .summaryRow{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:6px 0;font-size:14px}
+#calls .summaryRow span{color:var(--m)}
+#calls .summaryRow b{font-weight:600;overflow-wrap:anywhere}
 #calls .callField{display:grid;gap:6px;padding:12px 0;color:var(--m);font-size:13px}
 #calls .callField+.callField{border-top:1px solid var(--l)}
 #calls .callField input,#calls .callField textarea{border:0;background:#f4f7fc;border-radius:13px;padding:11px 12px;color:#16233b}
