@@ -1156,7 +1156,7 @@ $('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
 window.addEventListener('blur',()=>endSpeech(true))
 function composer(){
 const room=currentRoom()
-const call=act(icon('phone',17,'#3475ff')+(room?t('打电话','Call'):t('代打电话','Call')),'phone()','chip')
+const call=act(icon('phone',17,'#3475ff')+(room?t('打电话','Call'):t('帮我打电话','Call')),'phone()','chip')
 const receive=act(icon('phone',17,'#5e6fd0')+t('帮我接电话','Answer calls'),'receiveCall()','chip')
 const tools=room?receive+call+shotBtn():shotBtn()+smsShortcut()+emailShortcut()+receive+call
 return `<div class="dock"><div class="tools">${shortcut()}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">

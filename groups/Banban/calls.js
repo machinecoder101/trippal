@@ -58,7 +58,7 @@ function talk(){
  return html+messages.map(x=>'<div class="private">'+esc(x)+'</div>').join('')
 }
 function draw(){
- let title='代打电话',body='',foot='',back='home',r=data[id],tag='模拟体验',cta=(s)=>go('dial',I('phone')+s)
+ let title='帮我打电话',body='',foot='',back='home',r=data[id],tag='模拟体验',cta=(s)=>go('dial',I('phone')+s)
  switch(state){
  case 'home':
  back='exit'
