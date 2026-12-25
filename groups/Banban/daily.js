@@ -1,7 +1,7 @@
 const groupKinds=()=>t(['家庭','朋友','工作','学习','兴趣','自定义'],['Family','Friends','Work','Study','Hobbies','Custom'])
 function kindIndex(g){return Number.isInteger(g.kind)&&g.kind>=0&&g.kind<6?g.kind:5}
-function groupKind(g){if(g.kind==null)return t('伴伴群','Banban group');return groupKinds()[kindIndex(g)]+t('群',' group')}
-function groupGreeting(g){return t(['家庭聚餐、日常开支，@伴伴 一起安排','聚会投票、活动分账，@伴伴 就能帮忙','会议安排、方案投票，随时 @伴伴','约自习、选课题，随时 @伴伴','组织活动、选时间，随时 @伴伴','在群里 @伴伴，回复全群可见'][kindIndex(g)],'Mention @Banban for group plans, polls and expenses.')}
+function groupKind(g){if(g.kind==null)return t('banban 群','banban group');return groupKinds()[kindIndex(g)]+t('群',' group')}
+function groupGreeting(g){return t(['家庭聚餐、日常开支，@banban 一起安排','聚会投票、活动分账，@banban 就能帮忙','会议安排、方案投票，随时 @banban','约自习、选课题，随时 @banban','组织活动、选时间，随时 @banban','在群里 @banban，回复全群可见'][kindIndex(g)],'Mention @banban for group plans, polls and expenses.')}
 const dailyKey=()=> 'banban.todos.v1.'+(account.signed?'user.'+account.id:'guest')
 const memoryTasks=new Map()
 function readSavedItems(){
@@ -26,7 +26,7 @@ function taskRows(all){
 }
 function dailyHome(){
  let a=readDaily(),n=a.filter(x=>!x.done).length
- return '<section id="daily"><div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('信息收藏','Saved info')+icon('next',14),'showInfo()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
+ return '<section id="daily">'+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('信息收藏','Saved info')+icon('next',14),'showInfo()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
 }
 function showInfo(){
  const entries=savedInfo()
@@ -59,9 +59,63 @@ function storeTasks(i){
  else a.unshift(...selected.map(x=>({...x,done:false})))
  saveDaily(a);closeSheet();tip(t('已保存到待办事项','Tasks saved'))
 }
-function importShot(){
- modal(t('截图提取','Import screenshot'),'<div class="shotEntry">'+icon('list',32)+'<h2>'+t('选择一张截图','Choose a screenshot')+'</h2><p>'+t('提取要做的事，也可以收藏地址、订单号等信息。','Extract tasks, addresses and booking details.')+'</p></div><input id="shotFile" type="file" hidden accept="image/*" onchange="if(this.files[0])readShot(this.files[0])">'+act(t('从相册或文件选择','Choose an image'),"document.getElementById('shotFile').click()")+act(t('试用示例截图','Try a sample'),'sampleShot()','outline')+'<small>'+t('也可以直接粘贴截图。图片在本机识别，不上传、不保留原图。只保存你确认的文字和时间。','You can also paste an image. OCR runs locally. Only approved text and times are saved.')+'</small>')
+const shotSessions=new Map()
+function latestShotCard(){
+ const session=shotSessions.get(dailyKey())
+ if(!session?.pending)return ''
+ return '<article class="latestShot"><small>'+t(session.demo?'最新截图 · 示例':'最新截图',session.demo?'Latest screenshot · Sample':'Latest screenshot')+'</small><p>'+esc(session.text.split('\n').find(x=>x.trim())||t('请核对截图文字','Review screenshot text'))+'</p><div>'+act(t('查看提取结果','Review results'),'reviewLatestShot()','soft')+act(t('帮我回复','Draft reply'),'openChatHelp(shotSessions.get(dailyKey()).text,1)','outline')+act(t('忽略','Dismiss'),'dismissLatestShot()','bare')+'</div></article>'
 }
+function refreshLatestShot(){if($('daily'))$('daily').outerHTML=dailyHome()}
+function dismissLatestShot(){let s=shotSessions.get(dailyKey());if(s){s.pending=false;refreshLatestShot()}}
+function reviewLatestShot(){
+ const s=shotSessions.get(dailyKey());if(!s?.pending)return
+ showExtractedShot(s.text,null)
+}
+function importShot(){
+ const linked=shotSessions.has(dailyKey())
+ modal(t('截图提取','Screenshots'),'<div class="shotEntry">'+icon('list',32)+'<h2>'+t('回来就能看最新截图','Your latest screenshot, ready')+'</h2><p>'+t('连接截图文件夹后，本页会在你返回时自动提取最新一张图。','Connect a screenshots folder. When you return to this tab, it reads the newest image.')+'</p></div>'+
+ (linked?act(t('关闭自动提取','Disconnect'),'disconnectShots()','outline'):(window.showDirectoryPicker?act(t('连接截图文件夹','Connect screenshots folder'),'connectShots()'):'')+act(t('体验自动提取示例','Preview automatic extraction'),'demoLatestShot()','soft'))+
+ '<input id="shotFile" type="file" hidden accept="image/*" onchange="if(this.files[0])readShot(this.files[0])">'+act(t('手动选择一张','Choose one manually'),"document.getElementById('shotFile').click()",'outline')+
+ '<small>'+t('网页仅在本次打开期间读取已选文件夹，图片在本机识别。','This tab reads the chosen folder for this session. Recognition runs locally.')+'</small>')
+}
+function disconnectShots(){shotSessions.delete(dailyKey());refreshLatestShot();closeSheet()}
+function demoLatestShot(){
+ shotSessions.set(dailyKey(),{demo:true,pending:true,text:t('周六下午三点一起去看展吗？\n地点：上海当代艺术博物馆','Want to see an exhibition on Saturday at 3 pm?\nLocation: Power Station of Art')})
+ closeSheet();refreshLatestShot()
+}
+async function connectShots(){
+ const key=dailyKey()
+ try{
+  const directory=await window.showDirectoryPicker({mode:'read',id:'banban-screenshots'})
+  if(key!==dailyKey())return
+  shotSessions.set(key,{directory,last:'',busy:false})
+  closeSheet();await checkLatestShot()
+ }catch(e){if(e.name!=='AbortError')tip(t('此浏览器无法连接文件夹，可手动选图或体验示例','Folder unavailable. Choose an image or try the preview.'))}
+}
+async function checkLatestShot(){
+ const key=dailyKey(),s=shotSessions.get(key)
+ if(!s?.directory||s.busy||document.hidden)return
+ s.busy=true
+ const active=()=>shotSessions.get(key)===s&&key===dailyKey()
+ try{
+  let newest
+  for await(const entry of s.directory.values()){
+   if(entry.kind!=='file'||!/[.](png|jpe?g|webp)$/i.test(entry.name))continue
+   const file=await entry.getFile()
+   if(!newest||file.lastModified>newest.lastModified)newest=file
+  }
+  if(!newest){if(!s.last&&active())tip(t('等待第一张截图','Waiting for a screenshot'));return}
+  const id=[newest.name,newest.lastModified,newest.size].join('|')
+  if(id===s.last||!active())return
+  const img=new Image()
+  const text=await recognizeShot(newest,img,active)
+  if(!active())return
+  s.last=id;s.text=text.trim();s.pending=true;refreshLatestShot()
+ }catch{if(active())tip(t('无法读取截图文件夹，请重新连接','Unable to read the folder. Please reconnect.'))}
+ finally{s.busy=false}
+}
+window.addEventListener('focus',()=>{if(document.getElementById('daily'))checkLatestShot()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('daily'))checkLatestShot()})
 document.addEventListener('paste',e=>{if(!$('shotFile')&&!($('daily')&&!$('overlay').innerHTML&&!document.querySelector('dialog[open]')))return;let f=e.clipboardData.files[0];if(f?.type.startsWith('image/')){e.preventDefault();readShot(f)}})
 function sampleShot(){
  let a=document.createElement('canvas');a.width=1080;a.height=480
@@ -91,10 +145,17 @@ async function workerRecognize(){
  }catch(e){self.postMessage({error:String(e)})}
  }
 }
-async function readShot(f){
+async function readShot(f,onText){
  const key=dailyKey()
- modal(t('截图提取','Screenshot'),'<img id="shotPreview" alt=""><div id="reading">'+t('伴伴正在本机识别文字…','Reading on this device…')+'</div>'+act(t('取消','Cancel'),'closeSheet()','outline'))
- const img=$('shotPreview'),url=URL.createObjectURL(f);img.src=url
+ modal(t('截图提取','Screenshot'),'<img id="shotPreview" alt=""><div id="reading">'+t('banban 正在本机识别文字…','Reading on this device…')+'</div>'+act(t('取消','Cancel'),'closeSheet()','outline'))
+ const img=$('shotPreview')
+ const text=await recognizeShot(f,img,()=>img.isConnected&&key===dailyKey())
+ if(!img.isConnected||key!==dailyKey())return
+ if(onText){onText(text.trim());return}
+ showExtractedShot(text,img)
+}
+async function recognizeShot(f,img,active){
+ const url=URL.createObjectURL(f);img.src=url
  let worker,link,text='',timer,monitor
  try{
  await img.decode()
@@ -102,26 +163,29 @@ async function readShot(f){
  a.width=img.naturalWidth*scale;a.height=img.naturalHeight*scale
  let ctx=a.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,a.width,a.height);ctx.drawImage(img,0,0,a.width,a.height)
  let {core,...data}=await getOCR()
- if(!img.isConnected)return
+ if(!active())return ''
  link=URL.createObjectURL(new Blob([core,'\n;('+workerRecognize.toString()+')()'],{type:'text/javascript'}))
  worker=new Worker(link)
  const png=new Uint8Array(await (await new Promise(r=>a.toBlob(r))).arrayBuffer())
  text=await new Promise((resolve,reject)=>{
  worker.onmessage=({data:d})=>d.error?reject(Error(d.error)):resolve(d.text)
- worker.onerror=reject;timer=setTimeout(reject,45000);monitor=setInterval(()=>{if(!img.isConnected)reject()},400)
+ worker.onerror=reject;timer=setTimeout(reject,45000);monitor=setInterval(()=>{if(!active())reject()},400)
  worker.postMessage({...data,lang:en?'eng+chi_sim':'chi_sim+eng',png})
  })
  }catch(e){if(e)console.warn('OCR',e)}
  finally{clearTimeout(timer);clearInterval(monitor);worker?.terminate();if(link)URL.revokeObjectURL(link);URL.revokeObjectURL(url)}
- if(!img.isConnected||key!==dailyKey())return
+ return text
+}
+function showExtractedShot(text,img){
  let lines=text.split(/\n|[；。]/).map(x=>x.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff\d])/g,'$1').replace(/(\d)\s+(?=[点时月日分])/g,'$1').trim()).filter(x=>x.length>=3&&!/^\d{1,2}[:：]\d\d$/.test(x)).slice(0,60)
  const rows=(lines.length?lines:['']).map(name=>{
    const category=screenshotCategory(name)
    const isTask=category==='task'
    return '<div class="extractItem"><div class="between"><label class="chooseTask"><input class="keepItem" type="checkbox" '+(category||!name?'checked':'')+'>'+t('保存','Keep')+'</label><select class="itemKind" aria-label="'+t('保存类型','Save as')+'" onchange="toggleExtractionTime(this)"><option value="task" '+(isTask?'selected':'')+'>'+t('待办事项','Task')+'</option><option value="info" '+(!isTask?'selected':'')+'>'+t('信息收藏','Saved info')+'</option></select></div><textarea class="extractText" aria-label="'+t('提取内容','Extracted text')+'">'+esc(name)+'</textarea><input class="todoWhen" type="datetime-local" aria-label="'+t('待办时间','Task time')+'" value="'+parseWhen(name)+'" '+(isTask?'':'hidden')+'></div>'
  })
- modal(t('核对提取结果','Review results'),'<small>'+t(lines.length?'勾选有用的内容，可修改文字与分类。':'未识别到清晰文字，可换图或手动填写。','Select what to keep and review the text and category.')+'</small><details><summary>'+t('查看原图和识别文字','Source image & text')+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details>'+rows.join('')+'<div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div>')
- $('sourceShot').append(img)
+ modal(t('核对提取结果','Review results'),'<button id="replyFromShot" class="soft">'+icon('chat',17)+t('用这张截图帮我回复','Draft a reply from this screenshot')+'</button><small>'+t(lines.length?'勾选有用的内容，可修改文字与分类。':'未识别到清晰文字，可换图或手动填写。','Select what to keep and review the text and category.')+'</small><details><summary>'+(img?t('查看原图和识别文字','Source image & text'):t('查看识别文字','Recognized text'))+'</summary><div id="sourceShot"></div><pre class="ocrText">'+esc(text)+'</pre></details>'+rows.join('')+'<div class="between taskSave">'+act(t('换一张','Replace'),'importShot()','outline')+act(t('保存所选','Save selected'),'saveExtraction()')+'</div>')
+ if(img)$('sourceShot').append(img)
+ $('replyFromShot').onclick=()=>openChatHelp(text,1)
 }
 function toggleExtractionTime(select){
  select.closest('.extractItem').querySelector('.todoWhen').hidden=select.value!=='task'

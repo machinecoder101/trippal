@@ -8,7 +8,7 @@ const online=()=>typeof api?.sendCode==='function'&&typeof api.verify==='functio
 const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
 const button=(x,fn,c='primary')=>act(x,'account.'+fn,c)
 const row=(x,y,fn)=>button('<span>'+x+'</span><small>'+y+'</small>'+icon('next',15),fn,'authRow')
-const title=()=>!guest&&invitation?t('加入伴伴群','Join a Banban group'):t('手机号登录','Sign in by phone')
+const title=()=>!guest&&invitation?t('加入 banban 群','Join a banban group'):t('手机号登录','Sign in by phone')
 function reset(){clearInterval(clock);epoch++;busy=false;entry='';challenge=null;accepted=false}
 function screen(name,html,back){
 clearInterval(clock);epoch++;busy=false
@@ -65,7 +65,7 @@ screen(t('紧急联络','Emergency contacts'),'<h3>'+t('泰国','Thailand')+'</h
 function contact(){
 challenge=null
 let name=!guest&&invitation?readInviteName(invitation[4]):''
-screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到伴伴','Welcome to banban')}</p></div>
+screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到 banban','Welcome to banban')}</p></div>
 <form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div>
 <small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('用于验证你的身份。','Verify your identity.')}</small>
 <button class="primary" id="requestCode" disabled>${t('获取短信验证码','Send SMS code')}</button></form>
@@ -163,7 +163,7 @@ function hub(){
 screen(t('个人设置','Settings'),entryPoint().replace('account.hub()','account.edit()')+row(t('个人资料','Profile'),'','edit()')+row(t('账号与安全','Account security'),'','security()')+row(t('登录设备','Signed-in devices'),'','devices()')+row(t('退出登录','Sign out'),'',"confirmAction('logout')")+row(t('注销账号','Delete account'),'',"confirmAction('delete')"))
 }
 function security(){
-screen(t('账号与安全','Account security'),'<h3>'+esc(userInfo.maskedPhone)+'</h3><small>'+t('手机号已验证 · 唯一登录方式','Verified phone · SMS sign-in only')+'</small><p class="authNotice">'+t('手机号不会展示给伴伴群成员。','Group members cannot see it.')+'</p>','hub()')
+screen(t('账号与安全','Account security'),'<h3>'+esc(userInfo.maskedPhone)+'</h3><small>'+t('手机号已验证 · 唯一登录方式','Verified phone · SMS sign-in only')+'</small><p class="authNotice">'+t('手机号不会展示给 banban 群成员。','Group members cannot see it.')+'</p>','hub()')
 }
 function devices(){
 screen(t('登录设备','Devices'),userInfo.devices.map((v,i)=>row(esc(v.name),v.current?t('当前设备','This device'):t('移除','Remove'),v.current?'hub()':"confirmAction('revoke',"+i+")")).join(''),'hub()')

@@ -1,5 +1,5 @@
 function roomSize(g) {
-  return g.people.length + t(' 位成员 · 1 位群伴伴',' members · 1 group assistant')
+  return g.people.length + t(' 位成员 · 1 位群 banban',' members · 1 group assistant')
 }
 function groupRecords() {
   const labels=t(['投票记录','已定日程','群聊','共同支出','聊天图片'],['Polls','Plans','Chat','Expenses','Media'])
@@ -69,7 +69,7 @@ function meetingCard(index) {
   const count=Object.keys(m.answers).length
   const items=m.slots.map((ms,i)=>optionRow(ms,i,m)).join('')
   const saved=final&&readDaily().some(task=>task.meetingId===m.id)
-  return '<article class="meetCard"><div class="meetBy">'+avatar()+t('群伴伴','Group assistant')+'<small>'+esc(group.people[owner])+t(' 发起',' started')+'</small></div><div class="meetingState">'+(final?t('时间已定','Time confirmed'):t('正在征集时间','Finding a time'))+'</div><h2>'+esc(title)+'</h2>'+
+  return '<article class="meetCard"><div class="meetBy">'+avatar()+t('群 banban','Group assistant')+'<small>'+esc(group.people[owner])+t(' 发起',' started')+'</small></div><div class="meetingState">'+(final?t('时间已定','Time confirmed'):t('正在征集时间','Finding a time'))+'</div><h2>'+esc(title)+'</h2>'+
     (final?'<strong class="meetFinal">'+icon('check',17)+meetingSlot(m.slots[m.final])+'</strong>':items)+
     '<div class="meetFoot">'+act(count+'/'+group.people.length+t(' 已答复',' replied'),'meetingDetail('+index+')','link')+
     (final?act(saved?t('查看我的待办','View my tasks'):t('加入我的待办','Save to tasks'),saved?'showDaily()':'saveMeetingTask('+index+')','soft'):
@@ -81,7 +81,7 @@ function meetingDetail(index){
   modal(t('成员答复','Responses'),group.people.map((name,i)=>{
     const a=m.answers[i]
     const states=a?m.slots.filter((_,j)=>a.mask&(1<<j)).map(meetingSlot).join(' / ')||t('均不方便','Unavailable'):t('待答复','Pending')
-    return '<div class="meetPerson">'+portrait(group,i)+'<div class="meetDetail"><b>'+esc(name)+'</b><small>'+states+'</small></div><span>'+(!a?t('待答复','Pending'):a.assistant?t('伴伴代转','Via assistant'):t('本人答复','Direct'))+'</span></div>'
+    return '<div class="meetPerson">'+portrait(group,i)+'<div class="meetDetail"><b>'+esc(name)+'</b><small>'+states+'</small></div><span>'+(!a?t('待答复','Pending'):a.assistant?t('banban 代转','Via assistant'):t('本人答复','Direct'))+'</span></div>'
   }).join(''))
 }
 function replyMeeting(index,assistant){
@@ -89,15 +89,15 @@ function replyMeeting(index,assistant){
   if(m.final!==null)return meetingDetail(index)
   const previousSelection=$('attend0')&&$('attend1')?(Number($('attend0').checked)+2*Number($('attend1').checked)):m.answers[person]?.mask||0
   const tasks=assistant?readDaily().filter(v=>!v.done&&v.when):[]
-  modal(assistant?t('我的私人伴伴','My assistant'):t('我的答复','My reply'),
+  modal(assistant?t('我的私人 banban','My assistant'):t('我的答复','My reply'),
     (assistant?'<div class="botAbout privateCheck">'+avatar()+'<span><b>'+t('只有你能看到','Only visible to you')+'</b><small>'+t('已核对本机待办。转达时只分享你选的时间。','Local tasks checked. Share only the times you select.')+'</small>'+'</span></div>':'')+
     m.slots.map((time,i)=>{
       const conflicts=tasks.filter(v=>new Date(v.when).getTime()===time)
       const detail=assistant?(conflicts.length?conflicts.map(v=>esc(v.name)).join('、'):t('该时刻没有已记录的待办','No task recorded at this time')):''
       return '<label class="meetChoice"><input type="checkbox" id="attend'+i+'" '+(previousSelection&(1<<i)?'checked':'')+'><span>'+meetingSlot(time)+'<small>'+detail+'</small></span></label>'
     }).join('')+'<small>'+t('勾选你能参加的时间。都不勾选表示均不方便。','Check times you can attend. Leave both blank if unavailable.')+'</small>'+
-    (assistant?'':act(t('让我的伴伴帮我核对','Check with my assistant'),'replyMeeting('+index+',true)','outline'))+
-    act(assistant?t('授权伴伴转达所选答复','Authorize this reply'):t('确认答复','Confirm reply'),'sendMeetingReply('+index+','+assistant+')'))
+    (assistant?'':act(t('让我的 banban 帮我核对','Check with my assistant'),'replyMeeting('+index+',true)','outline'))+
+    act(assistant?t('授权 banban 转达所选答复','Authorize this reply'):t('确认答复','Confirm reply'),'sendMeetingReply('+index+','+assistant+')'))
 }
 function sendMeetingReply(index,assistant){
   submitMeetingAction({op:'reply',id:group.chat[index][4].meeting.id,mask:Number($('attend0').checked)+2*Number($('attend1').checked),assistant})

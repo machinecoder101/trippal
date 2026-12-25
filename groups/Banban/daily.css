@@ -80,3 +80,21 @@
 
 .homeCardLink{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-left:auto;padding:0 12px;border-radius:20px;text-decoration:none;color:#284571;font-weight:580;font-size:14px}
 .homeCardLink:hover,.homeCardLink:focus-visible{background:#ffffff99}.cardIcon{font:22px/1 Arial,sans-serif}
+
+.chatHelp{display:grid;gap:13px}
+.chatHero{display:flex;align-items:center;gap:9px;padding:8px 0}
+.chatHero img{width:46px;height:46px}
+.chatHero h3{font-size:22px;margin:0}
+.chatModes{display:grid;grid-template-columns:repeat(3,1fr);background:#f1f3f9;padding:4px;border-radius:16px}
+.chatModes button{background:transparent;border:0;color:#465371;font-size:14px;padding:9px 2px;border-radius:12px}
+.chatModes button[aria-pressed=true]{background:white;color:#394fbb;box-shadow:0 1px 5px #24356620}
+.chatHelp label,.chatQuote small{font-size:13px;font-weight:650;color:#52617e}
+.chatHelp textarea{width:100%;resize:vertical;border:1px solid #d5dbea;border-radius:16px;background:#fafbff;padding:13px;font:inherit;line-height:1.55}
+.chatHelp .draftBubble{background:#edf1ff;color:#24355c;font-size:17px}
+.chatExtras{display:flex;align-items:center;justify-content:space-between}
+.chatExtras button,#chatBack{font-size:13px;color:#385cad;background:transparent;padding:6px}
+.chatQuote{border-left:3px solid #b4c2ee;padding:2px 12px}.chatQuote p{margin:4px 0;color:#515d77;white-space:pre-wrap;overflow-wrap:anywhere;max-height:18vh;overflow:auto}
+.replyAdvice{background:#f3f5fd;border-radius:14px;padding:12px 15px;color:#34476b}
+.replyAdvice b{font-size:13px}.replyAdvice p{margin:5px 0 0;font-size:14px;line-height:1.55}
+.chatExtras button:disabled{opacity:.4}
+.latestShot{background:#edf3ff;border-radius:16px;padding:12px 14px;text-align:left;margin-bottom:12px}.latestShot p{font-size:16px;color:#243557;margin:6px 0 10px}.latestShot>div{display:flex;gap:5px;flex-wrap:wrap}.latestShot button{font-size:12px;padding:6px 9px}

@@ -51,10 +51,10 @@ function talk(){
  let r=data[id]||['','','','','สวัสดีค่ะ','您好。']
  let say=(who,s,th,mine=false)=>'<div class="tag '+(mine?'right':'')+'">'+who+'</div><div class="bubble '+(mine?'mine':'')+'">'+s+(raw&&th?'<br><small>'+th+'</small>':'')+'</div>'
  let html=say('对方',id===3?'您好，这里是花园餐厅。':r[5],r[4])
- if(id!==5)html+=say('伴伴','您好，我是 AI 助手。'+(d.policy==='只问，不预约'?'只想咨询有没有座位。':ask),dinner()&&d.policy!=='只问，不预约'?'ขอจองโต๊ะ '+d.n+' คน เวลา '+d.time+' น.':'',true)
- if(messages.some(x=>x.includes('儿童座椅'))&&dinner())html+=say('伴伴','请问能提供儿童座椅吗？','มีเก้าอี้เด็กไหมคะ',true)+say('对方','有的，到店时可以向服务员索取。','มีค่ะ');if(stage>=1&&stage<3)html+=say('对方','请稍等，我确认一下。','รอสักครู่นะคะ')
+ if(id!==5)html+=say('banban','您好，我是 AI 助手。'+(d.policy==='只问，不预约'?'只想咨询有没有座位。':ask),dinner()&&d.policy!=='只问，不预约'?'ขอจองโต๊ะ '+d.n+' คน เวลา '+d.time+' น.':'',true)
+ if(messages.some(x=>x.includes('儿童座椅'))&&dinner())html+=say('banban','请问能提供儿童座椅吗？','มีเก้าอี้เด็กไหมคะ',true)+say('对方','有的，到店时可以向服务员索取。','มีค่ะ');if(stage>=1&&stage<3)html+=say('对方','请稍等，我确认一下。','รอสักครู่นะคะ')
  if(stage===2)html+=say('对方','七点已满，七点半或八点可以吗？','หนึ่งทุ่มเต็มแล้วค่ะ')
- if(stage===3)html+=say('伴伴','再确认一下，今晚 '+d.time+'，'+d.n+' 位，预约人 '+esc(d.who)+'，对吗？','',true)
+ if(stage===3)html+=say('banban','再确认一下，今晚 '+d.time+'，'+d.n+' 位，预约人 '+esc(d.who)+'，对吗？','',true)
  return html+messages.map(x=>'<div class="private">'+esc(x)+'</div>').join('')
 }
 function draw(){
@@ -76,15 +76,15 @@ function draw(){
  flex(sub('这次要做的事')+B('edit','修改要求','link'),'spread')+
  panel((dinner()?row('时间','今晚 '+d.time)+row('人数',d.n+' 人')+row('预约姓名',esc(d.who)): '<div class="info">'+esc(d.task)+'</div>')+(d.note?'<div class="info">'+esc(d.note)+'</div>':''))+
  (dinner()?sub('如果没有位置')+panel(['先问我','前后 30 分钟都可以','只问，不预约'].map((p,i)=>B('p'+i,'<span>'+p+'</span>'+(p===d.policy?'<b class="blue">'+I('check')+'</b>':''),'line')).join('')):'')+
- '<div class="info label">伴伴会说明 AI 身份。涉及费用或额外个人信息时，先征求你的同意。</div>'
- foot=hint('模拟电话 · 最多 3 分钟 · 费用 ¥0.00')+cta(id===5?'让伴伴接听':id===4?'按顺序联系 3 家':'让伴伴去打')
+ '<div class="info label">banban 会说明 AI 身份。涉及费用或额外个人信息时，先征求你的同意。</div>'
+ foot=hint('模拟电话 · 最多 3 分钟 · 费用 ¥0.00')+cta(id===5?'让 banban 接听':id===4?'按顺序联系 3 家':'让 banban 去打')
  break
  case 'edit':case 'manual':{
  let edit=state==='edit';title=edit?'修改要求':'填写联系信息';back=edit?'confirm':'home'
  let field=(k,s,val)=>sub(s)+'<input class="edit" id="'+k+'" maxlength="60" value="'+esc(val)+'">'
  body=(photoUrl&&!edit?'<img class="pic" src="'+photoUrl+'">'+hint('图片仅供本地查看，请手动填写号码和需求。'):'')+
  (edit&&dinner()?sub('今晚 · 曼谷时间')+'<select id="at">'+['18:30','19:00','19:30','20:00','20:30'].map(x=>'<option '+(x===d.time?'selected':'')+'>'+x+'</option>').join('')+'</select>'+field('count','人数（1 至 12）',d.n)+field('who','预约姓名',d.who):edit?'':field('biz','联系人或商家','')+field('num','电话号码',from))+
- sub(edit&&dinner()?'补充要求':'通话目的')+'<textarea id="request" rows="3" maxlength="140" placeholder="告诉伴伴要问什么…">'+esc(edit?(dinner()?d.note:d.task):draft)+'</textarea>'+hint('自定义内容仅用于预览，不会发送给商家。')
+ sub(edit&&dinner()?'补充要求':'通话目的')+'<textarea id="request" rows="3" maxlength="140" placeholder="告诉 banban 要问什么…">'+esc(edit?(dinner()?d.note:d.task):draft)+'</textarea>'+hint('自定义内容仅用于预览，不会发送给商家。')
  foot='<div id="err" class="hint"></div>'+go('save','确认要求');break}
  case 'dial':
  title='正在连接';back='exit'
@@ -99,7 +99,7 @@ function draw(){
  if(d.note)body+='<div class="private">补充要求 · '+esc(d.note)+'</div>';if(id===4)body+=panel(row('01 花园餐厅','未接通')+row('02 河畔餐厅','已满座')+row('03 暹罗小馆','沟通中'))
  body+=flex('<b>实时字幕</b>'+B('raw',raw?'仅看中文':'查看泰语原文','link'),'spread')+talk()
  if(!['hang','take'].includes(state)){
- foot='<div class="bar"><input id="whisper" maxlength="100" value="'+esc(draftMsg)+'" placeholder="'+(mode?'模拟本人发言…':'悄悄告诉伴伴…')+'">'+B('send',I('up'),'ic blue')+'</div>'+hint(mode?'模拟接管 · 麦克风未开启':'仅伴伴可见 · 模拟回复按预设剧情进行')+flex(B(mode?'give':'take',mode?'交还伴伴':'我来接听')+B('hang','结束通话','pill danger'))
+ foot='<div class="bar"><input id="whisper" maxlength="100" value="'+esc(draftMsg)+'" placeholder="'+(mode?'模拟本人发言…':'悄悄告诉 banban…')+'">'+B('send',I('up'),'ic blue')+'</div>'+hint(mode?'模拟接管 · 麦克风未开启':'仅 banban 可见 · 模拟回复按预设剧情进行')+flex(B(mode?'give':'take',mode?'交还 banban':'我来接听')+B('hang','结束通话','pill danger'))
  }break}
  case 'done':case 'fail':case 'stop':{
  let v=record,book=v.s==='done'&&[0,3,4].includes(v.id)&&v.policy!=='只问，不预约'
@@ -150,7 +150,7 @@ function action(k){
  case 'none':return finish('stop','已停止联系，没有确认预约。')
  case 'a':case 'b':d.time=k==='a'?'19:30':'20:00';return confirmSeat()
  case 'direct':case 'trans':case 'give':mode=k==='direct'?'本人直接通话':k==='trans'?'双向翻译中':'';return jump(stage===2?'decision':'live')
- case 'send':if(!draftMsg.trim())return;if(!mode&&/不订了|停止任务|取消预约|结束通话/.test(draftMsg))return action('hang');messages.push((mode?'本人模拟发言 · ':'伴伴已收到 · ')+draftMsg.trim());draftMsg='';return draw()
+ case 'send':if(!draftMsg.trim())return;if(!mode&&/不订了|停止任务|取消预约|结束通话/.test(draftMsg))return action('hang');messages.push((mode?'本人模拟发言 · ':'banban 已收到 · ')+draftMsg.trim());draftMsg='';return draw()
  case 'copy':navigator.clipboard.writeText('【模拟预约】'+(record.id===4?'暹罗小馆':record.name)+' · '+record.summary+' · '+record.who).then(()=>$('copied').textContent='已复制模拟预约信息').catch(()=>$('copied').textContent='请手动复制上面的信息');return
  default:jump(k)
  }
