@@ -15,6 +15,17 @@ const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const button=(action,title,style='cta')=>'<button class="'+style+'" data-action="'+action+'">'+title+'</button>'
 const cardIcon=k=>({up:'M12 20V4M5 11 12 4 19 11',camera:'M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z'}[k]||'')
 const cardGlyph=k=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="'+cardIcon('camera')+'"/><circle cx="12" cy="12.6" r="3.5"/>':k==='keyboard'?'<circle cx="12" cy="12" r="9.8"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/><path d="M9.3 16h5.4"/>':k==='up'?'<path d="M12 20V4M5 11 12 4 19 11"/>':'<circle cx="12" cy="12" r="9.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/>')+'</svg>'
+function toggleCardComposer(button){
+ const form=button.closest('.cardComposer'),input=form?.querySelector('textarea'),hold=form?.querySelector('.hold'),send=form?.querySelector('.send')
+ if(!form||!input||!hold||!send)return
+ const keyboard=input.hidden
+ input.hidden=!keyboard;hold.hidden=keyboard;send.hidden=!keyboard||!input.value.trim()
+ if(keyboard)input.focus()
+}
+function cardComposerInput(input){
+ const form=input.closest('.cardComposer'),send=form?.querySelector('.send')
+ if(send)send.hidden=!input.value.trim()
+}
 const address=(param,value)=>location.href.split('#')[0]+'#'+param+'='+encodeURIComponent(value)
 const requestLink=()=>address('request',current)
 const shareUrl=()=>liveSession?.visit||address('visit',model.key)
@@ -74,7 +85,7 @@ function appendTurn(who,text,action=''){
 function visitorConversation(){
  const name=escapeHtml(model.name),turns=readThread()
  const messages=turns.map((turn,index)=>'<div class="talkBubble '+(turn.who==='guest'?'mine':'')+'">'+escapeHtml(turn.text)+(index===turns.length-1&&(turn.action==='slots'||(turn.action?.startsWith('owner:')&&turn.text.includes('请在这里选择')))?button('times','看可约时间','talkAction'):index===turns.length-1&&turn.action==='relay'?button('relay','确认转达','talkAction'):'')+'</div>').join('')
- return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+(!turns.length?'<div class="talkChoices">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>':'')+'<form id="visitorInput" class="composer cardComposer"><button type="button" id="toggle" aria-label="切换输入模式">'+cardGlyph('keyboard')+'</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="visitorWords" required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off"></textarea><button type="button" aria-label="拍照">'+cardGlyph('camera')+'</button><button type="button" aria-label="更多">'+cardGlyph('plus')+'</button><button class="send" aria-label="发送消息">'+cardGlyph('up')+'</button></form></div></section>'
+ return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+(!turns.length?'<div class="talkChoices">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>':'')+'<form id="visitorInput" class="composer cardComposer"><button type="button" aria-label="切换输入模式" onclick="toggleCardComposer(this)">'+cardGlyph('keyboard')+'</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="visitorWords" hidden required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off" oninput="cardComposerInput(this)"></textarea><button type="button" aria-label="拍照">'+cardGlyph('camera')+'</button><button type="button" aria-label="更多">'+cardGlyph('plus')+'</button><button class="send" hidden aria-label="发送消息">'+cardGlyph('up')+'</button></form></div></section>'
 }
 async function visitorSays(words){
  if(!words)return
@@ -182,7 +193,7 @@ function memoryPage(){
  const count=memories().length
  const rows=memories().slice(0,4).map(m=>'<div class="manageBubble mine">'+escapeHtml(m.text)+'</div>').join('')
  const prompt=managePrompt?'<div class="manageBubble">好呀。'+escapeHtml(managePrompt)+'</div>':''
- return '<section class="manageChat"><div class="manageHero"><img src="'+assistantAvatarSource()+'" alt=""><h1>管理我的 banban</h1><p>把你的偏好、时间和常用说法告诉我，我会一直记住。</p></div><div class="manageLog" role="log"><div class="manageBubble">你好，我可以帮你管理自己的长期记忆。你可以直接告诉我想让我记住的事。</div>'+rows+prompt+'</div><div class="manageComposer"><div class="manageQuick">'+button('manageTime','设定我的时间','quick')+button('managePhrase','设定常用语','quick')+button('memoryFile','导入资料','quick')+'</div><form id="memoryForm" class="composer cardComposer"><input hidden id="memoryFile" type="file" accept=".txt,.md,.markdown,.csv"><button type="button" id="toggle" aria-label="切换输入模式">'+cardGlyph('keyboard')+'</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="memoryText" required placeholder="和我的 banban 说句话…">'+escapeHtml(memoryDraft)+'</textarea><button type="button" aria-label="拍照">'+cardGlyph('camera')+'</button><button type="button" aria-label="更多">'+cardGlyph('plus')+'</button><button class="send" aria-label="发送">'+cardGlyph('up')+'</button></form><small>你的内容仅自己可见 · 已记住 '+count+' 条</small></div></section>'
+ return '<section class="manageChat"><div class="manageHero"><img src="'+assistantAvatarSource()+'" alt=""><h1>管理我的 banban</h1><p>把你的偏好、时间和常用说法告诉我，我会一直记住。</p></div><div class="manageLog" role="log"><div class="manageBubble">你好，我可以帮你管理自己的长期记忆。你可以直接告诉我想让我记住的事。</div>'+rows+prompt+'</div><div class="manageComposer"><div class="manageQuick">'+button('manageTime','设定我的时间','quick')+button('managePhrase','设定常用语','quick')+button('memoryFile','导入资料','quick')+'</div><form id="memoryForm" class="composer cardComposer"><input hidden id="memoryFile" type="file" accept=".txt,.md,.markdown,.csv"><button type="button" aria-label="切换输入模式" onclick="toggleCardComposer(this)">'+cardGlyph('keyboard')+'</button><button type="button" id="hold" class="hold" '+(memoryDraft?'hidden':'')+'>按住说话</button><textarea id="memoryText" '+(memoryDraft?'':'hidden')+' required placeholder="和我的 banban 说句话…" oninput="cardComposerInput(this)">'+escapeHtml(memoryDraft)+'</textarea><button type="button" aria-label="拍照">'+cardGlyph('camera')+'</button><button type="button" aria-label="更多">'+cardGlyph('plus')+'</button><button class="send" '+(memoryDraft?'':'hidden')+' aria-label="发送">'+cardGlyph('up')+'</button></form><small>你的内容仅自己可见 · 已记住 '+count+' 条</small></div></section>'
 }
 root.addEventListener('input',e=>{
  if(e.target.id==='memoryText')memoryDraft=e.target.value

@@ -8,10 +8,19 @@ function mailStatus(item){
  return t('等待回信','Waiting for a reply')
 }
 function openEmail(){
- modal(t('处理邮件','Email'),`<div class="chatHelp"><div class="chatHero"><img src="fluffy.png" alt=""><h3>${t('哪封邮件需要我跟进？','Which email needs a follow-up?')}</h3></div>
- ${act(t('粘贴邮件开始跟进','Paste an email'),'prepareMail(false)','primary')}
- ${act(t('试用退款邮件','Try a refund email'),'prepareMail(true)','soft')}
+ modal(t('处理邮件','Email'),`<div class="batchHelp"><div class="chatHero"><img src="fluffy.png" alt=""><div><h3>${t('让我帮你处理全部邮件','Let me handle your inbox')}</h3><p>${t('授权后，我会扫描全部邮件，整理重要内容、待回复事项和需要你决定的事情。','After you authorize, I will scan your inbox and organize important messages, replies and decisions.')}</p></div></div>
+ <div class="permissionCard"><b>${t('本次授权范围','Permission scope')}</b><span>${t('读取邮件 · 提取信息 · 生成草稿 · 创建待办','Read emails · extract information · draft replies · create tasks')}</span><small>${t('发送邮件前仍会让你确认。','You review before anything is sent.')}</small></div>
+ ${act(t('授权 banban 处理全部邮件','Authorize banban to process all email'),'authorizeEmail()','primary')}
+ ${act(t('先体验一组示例邮件','Preview with sample emails'),'emailBatchDemo()','soft')}
  </div>`)
+}
+function authorizeEmail(){emailBatchDemo(true)}
+function emailBatchDemo(authorized=false){
+ modal(t('邮件处理结果','Inbox results'),`<div class="batchHelp"><div class="batchStatus"><span class="statusDot"></span><b>${authorized?t('已授权，正在处理全部邮件…','Authorized. Processing your inbox…'):t('示例邮件已处理完成','Sample inbox processed')}</b><small>${t('扫描 48 封邮件 · 已整理 48 封','48 emails scanned · 48 organized')}</small></div>
+ <div class="batchStats"><div><b>3</b><span>${t('需要你回复','Need reply')}</span></div><div><b>5</b><span>${t('已提取待办','Tasks found')}</span></div><div><b>40</b><span>${t('已归档摘要','Summaries')}</span></div></div>
+ <div class="batchSection"><h3>${t('需要你处理的事情','Things needing you')}</h3><div class="batchRow"><span class="batchIcon urgent">!</span><div><b>${t('退款进度需要确认','Refund follow-up needs review')}</b><small>${t('banban 已准备好回复草稿','banban prepared a reply draft')}</small></div><button class="batchLink" onclick="prepareMail(true)">${t('查看','Review')}</button></div><div class="batchRow"><span class="batchIcon task">✓</span><div><b>${t('周五前跟进 2 封邮件','2 follow-ups due before Friday')}</b><small>${t('已加入首页待办','Added to homepage tasks')}</small></div><button class="batchLink" onclick="showDaily()">${t('查看','View')}</button></div></div>
+ <div class="batchSection"><h3>${t('你可以让我继续做','What I can do next')}</h3><div class="batchActions">${act(t('生成全部回复草稿','Draft all replies'),'tip(\'已生成 3 封回复草稿\')','soft')}${act(t('查看重要邮件','View important emails'),'tip(\'已筛出 3 封重要邮件\')','soft')}</div></div>
+ <small>${t('banban 会持续整理新邮件，发送前会征求你的确认。','banban keeps organizing new mail and asks before sending.')}</small></div>`)
 }
 function mailConnection(){
  modal(t('连接邮箱','Connect inbox'),'<p>'+t('当前原型支持粘贴邮件。自动接收转发和同步回信需要接入邮箱服务。','Paste email in this prototype. Forwarding and reply sync require an email provider connection.')+'</p>'+act(t('粘贴邮件开始跟进','Paste an email'),'prepareMail(false)'))

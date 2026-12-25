@@ -45,3 +45,4 @@
 .cardComposer .send,.manageComposer .cardComposer .send,#visitorInput.cardComposer .send{height:32px;width:32px;margin:0 3px;background:#286afa;color:white;border-radius:50%;font-size:22px}
 .cardComposer .send:hover,.manageComposer .cardComposer .send:hover,#visitorInput.cardComposer .send:hover{background:#1b55df}
 .cardComposer svg{width:24px;height:24px;margin:0}
+.cardComposer [hidden]{display:none!important}
