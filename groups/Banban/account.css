@@ -36,10 +36,12 @@
 .accountLayer #authError:empty,#format:empty{display:none}
 .accountLayer .danger{background:#c42d43}
 @media(max-width:360px){.accountLayer .sheet{padding-inline:16px}.accountLayer .sheet>.stack{gap:9px}}
-.profilePick{display:flex;justify-content:center;gap:7px}
-.profilePick button{width:48px;height:48px;display:grid;place-items:center;font-size:23px;border-radius:50%;background:#f0f5ff;border:2px solid transparent}
+.profilePick{display:grid;grid-template-columns:repeat(6,50px);justify-content:center;gap:9px 7px}
+.profilePick button{width:50px;height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:transparent;border:2px solid transparent}
 .profilePick button[aria-pressed=true]{border-color:#296aff}
 .profilePick .mascot,.authFace .mascot{width:34px;height:34px}
+.profileChoiceImage{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 2px 7px #466a9b1f}
+.profilePick button small{font-size:9px;line-height:1;color:#66758e}
 .onboardingIntro{display:grid;gap:16px;padding-top:4px}
 .onboardingDots{display:flex;justify-content:center;gap:6px;margin:0 0 2px}
 .onboardingDots i{display:block;width:28px;height:4px;border-radius:99px;background:#dbe5f7}

@@ -21,6 +21,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 .topbar .wordmark{width:auto;padding:0 13px;border-radius:18px;font-weight:700;letter-spacing:-.04em;background:#ffffff90}
 .hero{text-align:center;padding:18px 0 24px}
 .ownerAvatar{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;margin:0 auto 7px;background:linear-gradient(145deg,#486789,#233b5c);color:#fff;box-shadow:0 9px 22px #4c7a6228;font-size:29px;font-weight:700;letter-spacing:-.04em}
+.ownerAvatarImage{display:block;object-fit:cover;background:#eef3fb}
 .heroLabel{display:inline-flex;align-items:center;min-height:38px;padding:5px 16px;border-radius:22px;background:#eef3fb;border:1px solid #dae4f2;font-size:18px;font-weight:650;box-shadow:0 3px 10px #356c4211}
 .heroLabel.ownerLabel{background:#fff;border-color:#e7ebf3}
 .heroTitle{margin:20px 0 0;font-size:32px;letter-spacing:-1.1px;line-height:1.1}

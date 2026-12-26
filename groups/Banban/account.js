@@ -18,6 +18,8 @@ const online=()=>typeof backend?.sendCode==='function'&&typeof backend.verify===
 const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
 const profileAvatarKey=()=> 'banban.profile.avatar.'+(userInfo?.id||'guest')
 const savedProfileAvatar=()=>localStorage.getItem(profileAvatarKey())||''
+const ownerAvatarKey='banban.owner.avatar'
+const ownerAvatarCustomKey='banban.owner.avatar.custom'
 const button=(x,fn,c='primary')=>act(x,'account.'+fn,c)
 const row=(x,y,fn)=>button('<span>'+x+'</span><small>'+y+'</small>'+icon('next',15),fn,'authRow')
 const title=()=>!guest&&invitation?t('加入 banban 群','Join a banban group'):t('手机号登录','Sign in by phone')
@@ -51,7 +53,7 @@ else render()
 function entryPoint(){
 if(guest){const name=localStorage.getItem('banban.owner.name')||'Tim';return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+esc(name)+'</b><small>'+t('我的账户 · 手机号登录','My account · Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')}
 let u=userInfo
-let custom=savedProfileAvatar(),face=custom?'<img class="accountAvatarImage" src="'+esc(custom)+'" alt="">':(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())
+let custom=savedProfileAvatar(),face=custom?'<img class="accountAvatarImage" src="'+esc(custom)+'" alt="">':'<img class="accountAvatarImage" src="avatars/human_'+String((u.avatarIndex||0)+1).padStart(2,'0')+'.png" alt="">'
 return button('<span class="authFace">'+face+'</span><span><b>'+esc(u.nickname)+'</b><small>'+t('我的账户','My account')+'</small></span>'+icon('next',18),'hub()','accountEntry')
 }
 function leave(){
@@ -167,7 +169,8 @@ screen(t('个人资料','Your profile'),'<div class="profilePick" id="profilePic
 $('accountLang').value=userInfo.language||(en?'en':'zh')
 }
 function avatarChoices(){
-return ['🌊','🌿','⛵','🌙','☀️'].map((x,i)=>'<button aria-pressed="'+(!pendingProfileAvatar&&i===portraitChoice)+'" aria-label="'+t('头像','Avatar')+' '+(i+1)+'" onclick="account.selectAvatar('+i+')">'+(i?x:avatar())+'</button>').join('')
+let names=['Alex','Mia','Leo','Zoe','Kai','Ava','Noah','Lily','Theo','Emma','Luna','Max']
+return names.map((name,i)=>'<button aria-pressed="'+(!pendingProfileAvatar&&i===portraitChoice)+'" aria-label="'+t('头像','Avatar')+' '+name+'" onclick="account.selectAvatar('+i+')"><img class="profileChoiceImage" src="avatars/human_'+String(i+1).padStart(2,'0')+'.png" alt="'+name+'"><small>'+name+'</small></button>').join('')
 }
 function nextProfileStep(){
  let name=String(val('accountName')||'').trim()
@@ -188,7 +191,7 @@ function onboarding(step=0){
 }
 function profilePreview(){
  if(pendingProfileAvatar)return '<img class="profileUploadAvatar" src="'+esc(pendingProfileAvatar)+'" alt="">'
- return portraitChoice?['🌊','🌿','⛵','🌙','☀️'][portraitChoice]:'<span class="profilePlaceholder">'+icon('user',24)+'</span>'
+ return '<img class="profileUploadAvatar" src="avatars/human_'+String(portraitChoice+1).padStart(2,'0')+'.png" alt="">'
 }
 function previewAvatar(input){
  const file=input?.files?.[0];if(!file)return
@@ -201,7 +204,19 @@ if(!name||reserved(name))return error(t('请更换昵称','Choose a different na
 run('profile',{nickname:name,language:val('accountLang'),avatarIndex:portraitChoice},u=>{
 if(!valid(u)||u.newUser)return error(t('资料未保存，请重试','Could not save your profile'))
 let first=userInfo.newUser;userInfo=u;nickname=u.nickname
-try{pendingProfileAvatar?localStorage.setItem(profileAvatarKey(),pendingProfileAvatar):localStorage.removeItem(profileAvatarKey())}catch{}
+try{
+ localStorage.setItem('banban.owner.name',u.nickname)
+ localStorage.setItem('banban.nickname',u.nickname)
+ if(pendingProfileAvatar){
+  localStorage.setItem(profileAvatarKey(),pendingProfileAvatar)
+  localStorage.setItem(ownerAvatarCustomKey,pendingProfileAvatar)
+  localStorage.removeItem(ownerAvatarKey)
+ }else{
+  localStorage.removeItem(profileAvatarKey())
+  localStorage.removeItem(ownerAvatarCustomKey)
+  localStorage.setItem(ownerAvatarKey,'human_'+String((u.avatarIndex??portraitChoice)+1).padStart(2,'0'))
+ }
+}catch{}
 first?finish():hub()
 })
 }
