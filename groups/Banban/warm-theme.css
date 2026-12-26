@@ -18,6 +18,18 @@
 html, body { background: var(--bb-canvas); color: var(--bb-ink); }
 button, input, textarea, select { font-family: inherit; }
 button:focus-visible, a:focus-visible { outline-color: #6c88e5 !important; }
+.bbIcon { display: inline-block; vertical-align: middle; flex: none; stroke-linecap: round; stroke-linejoin: round; }
+.bbIcon-phone, .bbIcon-sound { stroke-width: 1.8; }
+.bbIcon-up { stroke-width: 1.9; }
+.planIcon .bbIcon, .listIcon .bbIcon, .profileGlyph .bbIcon { width: 19px; height: 19px; }
+.listIcon .bbIcon, .profileGlyph .bbIcon { stroke-width: 1.65; }
+.planIcon .bbIcon { width: 16px; height: 16px; }
+.voiceIcon .bbIcon, .sourceIcon .bbIcon { width: 18px; height: 18px; }
+#app .drawerFeatureIcon .bbIcon { width: 18px; height: 18px; }
+#app .tools .bbIcon { width: 16px; height: 16px; }
+#calls .callTaskChip .bbIcon { width: 16px; height: 16px; }
+#calls .planRow .planIcon { display: grid; place-items: center; }
+#calls .voiceIcon { display: grid; place-items: center; }
 
 /* Home, group chat and shared conversation surfaces */
 #app {
