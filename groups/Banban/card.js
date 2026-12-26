@@ -45,7 +45,7 @@ const assistantAvatarSource=()=>{
  if(custom)return custom
  return 'avatars/'+avatarFile(assistantAvatarId())
 }
-function face(name,description){return '<div class="face"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><small>'+description+'</small></div>'}
+function face(name,description){return '<div class="face"><div class="faceKicker">PERSONAL AI ASSISTANT</div><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><strong class="faceRole">'+escapeHtml(name)+' 的个人 AI 助理</strong><p class="faceDescription">'+description+'</p></div>'}
 function qrVisual(){return '<div class="qrVisual"><div class="qrBadge"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"></div>'+qr()+'</div>'}
 function status(r){return {pending:'等待主人回复',proposed:'等待访客确认',confirmed:'双方已确认',declined:'已婉拒'}[r.state]}
 function summary(r){return '<section class="panel"><span class="status">'+status(r)+'</span><h1 class="title">'+escapeHtml(r.topic)+'</h1><div class="row"><small>参与人</small><b>'+escapeHtml(model.name)+'、'+escapeHtml(r.guest)+'</b></div><div class="row"><small>预计时长</small><b>'+r.minutes+' 分钟</b></div>'+(r.time?'<p class="times">'+display(r.time)+'</p>':'')+'</section>'}
@@ -145,7 +145,7 @@ function render(){
  if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
  title='我的 banban';tools=button('manage','管理我的 banban','link')
- body='<section class="pass">'+face(model.name,'这是 '+escapeHtml(assistantAvatarName())+'，扫码就能和它聊天。')+'<div class="qr"><div class="shareCodeLabel">和 '+escapeHtml(assistantAvatarName())+' 聊天</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这个二维码属于 '+escapeHtml(assistantAvatarName()))+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
+ body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
  body+='<a class="soft" href="index.html#guest">回首页处理来访</a>'
  const entries=Object.values(model.requests).reverse()
  if(entries.length)body+='<h2>会面与请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
@@ -153,7 +153,7 @@ function render(){
  title='分享给朋友'
  const invitation=shareInvitation()
  const text=encodeURIComponent([invitation.text,invitation.url].filter(Boolean).join(' '))
- body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'这是 '+escapeHtml(assistantAvatarName())+'，扫码就能直接聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">和 '+escapeHtml(assistantAvatarName())+' 聊天</div>'+qrVisual()+'<small>二维码属于 '+escapeHtml(assistantAvatarName())+'，长期有效</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存二维码','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
+ body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存二维码','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
  [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div></section>'+button('owner','返回我的 banban','link')
  if(location.protocol==='file:')body+='<small>本地预览分享邀请文字。跨设备联系需要上线访客页面和请求服务。</small>'
  }else if(page==='manage'&&!external){

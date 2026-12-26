@@ -53,3 +53,10 @@
 
 /* Avatar artwork is circular across sharing and conversation views. */
 .face img,.bookingHero img,.talkIdentity img,.memoryIntro img,.manageHero img{border-radius:50%;object-fit:cover}
+
+/* Digital business-card identity hierarchy. */
+.face{padding:20px 20px 22px}
+.faceKicker{font-size:10px;letter-spacing:1.7px;font-weight:750;color:#7890b2;margin-bottom:13px}
+.face h1{margin:8px 0 1px}
+.faceRole{display:block;color:#385b91;font-size:14px;font-weight:650}
+.faceDescription{margin:7px auto 0;max-width:280px;font-size:14px;color:#5a6e88}
