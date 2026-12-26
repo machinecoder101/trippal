@@ -1,0 +1,10 @@
+/* Keep the home action dock readable on narrow screens. */
+.dock .tools{flex-wrap:wrap;overflow:visible}
+@media(max-width:700px){
+  .dock .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .dock .tools .chip{width:100%;min-width:0;min-height:42px;padding:9px 8px;white-space:normal;text-align:center;line-height:1.25}
+}
+@media(max-width:360px){
+  .dock .tools{gap:6px}
+  .dock .tools .chip{font-size:12px;padding-inline:5px}
+}
