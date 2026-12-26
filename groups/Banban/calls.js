@@ -2,114 +2,61 @@
   const dlg=document.createElement('dialog'),badge=document.createElement('button')
   dlg.id='calls';badge.id='callBack';badge.hidden=true;document.body.append(dlg,badge)
   const I=(k,s=20)=>icon(k,s)
-  const G=k=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z"/><circle cx="12" cy="12.6" r="3.5"/>':k==='keyboard'?'<circle cx="12" cy="12" r="9.8"/><path d="M9.3 16h5.4"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/>':'<circle cx="12" cy="12" r="9.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/>')+'</svg>'
-  const B=(id,label,cls='pill')=>'<button type="button" class="'+cls+'" data-e="'+id+'">'+label+'</button>'
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-  let state='chat',messages=[],draft='',phone='',goal='',timer,start,elapsed=0,job=false
+  const B=(id,label,cls='pill')=>'<button type="button" class="'+cls+'" data-e="'+id+'">'+label+'</button>'
+  const G=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="M3 8.5h4l1.5-2h7L17 8.5h4v10H3z"/><circle cx="12" cy="13.5" r="3.5"/>':k==='file'?'<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>':k==='contact'?'<circle cx="12" cy="8" r="3"/><path d="M5.5 20c.7-3.2 2.8-5 6.5-5s5.8 1.8 6.5 5"/>':k==='sound'?'<path d="M4 10v4h3l4 3V7l-4 3z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/>':'<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8M8 12h8"/>')+'</svg>'
+  const wave='<span class="wave">'+[0,2,4,1,3].map(i=>'<i style="animation-delay:-.'+i+'s"></i>').join('')+'</span>'
+  let state='chat',messages=[],draft='',phone='',goal='',name='',source='single',voiceMode='banban',voiceReady=false,fileName='',shotName='',timer,start,elapsed=0,job=false,batchRows=[],selectedContact=null
   const clock=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')
   const open=()=>{badge.hidden=true;if(!dlg.open)dlg.showModal();draw()}
-  const close=()=>{dlg.close();badge.hidden=!job&&state!=='result';update()}
-  const update=()=>{badge.textContent='模拟 · '+(state==='result'?'查看通话结果':job?'通话进行中':'返回任务')+'  ›'}
-  const reset=()=>{clearTimeout(timer);state='chat';messages=[];draft='';phone='';goal='';job=false;timer=null;elapsed=0;draw()}
-  const append=(who,text)=>messages.push({who,text})
-  window.callDemo=()=>{if(!job&&state==='result'&&!badge.hidden)return open();if(!job)reset();open()}
+  const close=()=>{dlg.close();badge.hidden=!job&&!['result','batchResult'].includes(state);update()}
+  const update=()=>{badge.textContent='模拟 · '+(state==='result'||state==='batchResult'?'查看通话结果':job?'通话进行中':'返回任务')+'  ›'}
+  const reset=()=>{clearTimeout(timer);state='chat';messages=[];draft='';phone='';goal='';name='';source='single';voiceMode='banban';voiceReady=false;fileName='';shotName='';timer=null;elapsed=0;job=false;batchRows=[];selectedContact=null;draw()}
+  const append=(who,text,meta='')=>messages.push({who,text,meta})
+  const demoPhone='+1 800 123 4567'
+  window.callDemo=()=>{if(!job&&(state==='result'||state==='batchResult')&&!badge.hidden)return open();if(!job)reset();open()}
   badge.onclick=open
   dlg.oncancel=e=>{e.preventDefault();close()}
-
-  function summary(){
-    return '<div class="summaryRow"><span>目标号码</span><b>'+esc(phone)+'</b></div><div class="summaryRow"><span>通话任务</span><b>'+esc(goal)+'</b></div><small>我会先说明自己是 AI 助理。遇到付款、费用或需要你决定的事情，我会暂停并问你。</small>'
-  }
-  function collection(){
-    if(!phone&&!goal)return ''
-    return '<section class="collection"><div class="collectionHead"><b>我已经记下</b><span>可以继续补充</span></div><div class="collectionRows">'+(phone?'<div><span>电话号码</span><b>'+esc(phone)+'</b></div>':'')+(goal?'<div><span>要完成的事</span><b>'+esc(goal)+'</b></div>':'')+'</div></section>'
-  }
+  function welcome(){if(!messages.length)append('assistant','你好。把要处理的事情告诉我就可以。你可以直接说目标号码和通话目的，也可以发一张截图、上传名单，或授权通讯录。')}
+  function taskChips(){return '<div class="callTaskChips">'+B('single',I('phone',16)+'给一个人打电话','callTaskChip')+B('screenshot',G('camera')+'从截图识别','callTaskChip')+B('batch',G('file')+'上传文件批量打','callTaskChip')+B('contacts',G('contact')+'从通讯录选择','callTaskChip')+B('voice',G('sound')+'设置通话声音','callTaskChip')+'</div>'}
   function chatBody(){
-    const rows=messages.map(m=>'<div class="callMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<div class="messageAvatar">'+avatar()+'</div>':'')+'<div class="messageContent"><small>'+(m.who==='user'?'你':'banban')+'</small><div class="bubble">'+m.text+'</div></div></div>').join('')
-    return '<div class="callChat" role="log">'+rows+'</div>'+collection()
+    const rows=messages.map(m=>'<div class="callMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<div class="messageAvatar">'+avatar()+'</div>':'')+'<div class="messageContent"><small>'+(m.who==='user'?'你':'banban')+(m.meta?'<span>'+esc(m.meta)+'</span>':'')+'</small><div class="bubble">'+m.text+'</div></div></div>').join('')
+    return '<div class="callChat" role="log">'+rows+'</div>'+(phone||goal?'<section class="collection"><div class="collectionHead"><b>我已经记下</b><span>可以继续补充</span></div><div class="collectionRows">'+(name?'<div><span>联系人</span><b>'+esc(name)+'</b></div>':'')+(phone?'<div><span>电话号码</span><b>'+esc(phone)+'</b></div>':'')+(goal?'<div><span>通话目的</span><b>'+esc(goal)+'</b></div>':'')+(voiceMode==='user'?'<div><span>声音</span><b>我的声音 · 已授权</b></div>':'')+'</div></section>':'')
   }
-  function composer(){
-    return '<form id="callChatForm" class="callComposer composer"><input hidden id="callCapture" type="file" accept="image/*" capture="environment"><button type="button" id="callToggle" aria-label="切换键盘输入">'+G('keyboard')+'</button><button type="button" id="callHold" class="hold">按住说话</button><textarea rows="1" id="callDraft" hidden maxlength="300" aria-label="给 banban 发消息" placeholder="发消息或按住说话…">'+esc(draft)+'</textarea><button type="button" aria-label="拍照" data-e="camera">'+G('camera')+'</button><button type="button" id="callExtras" aria-label="更多" data-e="extras">'+G('plus')+'</button><button class="send" id="callSend" hidden aria-label="发送">'+I('up')+'</button></form>'
-  }
-  function screenHero(title,subtitle,cl=''){
-    return '<div class="screenHero '+cl+'"><div class="screenAvatar">'+avatar()+'</div><h1>'+title+'</h1><p>'+subtitle+'</p></div>'
-  }
+  function composer(){return '<form id="callChatForm" class="callComposer composer"><input hidden id="callCapture" type="file" accept="image/*" capture="environment"><input hidden id="callBatchCapture" type="file" accept=".csv,.xlsx,.xls,.pdf,image/*"><button type="button" id="callToggle" aria-label="切换键盘输入">'+G('sound')+'</button><button type="button" id="callHold" class="hold">按住说话</button><textarea rows="1" id="callDraft" hidden maxlength="300" aria-label="给 banban 发消息" placeholder="告诉 banban 要打给谁、要说什么…">'+esc(draft)+'</textarea><button type="button" aria-label="拍照" data-e="screenshot">'+G('camera')+'</button><button type="button" aria-label="更多方式" data-e="more">'+G('plus')+'</button><button class="send" id="callSend" hidden aria-label="发送">'+I('up')+'</button></form>'}
+  function renderChat(){welcome();return '<div class="callIntro"><div class="introAvatar">'+avatar()+'</div><div><b>把这件事交给 banban</b><p>你负责交代，我负责沟通、记录和总结。</p></div></div>'+chatBody()+(phone&&goal?'':'<div class="callSetupNote">'+taskChips()+'</div>')}
+  function confirmBody(){return '<div class="confirmIntro"><div class="confirmIcon">'+I('check',22)+'</div><div><h1>我已经整理好了</h1><p>确认一次，banban 就会马上开始。</p></div></div><section class="confirmCard"><div class="confirmLead">这次通话我会这样处理</div><div class="summary"><div class="summaryRow"><span>联系人</span><b>'+esc(name||'目标联系人')+'</b></div><div class="summaryRow"><span>电话号码</span><b>'+esc(phone)+'</b></div><div class="summaryRow"><span>通话目的</span><b>'+esc(goal)+'</b></div><div class="summaryRow"><span>声音</span><b>'+esc(voiceMode==='user'?'我的声音 · 已授权':'banban 标准声音')+'</b></div><small>通话开始时会说明 AI 身份。遇到付款、密码或需要你决定的事情，我会暂停并回来问你。</small></div></section>'}
+  function contactBody(){const contacts=[['Alex Chen','项目联系人','+1 800 123 4567'],['Maya Lee','房东','+1 800 555 0198'],['David Wu','司机','+1 800 555 0132']];return '<div class="contactPicker"><div class="contactPickerHead"><div class="introAvatar">'+avatar()+'</div><div><h1>选择联系人</h1><p>通讯录只在这次任务中使用。</p></div></div><div class="permissionCard"><b>授权 banban 读取通讯录</b><span>只读取姓名和电话号码，不会自动发送短信或邀请联系人。</span></div><div class="contactList">'+contacts.map((c,i)=>'<button class="contactRow '+(selectedContact===i?'selected':'')+'" data-e="contact'+i+'"><span class="contactFace">'+c[0].slice(0,1)+'</span><span><b>'+c[0]+'</b><small>'+c[1]+' · '+c[2]+'</small></span><span class="contactCheck">'+(selectedContact===i?'✓':'')+'</span></button>').join('')+'</div></div>'}
+  function screenshotBody(){return '<div class="sourcePage"><div class="sourceHero"><div class="sourceIcon">'+G('camera')+'</div><div><h1>从截图识别</h1><p>把聊天、订单或联系人截图交给 banban，我会提取电话号码和通话目标。</p></div></div>'+(shotName?'<div class="uploadedFile"><span>'+G('camera')+'</span><div><b>'+esc(shotName)+'</b><small>已识别到联系人和电话号码</small></div><span class="fileDone">✓</span></div>':'<button class="uploadDrop" data-e="chooseScreenshot">'+G('camera')+'<b>选择一张截图</b><small>支持聊天、订单、名片或电话页面</small></button>')+(shotName?'<section class="extractCard"><div class="extractLabel">AI 识别结果</div><div class="extractRow"><span>联系人</span><b>'+esc(name||'Alex Chen')+'</b></div><div class="extractRow"><span>电话号码</span><b>'+esc(phone||demoPhone)+'</b></div><div class="extractRow"><span>建议任务</span><b>'+esc(goal||'请联系对方并确认最新安排')+'</b></div></section>':'')+'</div>'}
+  function batchBody(){const rows=batchRows.length?batchRows.map((r,i)=>'<div class="batchRow"><span class="batchIndex">'+String(i+1).padStart(2,'0')+'</span><div><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><span class="batchReady">'+(r[2]?'✓':'!')+'</span></div>').join(''):'';return '<div class="sourcePage"><div class="sourceHero"><div class="sourceIcon">'+G('file')+'</div><div><h1>批量打电话</h1><p>上传联系人名单，banban 会先整理任务，再按顺序拨打并汇总结果。</p></div></div>'+(fileName?'<div class="uploadedFile"><span>'+G('file')+'</span><div><b>'+esc(fileName)+'</b><small>'+batchRows.length+' 个联系人 · 已完成号码检查</small></div><span class="fileDone">✓</span></div>':'<button class="uploadDrop" data-e="chooseBatch">'+G('file')+'<b>上传名单文件</b><small>支持 CSV、Excel、PDF 或图片</small></button>')+(rows?'<section class="batchPreview"><div class="batchPreviewHead"><b>任务预览</b><span>'+batchRows.length+' 人</span></div>'+rows+'</section>':'')+(fileName?'<textarea id="batchGoal" class="batchGoal" placeholder="告诉 banban 要对每个人说什么…">'+esc(goal)+'</textarea>':'')+'</div>'}
+  function voiceBody(){return '<div class="sourcePage"><div class="sourceHero"><div class="sourceIcon">'+G('sound')+'</div><div><h1>选择通话声音</h1><p>你可以使用 banban 标准声音，也可以授权使用你自己的声音。</p></div></div><div class="voiceOptions"><button class="voiceOption '+(voiceMode==='banban'?'selected':'')+'" data-e="voiceBanban"><span class="voiceIcon">'+G('sound')+'</span><span><b>banban 标准声音</b><small>清晰、自然，适合大多数电话</small></span><i>'+(voiceMode==='banban'?'✓':'')+'</i></button><button class="voiceOption '+(voiceMode==='user'?'selected':'')+'" data-e="voiceUser"><span class="voiceIcon">'+G('sound')+'</span><span><b>我的声音</b><small>'+(voiceReady?'已授权，可以用于通话':'录一段声音并完成本人授权')+'</small></span><i>'+(voiceMode==='user'?'✓':'')+'</i></button></div>'+(voiceMode==='user'&&!voiceReady?'<button class="cta voiceCta" data-e="authorizeVoice">授权并录制我的声音</button>':'<div class="voiceNotice">每次通话确认页都会显示使用的声音。你可以随时暂停或删除声音授权。</div>')+'</div>'}
+  function resultBody(batch=false){if(batch)return '<div class="resultHero"><div class="resultIcon">'+I('check',24)+'</div><h1>批量任务完成</h1><p>banban 已经把每一通电话的结果整理好了。</p></div><section class="batchStats"><div><b>3</b><span>总任务</span></div><div><b>2</b><span>已接通</span></div><div><b>1</b><span>需跟进</span></div></section><section class="resultCard"><div class="resultSectionTitle">整体结果</div><p>2 位联系人确认了安排，1 位联系人没有接通。banban 已经创建后续待办。</p><div class="todoRow"><span>✓</span><b>整理 2 条已确认信息</b></div><div class="todoRow"><span>!</span><b>明天再次联系未接通联系人</b></div></section>';return '<div class="resultHero"><div class="resultIcon">'+I('check',24)+'</div><h1>通话已完成</h1><p>banban 把结果、重要信息和下一步都整理好了。</p></div><section class="resultCard"><div class="resultSectionTitle">通话对象</div><div class="resultMain">'+esc(name||'目标联系人')+'<small>'+esc(phone)+'</small></div><div class="resultSectionTitle">结果摘要</div><p>对方已听完 banban 的说明，并确认会在今天内回复。通话过程没有涉及付款或敏感信息。</p><div class="resultSectionTitle">重要信息</div><div class="todoRow"><span>1</span><b>对方确认收到你的请求</b></div><div class="todoRow"><span>2</span><b>需要在今天 18:00 前再次确认</b></div><div class="resultSectionTitle">已生成待办</div><div class="todoRow"><span>✓</span><b>今天 18:00 前跟进 '+esc(name||'联系人')+'</b></div></section>'}
   function draw(){
     let title='帮我打电话',body='',foot='',back='exit',status='对话中'
-    if(state==='chat'){
-      if(!messages.length)append('assistant','你好。先把要处理的事情告诉我。电话号码可以一起发，也可以稍后补充。')
-      body='<div class="callIntro"><div class="introAvatar">'+avatar()+'</div><div><b>把这件事交给 banban</b><p>你负责交代，我负责沟通。</p></div></div>'+chatBody()
-      foot='<div class="composerHint">号码和任务都确认后，我会先给你总结，再请求一次授权。</div>'+composer()
-    }else if(state==='authorize'){
-      title='确认这通电话';back='chat';status='待授权'
-      body='<div class="confirmIntro"><div class="confirmIcon">'+I('check',22)+'</div><div><h1>我已经整理好了</h1><p>确认一次，banban 就会马上开始。</p></div></div><section class="confirmCard"><div class="confirmLead">我会按下面的内容替你沟通</div><div class="summary">'+summary()+'</div></section>'
-      foot='<div class="composerHint">授权只针对这一次电话，点击后立即启动。</div>'+B('authorize','授权并开始通话','cta')
-    }else if(state==='dial'){
-      title='正在连接';back='exit';status='准备中'
-      body=screenHero('正在联系对方','banban 正在拨号…','dialScreen')+'<section class="liveTask"><span>通话任务</span><b>'+esc(goal)+'</b><small>'+esc(phone)+'</small></section>'
-      foot='<div class="composerHint">完成后 banban 会回来告诉你结果。</div>'+B('hang','取消','pill danger')
-    }else if(state==='live'){
-      title='banban 正在沟通';back='exit';status='通话中'
-      body=screenHero('正在替你说话','通话中 · <span id="clock">'+clock(elapsed)+'</span>','liveScreen')+'<section class="liveTask"><span>正在完成</span><b>'+esc(goal)+'</b><small>'+esc(phone)+'</small></section><div class="private">banban 会在需要你决定时暂停。</div>'
-      foot=B('hang','结束通话','pill danger')
-    }else if(state==='result'){
-      title='通话结果';back='exit';status='已完成'
-      body=screenHero('已经沟通完成','banban 把结果整理好了。','resultScreen')+'<section class="resultCard"><div><span>通话对象</span><b>'+esc(phone)+'</b></div><div><span>完成的事</span><b>'+esc(goal)+'</b></div><p>对方已听完 banban 的说明，后续回复会继续汇总到这里。</p></section>'
-      foot=B('again','再打一次','link')+B('exit','完成','cta')
-    }
+    if(state==='chat'){body=renderChat();foot='<div class="composerHint">号码和任务都确认后，我会先给你总结，再请求一次授权。</div>'+composer()}
+    if(state==='confirm'){title='确认这通电话';back='chat';status='待授权';body=confirmBody();foot='<div class="composerHint">授权只针对这一次电话，点击后立即启动。</div>'+B('authorize','授权并开始通话','cta')}
+    if(state==='contacts'){title='通讯录';back='chat';status='选择联系人';body=contactBody();foot=B(selectedContact==null?'chat':'useContact',selectedContact==null?'返回对话':'使用这个联系人','cta')}
+    if(state==='screenshot'){title='处理截图';back='chat';status='识别号码';body=screenshotBody();foot=shotName?B('useScreenshot','使用识别结果','cta'):B('chat','返回对话','link')}
+    if(state==='batch'){title='批量打电话';back='chat';status='任务预览';body=batchBody();foot=fileName?B('startBatch','确认并开始批量任务','cta'):B('chat','返回对话','link')}
+    if(state==='voice'){title='通话声音';back='chat';status='声音设置';body=voiceBody();foot=B('chat','完成设置','cta')}
+    if(state==='dial'){title='正在连接';back='exit';status='准备中';body='<div class="dialScreen"><div class="dialAvatar">'+avatar()+'</div><h1>正在联系 '+esc(name||'对方')+'</h1><p>banban 正在拨号，马上开始沟通。</p><section class="liveTask"><span>通话任务</span><b>'+esc(goal)+'</b><small>'+esc(phone)+'</small></section></div>';foot='<div class="composerHint">完成后 banban 会回来告诉你结果。</div>'+B('hang','取消','pill danger')}
+    if(state==='live'){title='banban 正在沟通';back='exit';status='通话中';body='<div class="liveScreen"><div class="liveAvatar">'+avatar()+'</div><h1>'+wave+'正在替你说话</h1><p>通话中 · <span id="clock">'+clock(elapsed)+'</span></p><section class="liveTask"><span>正在完成</span><b>'+esc(goal)+'</b><small>'+esc(phone)+'</small></section><div class="private">banban 会在需要你决定时暂停。通话结束后会生成总结和待办。</div></div>';foot=B('hang','结束通话','pill danger')}
+    if(state==='batchLive'){title='批量任务进行中';back='exit';status='执行中';body='<div class="liveScreen"><div class="liveAvatar">'+avatar()+'</div><h1>'+wave+'正在逐个联系</h1><p>已完成 1 / '+batchRows.length+' 个任务</p><section class="batchProgress"><div class="progressBar"><i></i></div><small>banban 会自动记录每个人的结果，遇到异常会暂停。</small></section></div>';foot=B('hang','暂停批量任务','pill danger')}
+    if(state==='result'||state==='batchResult'){title='通话总结';back='exit';status='已完成';body=resultBody(state==='batchResult');foot=B('again','再打一次','link')+B('exit','完成','cta')}
     dlg.innerHTML='<article><nav>'+B(back,I(back==='exit'?'down':'back'),'ic')+'<div class="navTitle"><strong>'+title+'</strong><small>'+status+'</small></div><span class="status">模拟体验</span></nav><main>'+body+'</main><div class="foot">'+foot+'</div></article>'
+    if(state==='chat')setupComposer()
   }
-  function send(){
-    const input=document.getElementById('callDraft'),text=input?.value.trim()||''
-    if(!text)return
-    draft='';append('user',esc(text))
-    const match=text.match(/(?:\+?\d[\d ()-]{6,}\d)/)
-    if(match)phone=match[0].trim()
-    const currentGoal=text.replace(phone,'').replace(/[，,。.!！?？]/g,' ').replace(/^(帮我|请|麻烦帮我|打电话给)/,'').trim()
-    if(currentGoal)goal=goal?goal+'；'+currentGoal:currentGoal
-    if(!phone){
-      append('assistant',goal?'我记下了这件事。为了开始通话，还需要目标电话号码。':'我可以帮你沟通。先告诉我目标电话号码，以及你希望我帮你完成什么。')
-      state='chat';draw();return
-    }
-    if(!goal){
-      append('assistant','号码我记下了。你希望我打过去帮你完成什么？说清楚目标就可以。')
-      state='chat';draw();return
-    }
-    append('assistant','我明白了。号码和任务都齐了，我先帮你确认一次。')
-    state='authorize';draw()
-  }
-  function authorize(){job=true;start=Date.now();state='dial';draw();clearTimeout(timer);timer=setTimeout(()=>{start=Date.now();state='live';draw();timer=setTimeout(()=>{job=false;state='result';draw()},5000)},1300)}
-  let speech=null
-  function voice(){
-    if(speech){speech.stop();speech=null;return}
-    const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
-    if(!Speech){const note=document.querySelector('#calls .composerHint');if(note)note.textContent='当前浏览器不支持语音输入，请直接打字。';return}
-    const recognition=new Speech();speech=recognition;recognition.lang='zh-CN';recognition.interimResults=false;recognition.onresult=e=>{const input=document.getElementById('callDraft');if(input){input.value=Array.from(e.results).map(r=>r[0].transcript).join('');input.focus();draft=input.value;switchMode(true,false)}};recognition.onend=()=>{if(speech===recognition)speech=null};recognition.start()
-  }
-  function switchMode(text,focus=true){
-    const input=document.getElementById('callDraft'),hold=document.getElementById('callHold'),toggle=document.getElementById('callToggle'),sendBtn=document.getElementById('callSend'),extras=document.getElementById('callExtras')
-    if(!input||!hold||!toggle||!sendBtn||!extras)return
-    input.hidden=!text;hold.hidden=text;toggle.innerHTML=text?'<span class="callSound">'+G('sound')+'</span>':G('keyboard');toggle.setAttribute('aria-label',text?'切换语音输入':'切换键盘输入');sendBtn.hidden=!(text&&input.value.trim());extras.hidden=!sendBtn.hidden
-    if(focus&&text)input.focus()
-  }
-  function setupComposer(){
-    const input=document.getElementById('callDraft'),hold=document.getElementById('callHold'),toggle=document.getElementById('callToggle')
-    if(!input||!hold||!toggle)return
-    switchMode(false,false)
-    toggle.onclick=()=>switchMode(input.hidden,true)
-    let held=false,timer
-    const clear=cancel=>{clearTimeout(timer);if(held&&speech){speech[cancel?'abort':'stop']();speech=null}held=false}
-    hold.onpointerdown=e=>{if(e.button!==0)return;hold.setPointerCapture(e.pointerId);timer=setTimeout(()=>{held=true;voice()},300)}
-    hold.onpointerup=()=>clear(false);hold.onlostpointercapture=hold.onpointercancel=()=>clear(true)
-    hold.oncontextmenu=e=>e.preventDefault()
-    input.oninput=()=>{draft=input.value;switchMode(true,false)}
-    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}}
-  }
+  function parseText(text){const match=text.match(/(?:\+?\d[\d ()-]{6,}\d)/);if(match)phone=match[0].trim();const cleaned=text.replace(phone,'').replace(/[，,。.!！?？]/g,' ').replace(/^(帮我|请|麻烦帮我|打电话给|联系)/,'').trim();if(cleaned&&cleaned.length>1){if(!goal)goal=cleaned;else if(!goal.includes(cleaned))goal+='；'+cleaned}if(!name&&/给\s*([A-Za-z\u4e00-\u9fa5]{2,12})/.test(text))name=text.match(/给\s*([A-Za-z\u4e00-\u9fa5]{2,12})/)[1]}
+  function send(){const input=document.getElementById('callDraft'),text=input?.value.trim()||'';if(!text)return;draft='';append('user',esc(text));parseText(text);if(!phone){append('assistant',goal?'我记下了这件事。为了开始通话，还需要目标电话号码。你可以直接发号码，也可以点下面的截图或通讯录。':'我可以帮你沟通。先告诉我目标电话号码，以及你希望我帮你完成什么。');draw();return}if(!goal){append('assistant','号码我记下了。你希望我打过去帮你完成什么？用一句话告诉我就可以。');draw();return}append('assistant','我明白了。我已经把联系人、号码和通话目标整理好，接下来给你看一张确认卡片。');state='confirm';draw()}
+  function setupComposer(){const input=document.getElementById('callDraft'),hold=document.getElementById('callHold'),toggle=document.getElementById('callToggle'),sendBtn=document.getElementById('callSend'),more=document.querySelector('[data-e="more"]');if(!input||!hold||!toggle||!sendBtn)return;const switchMode=text=>{input.hidden=!text;hold.hidden=text;toggle.innerHTML=text?G('sound'):G('keyboard');toggle.setAttribute('aria-label',text?'按住说话':'切换键盘输入');sendBtn.hidden=!(text&&input.value.trim());if(more)more.hidden=!!(text&&input.value.trim())};switchMode(false);toggle.onclick=()=>{if(input.hidden){switchMode(true);input.focus()}else switchMode(false)};input.oninput=()=>{draft=input.value;switchMode(true)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};let speech=null,held=false;const startVoice=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){append('assistant','当前浏览器不支持语音输入，请直接打字。');draw();return}const r=new Speech();speech=r;r.lang='zh-CN';r.interimResults=false;r.onresult=e=>{input.value=Array.from(e.results).map(x=>x[0].transcript).join('');draft=input.value;switchMode(true)};r.onend=()=>{if(speech===r)speech=null};r.start()};hold.onpointerdown=e=>{if(e.button!==0)return;hold.setPointerCapture(e.pointerId);held=true;startVoice()};const stop=()=>{if(held&&speech){speech.stop();speech=null}held=false};hold.onpointerup=stop;hold.onpointercancel=stop;hold.onlostpointercapture=stop;hold.oncontextmenu=e=>e.preventDefault()}
+  function chooseScreenshot(file){shotName=file?.name||'聊天截图.png';source='screenshot';name='Alex Chen';phone=demoPhone;goal='请联系对方并确认最新安排';append('assistant','我从截图里识别到了联系人和电话号码，也帮你生成了一个通话目标。你可以先修改，再开始通话。');state='screenshot';draw()}
+  function chooseBatch(file){fileName=file?.name||'联系人名单.csv';batchRows=[['Alex Chen','+1 800 123 4567',true],['Maya Lee','+1 800 555 0198',true],['David Wu','未识别到号码',false]];goal='通知每位联系人最新安排，并记录他们的回复';source='batch';state='batch';draw()}
+  function authorize(){job=true;start=Date.now();state='dial';draw();clearTimeout(timer);timer=setTimeout(()=>{start=Date.now();state='live';draw();timer=setTimeout(()=>{job=false;state='result';draw()},5800)},1500)}
+  function startBatch(){job=true;state='batchLive';draw();clearTimeout(timer);timer=setTimeout(()=>{job=false;state='batchResult';draw()},5200)}
+  function action(k){if(k==='exit')return close();if(k==='again')return reset();if(k==='chat'){state='chat';draw();return}if(k==='single'){append('assistant','好的，给一个人打电话。你可以直接发目标号码和要说的内容。');state='chat';draw();return}if(k==='screenshot'){state='screenshot';draw();return}if(k==='batch'){state='batch';draw();return}if(k==='contacts'){state='contacts';draw();return}if(k==='voice'){state='voice';draw();return}if(k==='chooseScreenshot'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>f.files[0]&&chooseScreenshot(f.files[0]);f.click();return}if(k==='chooseBatch'){const f=document.createElement('input');f.type='file';f.accept='.csv,.xlsx,.xls,.pdf,image/*';f.onchange=()=>f.files[0]&&chooseBatch(f.files[0]);f.click();return}if(k==='more'){append('assistant','你还可以选择截图识别、批量名单、通讯录或通话声音。');draw();return}if(k==='useScreenshot'){state='confirm';draw();return}if(k==='startBatch'){startBatch();return}if(k==='authorize'){authorize();return}if(k==='hang'){clearTimeout(timer);job=false;state=state==='batchLive'?'batchResult':'result';draw();return}if(k==='voiceBanban'){voiceMode='banban';draw();return}if(k==='voiceUser'){voiceMode='user';draw();return}if(k==='authorizeVoice'){voiceReady=true;voiceMode='user';draw();return}if(k.startsWith('contact')){selectedContact=+k.slice(7);draw();return}if(k==='useContact'){const c=[['Alex Chen','+1 800 123 4567'],['Maya Lee','+1 800 555 0198'],['David Wu','+1 800 555 0132']][selectedContact];name=c[0];phone=c[1];goal='请联系对方并确认最新安排';append('assistant','联系人已选好。告诉我这次通话要完成什么，我会继续帮你整理。');state='chat';draw();return}}
   dlg.addEventListener('submit',e=>{e.preventDefault();send()})
-  dlg.onclick=e=>{const a=e.target.closest('[data-e]')?.dataset.e;if(!a)return;if(a==='authorize')return authorize();if(a==='again')return reset();if(a==='voice')return voice();if(a==='hang'){clearTimeout(timer);job=false;state='result';draw();return}if(a==='exit')return close();if(a==='chat'){state='chat';return draw()}}
-  dlg.oninput=e=>{if(e.target.id==='callDraft')draft=e.target.value}
-  dlg.addEventListener('click',e=>{if(e.target.closest('[data-e="camera"]'))document.getElementById('callCapture')?.click()})
-  const oldDraw=draw
-  draw=()=>{oldDraw();if(state==='chat')setupComposer()}
+  dlg.onclick=e=>{const b=e.target.closest('[data-e]');if(b)action(b.dataset.e)}
+  dlg.oninput=e=>{if(e.target.id==='callDraft')draft=e.target.value;if(e.target.id==='batchGoal')goal=e.target.value}
   setInterval(()=>{if(state==='live'&&dlg.open&&start){elapsed=Math.floor((Date.now()-start)/1000);const el=document.getElementById('clock');if(el)el.textContent=clock(elapsed)}},500)
   if(location.search.includes('demo=call')&&typeof account!=='undefined'&&!account.required)callDemo()
 })()
