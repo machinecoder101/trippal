@@ -50,6 +50,15 @@ footer{text-align:center;color:#828986;padding:10px 8px calc(12px + env(safe-are
 .sheet>.between{margin-bottom:15px}.guard{text-align:center}.sheet h1{font-size:22px}.stars{color:#e99315;font-size:29px}
 #overlay.drawer{justify-content:flex-start}.drawer .sheet{height:100%;max-height:100%;width:min(335px,90vw);border-radius:0;background:#f8f9f9}
 .drawer .bare{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+.drawerFeatures{margin:18px 0 20px;padding:15px 0;border-top:1px solid #e7ebf1;border-bottom:1px solid #e7ebf1}
+.drawerSectionTitle{padding:0 8px 8px;color:#66738a;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.drawerFeature{display:flex;align-items:center;gap:11px;width:100%;padding:10px 8px;border-radius:14px;text-align:left}
+.drawerFeature:hover{background:#edf3ff}
+.drawerFeatureIcon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:#e8efff;color:#296aff}
+.drawerFeatureCopy{display:grid;gap:1px;min-width:0;flex:1}
+.drawerFeatureCopy b{font-size:14px;font-weight:650;color:#202c42}
+.drawerFeatureCopy small{font-size:12px;line-height:1.35;color:#748198;white-space:normal}
+.drawerFeature>svg{color:#9aa7bd}
 @media(min-width:701px){#overlay:not(.drawer){align-items:center}.sheet{border-radius:24px}}
 @media(max-width:700px){header{padding:11px 10px}header .row{gap:2px}.brand{font-size:18px}header .chip{font-size:13px;padding:6px 9px}h1{font-size:25px}.empty{padding-bottom:18px}.landing{gap:29px}.suggest{font-size:14px;padding:14px 1px;gap:6px}.composer{width:calc(100% - 26px)}.inner{padding-top:10px}.reply{gap:7px}.reply .plane{width:23px}.actions button{font-size:13px}.tools{gap:5px}.tools .chip{padding:6px 8px}}
 @media(max-height:650px){.landing{gap:10px}.landing .plane{height:54px}.suggest{padding:9px 1px}}
@@ -421,6 +430,19 @@ return act(mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g)),'enterGroup('+i
 })
 return '<div class="between"><small>'+t('我的 banban 群','My groups')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
 }
+function drawerFeature(iconName,title,description,action){
+ const glyph=iconName==='mail'?'<span aria-hidden="true" style="font-size:19px;line-height:1">✉</span>':icon(iconName,18)
+ return '<button class="drawerFeature" onclick="closeSheet();'+action+'"><span class="drawerFeatureIcon">'+glyph+'</span><span class="drawerFeatureCopy"><b>'+title+'</b><small>'+description+'</small></span>'+icon('next',15)+'</button>'
+}
+function drawerFeatures(){
+ return '<section class="drawerFeatures"><div class="drawerSectionTitle">'+t('全部功能','All features')+'</div>'+[
+  drawerFeature('search',t('处理截图','Process screenshots'),t('提取待办，保存并搜索重要信息','Extract tasks and search saved information'),'showShotChat()'),
+  drawerFeature('mail',t('处理邮件','Process email'),t('一次授权，整理整个收件箱','Authorize once and organize the full inbox'),'openEmail()'),
+  drawerFeature('phone',t('帮我打电话','Make a call'),t('和 banban 说清楚后启动通话','Brief banban, then start the call'),'phone()'),
+  drawerFeature('chat',t('处理短信','Process texts'),t('整理全部短信，提取待办和风险','Organize all texts, tasks and risks'),'openSms()'),
+  drawerFeature('phone',t('帮我接电话','Answer calls'),t('让 banban 先替你接听和整理重点','Let banban answer and summarize first'),'receiveCall()')
+ ].join('')+'</section>'
+}
 function privateHome(){
 closeSheet();group=null;direct=null;listing=false;render()
 }
@@ -507,7 +529,7 @@ $('sentence').dataset.origin=index
 if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
-modal(`<div class="brand" aria-label="banban">banban</div>`,drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('banban 头像','Banban avatar'),'chooseAssistantAvatar()','bare')+act(icon('globe')+t('语言设置','Language settings'),'languageSettings()','bare')+'</div>')
+modal(`<div class="brand" aria-label="banban">banban</div>`,drawerFeatures()+drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('banban 头像','Banban avatar'),'chooseAssistantAvatar()','bare')+act(icon('globe')+t('语言设置','Language settings'),'languageSettings()','bare')+'</div>')
 $('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
 }
 function stats(){closeSheet();modal('banban',profile())}
@@ -1180,7 +1202,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的 banban','My banban')}</a></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开全部功能','Open all features'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的 banban','My banban')}</a></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }
