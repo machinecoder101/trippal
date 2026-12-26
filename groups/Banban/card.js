@@ -14,7 +14,7 @@ let current=hash.get('request'),channel='留言'
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const button=(action,title,style='cta')=>'<button class="'+style+'" data-action="'+action+'">'+title+'</button>'
 const cardIcon=k=>({up:'M12 20V4M5 11 12 4 19 11',camera:'M2.6 12.6Q2.6 6.8 5.7 6.4L7.1 6.2C9 6 7.9 3.3 12 3.3S15 6 16.9 6.2L18.3 6.4Q21.4 6.8 21.4 12.6C21.4 19.5 19.8 20.5 12 20.5S2.6 19.5 2.6 12.6Z'}[k]||'')
-const cardGlyph=k=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="'+cardIcon('camera')+'"/><circle cx="12" cy="12.6" r="3.5"/>':k==='keyboard'?'<circle cx="12" cy="12" r="9.8"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/><path d="M9.3 16h5.4"/>':k==='up'?'<path d="M12 20V4M5 11 12 4 19 11"/>':'<circle cx="12" cy="12" r="9.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/>')+'</svg>'
+const cardGlyph=k=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="'+cardIcon('camera')+'"/><circle cx="12" cy="12.6" r="3.5"/>':k==='keyboard'?'<circle cx="12" cy="12" r="9.8"/><path stroke-width="2.4" d="M8.8 8.7h.01 M12 8.7h.01 M15.2 8.7h.01 M8.8 12h.01 M12 12h.01 M15.2 12h.01"/><path d="M9.3 16h5.4"/>':k==='up'?'<path d="M12 20V4M5 11 12 4 19 11"/>':k==='edit'?'<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 7.5 3 3"/>':'<circle cx="12" cy="12" r="9.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/>')+'</svg>'
 function toggleCardComposer(button){
  const form=button.closest('.cardComposer'),input=form?.querySelector('textarea'),hold=form?.querySelector('.hold'),send=form?.querySelector('.send')
  if(!form||!input||!hold||!send)return
@@ -45,7 +45,7 @@ const assistantAvatarSource=()=>{
  if(custom)return custom
  return 'avatars/'+avatarFile(assistantAvatarId())
 }
-function face(name,description){return '<div class="face"><div class="faceKicker">PERSONAL AI ASSISTANT</div><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><strong class="faceRole">'+escapeHtml(name)+' 的个人 AI 助理</strong><p class="faceDescription">'+description+'</p></div>'}
+function face(name,description){return '<div class="face"><div class="faceKicker">PERSONAL AI ASSISTANT</div><div class="faceAvatarRow"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><button class="faceAvatarEdit" data-action="editAvatar" aria-label="更换 banban 头像">'+cardGlyph('edit')+'</button></div><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><strong class="faceRole">'+escapeHtml(name)+' 的个人 AI 助理</strong><p class="faceDescription">'+description+'</p></div>'}
 function qrVisual(){return '<div class="qrVisual"><div class="qrBadge"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"></div>'+qr()+'</div>'}
 async function assetDataUrl(source){
  if(source.startsWith('data:'))return source
@@ -317,6 +317,7 @@ root.addEventListener('click',async e=>{
   return copy(shareUrl())
  }
  if(a==='copyShare')return copy(shareUrl())
+ if(a==='editAvatar')return location.href='index.html?avatar=1#guest'
  if(a==='calendar'&&r?.state==='confirmed'){
  const timestamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')
  const title=r.topic.replace(/\\/g,'\\\\').replace(/[;,]/g,c=>'\\'+c).replace(/[\r\n]+/g,' ')

@@ -343,7 +343,7 @@ header{padding:10px 8px}
 </defs></svg>
 
 <link rel="stylesheet" href="email.css?v=muse-mail-20261226"><link rel="stylesheet" href="responsive.css?v=mobile-tools-20261226"><div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
-<link rel="stylesheet" href="account.css?v=15"><script src="vendor/phone.js"></script><script src="account.js?v=16"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+<link rel="stylesheet" href="account.css?v=16"><script src="vendor/phone.js"></script><script src="account.js?v=17"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
 const paths={
 home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
 list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
@@ -428,7 +428,7 @@ dms.push({time:b.messages.at(-1)?.time||0,line:act(portrait(g,j)+'<b>'+esc(name)
 })
 return act(mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g)),'enterGroup('+i+')','roomLink bare')
 })
-return '<div class="between"><small>'+t('我的 banban 群','My groups')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
+return '<div class="between"><small>'+t('群聊','Chats')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
 }
 function drawerFeature(iconName,title,description,action){
  const glyph=icon(iconName,18)
@@ -529,13 +529,15 @@ $('sentence').dataset.origin=index
 if(x){$('sentence').value=x.slice(0,130);parseBill()}
 }
 function menu(){
-modal(`<div class="brand" aria-label="banban">banban</div>`,drawerFeatures()+drawerRooms()+'<div class="sideSettings">'+act(icon('user')+t('banban 头像','Banban avatar'),'chooseAssistantAvatar()','bare')+act(icon('globe')+t('语言设置','Language settings'),'languageSettings()','bare')+'</div>')
-$('overlay').className='drawer';document.querySelector('.drawer .stack').insertAdjacentHTML('beforeend',account.entryPoint())
+const accountEntry=account.entryPoint().replace('class="accountEntry"','class="accountEntry drawerAccountTop"')
+modal(`<div class="brand" aria-label="banban">banban</div>`,accountEntry+drawerRooms()+drawerFeatures())
+$('overlay').className='drawer';const accountButton=document.querySelector('.drawer .accountEntry');if(accountButton){accountButton.onclick=()=>location.href='profile.html';const sub=accountButton.querySelector('small');if(sub)sub.textContent=t('我的账户','My account')}
 }
 function stats(){closeSheet();modal('banban',profile())}
 function languageSettings(){modal(t('语言设置','Language settings'),act('中文','change(false)',en?'outline':'primary')+act('English','change(true)',en?'primary':'outline')+`<small>${t('只切换 banban 的界面语言。','Switch banban interface language only.')}</small>`)}
 function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
+const requestedAvatarEdit=new URLSearchParams(location.search).has('avatar')
 const humanAvatarNames=['Alex','Mia','Leo','Zoe','Kai','Ava','Noah','Lily','Theo','Emma','Luna','Max']
 const avatarOptions=humanAvatarNames.map((name,index)=>[
  'human_'+(index+1).toString().padStart(2,'0'),
@@ -550,6 +552,7 @@ const assistantAvatar=()=>{
  return humanAvatarIds.has(stored)?stored:'human_01'
 }
 const avatarFile=id=>id+'.png'
+const assistantAvatarName=()=>humanAvatarNames[Number(assistantAvatar().slice(-2))-1]||'Alex'
 const assistantAvatarSource=()=>localStorage.getItem(customAssistantAvatarKey)||(assistantAvatar()==='assistant_core'?assistantCoreAsset:'avatars/'+avatarFile(assistantAvatar()))
 const avatar=()=>'<img class="mascot" src="'+assistantAvatarSource()+'" alt="banban">'
 function chooseAssistantAvatar(){
@@ -1211,7 +1214,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开全部功能','Open all features'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt="">${t('我的 banban','My banban')}</a></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开全部功能','Open all features'))}<div class="homeIdentity"><a class="homeCardLink" href="card.html" aria-label="${esc(assistantAvatarName())} · banban"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt=""><span><b>${esc(assistantAvatarName())}</b><small>· banban</small></span></a></div></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }
@@ -1781,4 +1784,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSession
 account.init()
 loadVisitors()
 previewMeetingGroup()
+if(requestedAvatarEdit)setTimeout(()=>chooseAssistantAvatar(),0)
 </script><link rel="stylesheet" href="calls.css"><script src="calls.js"></script></html>

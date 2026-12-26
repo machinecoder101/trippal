@@ -37,9 +37,9 @@ if(first&&invitation)joinPrompt()
 else render()
 }
 function entryPoint(){
-if(guest)return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+t('游客','Guest')+'</b><small>'+t('手机号登录','Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')
+if(guest){const name=localStorage.getItem('banban.owner.name')||'Tim';return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+esc(name)+'</b><small>'+t('我的账户 · 手机号登录','My account · Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')}
 let u=userInfo
-return button('<span class="authFace">'+(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())+'</span><span><b>'+esc(u.nickname)+'</b><small>'+esc(u.maskedPhone)+'</small></span>'+icon('next',18),'hub()','accountEntry')
+return button('<span class="authFace">'+(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())+'</span><span><b>'+esc(u.nickname)+'</b><small>'+t('我的账户','My account')+'</small></span>'+icon('next',18),'hub()','accountEntry')
 }
 function leave(){
 if(ready()||guest)return closeSheet()

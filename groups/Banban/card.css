@@ -60,3 +60,7 @@
 .face h1{margin:8px 0 1px}
 .faceRole{display:block;color:#385b91;font-size:14px;font-weight:650}
 .faceDescription{margin:7px auto 0;max-width:280px;font-size:14px;color:#5a6e88}
+.faceAvatarRow{position:relative;width:max-content;margin:0 auto}
+.faceAvatarEdit{position:absolute;right:-7px;bottom:2px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:3px solid #fff;border-radius:50%;background:#2868f4;color:#fff;box-shadow:0 4px 12px #315b9a2b}
+.faceAvatarEdit svg{width:16px;height:16px;margin:0}
+.faceAvatarEdit:hover{background:#1f58d8}

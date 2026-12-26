@@ -91,8 +91,13 @@
 .shotChatComposer .send:hover{background:#1b55df}
 .shotFullscreen .shotChatComposer{width:min(738px,calc(100vw - 22px));align-self:center}
 
-.homeCardLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin-left:auto;padding:0 10px 0 7px;border-radius:22px;text-decoration:none;color:#284571;font-weight:580;font-size:14px}
-.homeCardLink:hover,.homeCardLink:focus-visible{background:#ffffff99}.cardIcon{font:22px/1 Arial,sans-serif}.homeBanbanAvatar{width:30px;height:30px;border-radius:10px;object-fit:cover;background:#e8efff;box-shadow:0 2px 5px #315b9a1a}
+.homeIdentity{display:flex;align-items:center;gap:2px;margin-left:auto;padding:3px 5px 3px 3px;border-radius:24px;background:#ffffff80;box-shadow:0 2px 8px #315b9a0b}
+.homeAvatarButton{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;color:#526887;background:transparent}
+.homeAvatarButton:hover,.homeAvatarButton:focus-visible{background:#ffffff}
+.homeAvatarButton .homeBanbanAvatar{width:31px;height:31px;border-radius:50%;object-fit:cover;background:#e8efff;box-shadow:0 2px 5px #315b9a1a}
+.homeAvatarButton>svg{position:absolute;right:0;bottom:0;width:16px;height:16px;padding:2px;border:2px solid white;border-radius:50%;background:#fff;color:#526887}
+.homeCardLink{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 8px 0 4px;border-radius:20px;text-decoration:none;color:#284571;font-weight:580;font-size:14px}
+.homeCardLink:hover,.homeCardLink:focus-visible{background:#ffffff99}.cardIcon{font:22px/1 Arial,sans-serif}.homeCardLink span{display:flex;align-items:baseline;gap:3px;line-height:1.05}.homeCardLink span b{font-size:14px}.homeCardLink span small{font-size:11px;color:#7184a0}
 
 .chatHelp{display:grid;gap:13px}
 .chatHero{display:flex;align-items:center;gap:9px;padding:8px 0}
