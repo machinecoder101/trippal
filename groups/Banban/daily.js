@@ -26,7 +26,7 @@ function taskRows(all){
 }
 function dailyHome(){
  let a=readDaily(),n=a.filter(x=>!x.done).length
- return '<section id="daily">'+conversationBrief()+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+act(t('处理截图','Process screenshots')+icon('next',14),'showShotChat()','infoLink')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
+ return '<section id="daily">'+conversationBrief()+delegationHome()+latestShotCard()+'<div class="between">'+act(icon('list',19)+t('待办事项','Tasks')+' <span>'+n+'</span>'+icon('next',14),'showDaily()','taskTitle')+'</div>'+(taskRows(false)||act(a.length?t('全部完成，查看记录','All done · View history'):t('暂无待办','No pending tasks'),'showDaily()','taskEmpty'))+'</section>'
 }
 function showInfo(){
  const entries=savedInfo()
