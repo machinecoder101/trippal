@@ -231,12 +231,15 @@ header{padding:10px 8px}
 .roomDetails .amount{font-size:13px;color:#8590a1}
 .mosaic{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;width:55px;height:55px;gap:1px;border-radius:13px;background:#e7ebf4;padding:2px;position:relative;flex:none}
 .portrait{display:block;flex:none;margin:0;border-radius:4px}
+.emptyPortrait{background:#f5f7fa;border:1px solid #e6ebf2}
 .mosaic .portrait{width:25px;height:25px}
 .mosaic.one .portrait{width:51px;height:51px;border-radius:11px}
 .mosaic.crowd .portrait{width:16px;height:16px;border-radius:3px}
 .mosaic .count{position:absolute;right:-7px;top:-6px;min-width:20px;height:20px;border-radius:12px;border:2px solid white;background:#fc5056;font:600 11px/16px Arial;text-align:center;color:white;padding:0 4px}
 .crew .portrait{width:32px;height:32px;border-radius:10px}
+.crew .emptyPortrait{border-radius:10px}
 .chatline .portrait{width:38px;height:38px;border-radius:12px}
+.chatline .emptyPortrait{border-radius:12px}
 .inviteHint{display:flex;align-items:center;gap:12px;background:#f1f6ff;padding:16px 12px;border-radius:16px;font-size:14px}
 #createQR:disabled{opacity:.45;cursor:default}
 .passCard{text-align:center;background:linear-gradient(155deg,#eaf3ff,#f5f9ff);padding:15px;border-radius:20px;overflow-wrap:anywhere}
@@ -276,6 +279,7 @@ header{padding:10px 8px}
 .memberOpener .readMark{position:absolute;top:-1px;right:0}
 .dmEmpty{text-align:center;margin:14vh auto 0}
 .dmEmpty .portrait{margin:auto;width:76px;height:76px;border-radius:23px}
+.dmEmpty .emptyPortrait{border-radius:23px}
 .dmEmpty h3{margin:10px auto 4px}
 .memberOpener .readMark:empty{display:none}
 .fastGroup,.fastName,.switchGroup{display:flex;align-items:center;min-width:0;color:#2158bd}
@@ -309,16 +313,21 @@ header{padding:10px 8px}
 .crew header .toGroup h2{display:block}
 
 .now{flex:1;min-height:0;overflow:auto;display:flex;padding:24px 0 clamp(24px,8dvh,90px)}
-.focusBody{margin:auto;width:min(540px,calc(100% - 48px));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;overflow-wrap:anywhere}
+.focusBody{margin:auto;width:min(540px,calc(100% - 48px));display:flex;flex-direction:column;align-items:flex-start;gap:16px;text-align:left;overflow-wrap:anywhere}
 .focusBody .mascot{width:76px;height:76px}
 .greeting .mascot{width:112px;height:112px;margin-bottom:3px}
 .greeting h1{font-size:27px;font-weight:620;letter-spacing:-.5px}
 .greeting p{font-size:16px;color:#53647d;margin-top:-8px}
-.focusAnswer{font-size:19px;font-weight:500;line-height:1.65;white-space:pre-wrap}
-.currentNeed{font-size:14px;color:#51647f}
+.focusBody.greeting{align-items:center;text-align:center}
+.focusBody:not(.greeting)>.mascot{align-self:flex-start;width:44px;height:44px;border-radius:14px}
+.focusQuestion{align-self:flex-end;max-width:88%;padding:10px 14px;border-radius:17px 17px 4px 17px;background:#dce9ff;color:#20395f;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.focusAssistant{display:flex;align-items:flex-start;gap:11px;width:100%;min-width:0}
+.focusAssistant .mascot{flex:none;width:36px;height:36px;border-radius:12px}
+.focusAnswer{width:100%;margin:0;font-size:17px;font-weight:400;line-height:1.65;color:#1f2a3b;white-space:pre-wrap;text-align:left}
+.currentNeed{width:100%;font-size:14px;color:#51647f;text-align:left}
 .focusBody .card{width:100%;margin:0;background:#fffd;text-align:left;border:1px solid #fff;border-radius:20px;padding:18px;box-shadow:0 6px 28px #36467f0a}
 .focusBody .card h3{margin:4px 0}
-.focusBody .actions{justify-content:center;margin:0}
+.focusBody .actions{align-self:stretch;justify-content:flex-start;margin:0}
 .currentPic{max-width:100%;max-height:22dvh;border-radius:18px}
 .sideSettings{border-top:1px solid #e4eaf4;margin-top:12px;padding-top:12px}
 @media(max-height:540px){.now{padding:8px 0}.now .mascot{width:48px;height:48px}.focusBody{gap:9px}.greeting p{margin-top:0}}
@@ -338,12 +347,12 @@ header{padding:10px 8px}
 .founderPair>span,.founderPair img{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:2px solid white;background:#e8effa;color:#42649e}
 .founderPair img{margin-left:-9px;background:#eeedff}
 .newGroupForm .primary{min-height:46px}
-</style><link rel="stylesheet" href="daily.css?v=home-avatar-fix-20261226"><script src="meetings.js"></script><script src="daily.js?v=remove-shot-middle-20261226"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js?v=compact-home-20261226"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+</style><link rel="stylesheet" href="daily.css?v=shot-chat-permission-20261226"><script src="meetings.js"></script><script src="daily.js?v=shot-chat-permission-20261226"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js?v=compact-home-20261226"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
 
 <link rel="stylesheet" href="email.css?v=muse-mail-20261226"><link rel="stylesheet" href="responsive.css?v=mobile-tools-3col-20261226"><div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
-<link rel="stylesheet" href="account.css?v=16"><script src="vendor/phone.js"></script><script src="account.js?v=17"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+<link rel="stylesheet" href="account.css?v=17"><script src="vendor/phone.js"></script><script src="account.js?v=18"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
 const paths={
 home:'M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z',
 list:'M8 5H5Q3 5 3 7V20Q3 22 5 22H19Q21 22 21 20V7Q21 5 19 5H16 M8 3H16V7H8Z M8 12H16M8 17H14',
@@ -393,6 +402,7 @@ function discardFocus(){
 if(focusTask.attachment)URL.revokeObjectURL(focusTask.attachment)
 focusTask={}
 }
+function goHomeStart(){discardFocus();draft='';removePhoto();render()}
 const lastRoom=[0,0],pinned=[null,null]
 const currentRoom=()=>rooms()[pinned[+en]??lastRoom[+en]]
 const unseen=g=>dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
@@ -453,15 +463,15 @@ if(listing&&$('roomRows'))$('roomRows').innerHTML=roomRows()
 }
 
 const reserved=x=>/^@?(伴伴|banban)$/i.test(x.trim())
-const botName=()=>t('banban','banban')
+const botName=()=>assistantAvatarName()+'.banban'
 const botTag=()=> '@'+botName()
-const addressed=/^@(?:伴伴|banban)(?:[\s,，:：]*)(.*)$/is
+const addressed=()=>new RegExp('^@(?:伴伴|banban|'+botName().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?:[\\s,，:：]*)(.*)$','is')
 const promptsForGroup=()=>t(['发起投票','查看日程','记一笔','AA 结算','准备电话'],['Start a poll','Show plans','Add expense','Settle up','Prepare a call'])
 function mentionBot(k=-1){
 closeSheet()
 if(section!==2)tab(2)
 toggleChatVoice(false)
-let d=draftForMember(),old=d.text.replace(addressed,'$1').trim()
+let d=draftForMember(),old=d.text.replace(addressed(),'$1').trim()
 let text=botTag()+' '+(k<0?'':promptsForGroup()[k]+' ')+old
 if(text.length>300)return tip(t('请缩短消息再提及 banban','Shorten the message first'))
 $('note').value=text;updateComposer();$('note').focus();$('note').setSelectionRange(text.length,text.length)
@@ -472,7 +482,7 @@ modal(t('群 banban','Group assistant'),act(t('约个时间','Find a time'),'new
 function botIntro(){
 return '<article class="groupWelcome">'+avatar()+'<h2>'+t('有什么想一起安排的？','What shall we plan together?')+'</h2><p>'+t('在群里 @banban，或发起一次时间征集。','Mention @banban or suggest two times.')+'</p>'+act(icon('list',17)+t('约个时间','Find a time'),'newMeeting()','primary')+'</article>'
 }
-function requestText(index){return group.chat[index][1].match(addressed)?.[1].trim()||''}
+function requestText(index){return group.chat[index][1].match(addressed())?.[1].trim()||''}
 function botReply(index){
 let g=group,x=requestText(index),title,body,label,action
 if(/约.*时间|协调时间|安排.*会议|find a time/i.test(x))return chatCard(t('群 banban','Group assistant'),t('发起时间征集','Find a time'),t('让大家选择能参加的时间','Ask everyone for available times'),'newMeeting()')
@@ -554,7 +564,7 @@ const assistantAvatar=()=>{
 const avatarFile=id=>id+'.png'
 const assistantAvatarName=()=>humanAvatarNames[Number(assistantAvatar().slice(-2))-1]||'Alex'
 const assistantAvatarSource=()=>localStorage.getItem(customAssistantAvatarKey)||(assistantAvatar()==='assistant_core'?assistantCoreAsset:'avatars/'+avatarFile(assistantAvatar()))
-const avatar=()=>'<img class="mascot" src="'+assistantAvatarSource()+'" alt="banban">'
+const avatar=()=>'<img class="mascot" src="'+assistantAvatarSource()+'" alt="'+esc(botName())+'">'
 function chooseAssistantAvatar(){
  const selected=assistantAvatar()
  const custom=localStorage.getItem(customAssistantAvatarKey)
@@ -584,6 +594,7 @@ closeSheet();listing=false;lastRoom[+en]=index;group=rooms()[index];person=guest
 let listing=false,groupSearch='',listScroll=0
 
 function portrait(g,index){
+if(index===0)return '<span class="portrait emptyPortrait" aria-label="'+t('未设置头像','No profile photo')+'"></span>'
 let used=new Set(),n=0
 for(let i=0;i<=Math.min(index,8);i++){
 let name=g.people[i]
@@ -781,7 +792,7 @@ let media=event?.photo&&g.photos.find(p=>p.id===event.photo)
 let body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+(event?.photo?(media?mediaPreview(media):t('内容已删除','Removed')):esc(x))
 if(event?.voice)body=(q!=null?'<span class="chatquote">'+esc(quoted(q))+'</span>':'')+'<span class="audioClip">'+glyph('sound')+event.voice.seconds+'″</span>'
 html+='<div class="chatline '+(mine?'mine':'')+'" id="line'+index+'">'+chatAvatar(i)+'<div class="words"><small>'+esc(g.people[i])+'　'+chatTime(time)+'</small>'+act(body,event?.voice?'playNote('+index+',this)':media?"viewMedia('"+media.id+"')":'messageMenu('+index+')',media?'bubble mediaBubble':'bubble')+'</div></div>'
-if(!event&&addressed.test(x))html+=botReply(index)
+if(!event&&addressed().test(x))html+=botReply(index)
 })
 if(g.p&&!g.chat.some(m=>m[4]?.poll&&m[1]===g.p.title))html+=chatCard(t('正在投票 ›','Open poll ›'),g.p.title,g.p.ideas.length+t(' 个提议 · 点击表态',' ideas · Vote'),'tab(0)')
 return html
@@ -1214,7 +1225,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开全部功能','Open all features'))}<div class="homeIdentity"><a class="homeCardLink" href="card.html" aria-label="${esc(assistantAvatarName())} · banban"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt=""><span><b>${esc(assistantAvatarName())}</b><small>· banban</small></span></a></div></header>`+
+$('app').innerHTML=`<header><div class="homeNav"><button class="homeReset" type="button" aria-label="${t('回到首页','Back home')}" title="${t('回到首页','Back home')}" onclick="goHomeStart()">${icon('new',19)}</button>${btn('menu','menu()',t('打开全部功能','Open all features'))}</div><div class="homeIdentity"><a class="homeCardLink" href="card.html" aria-label="${esc(assistantAvatarName())} · banban"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt=""><span><b>${esc(assistantAvatarName())}</b><small>· banban</small></span></a></div></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }
@@ -1223,10 +1234,11 @@ function present(){
 let {reply,card,step,need,attachment}=focusTask
 let brief=need&&['time','recipient','edit'].includes(step)?'<p class="currentNeed">'+esc(need)+'</p>':''
 let picture=attachment?'<img class="currentPic" alt="Photo" src="'+esc(attachment)+'">':''
-return `<main class="now" aria-live="polite"><div class="focusBody">${avatar()}${picture}${brief}<p class="focusAnswer">${esc(reply)}</p>${card||''}${actions()}</div></main>`
+let question=focusTask.lastQuestion?'<div class="focusQuestion">'+esc(focusTask.lastQuestion)+'</div>':''
+return `<main class="now" aria-live="polite"><div class="focusBody">${question}<div class="focusAssistant">${avatar()}<div class="focusAnswer">${esc(reply)}</div></div>${picture}${brief}${card||''}${actions()}</div></main>`
 }
 function say(text,step='',html=''){
-if(!step||['help','safety','choose'].includes(step))focusTask={attachment:focusTask.attachment}
+if(!step||['help','safety','choose'].includes(step))focusTask={attachment:focusTask.attachment,lastQuestion:focusTask.lastQuestion}
 Object.assign(focusTask,{step,reply:text,card:html})
 render()
 }
@@ -1257,6 +1269,7 @@ function oldPhone(){if(focusTask?.step==='confirm')return prepareNumber();if(!dr
 function replyTime(h=7){submitText(t('今晚 '+(h+12)+':00',h+' PM tonight'))}
 function submitText(msg=draft,idx){
 let x=msg.trim()
+if(x)focusTask.lastQuestion=x
 if(photo&&idx===undefined){
 let attachment=photo;photo='';consumeInput(attachment)
 if(!x)return say(t('照片仅在本页显示。请用文字描述需要帮忙的事。','Local preview only. Please describe what you need.'),focusTask.step)

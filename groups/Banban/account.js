@@ -1,11 +1,13 @@
 // Authentication UI. A trusted first-party adapter is required to authorize a session.
 const account=(()=>{
 const api=window.banbanAuth
-let guest=false,userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0
+let guest=false,userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0,pendingProfileAvatar='',profileStep=0
 const valid=u=>u?.phoneVerified===true&&u?.authMethod==='sms'&&!!u.id&&!!u.maskedPhone
 const ready=()=>valid(userInfo)&&!userInfo.newUser
 const online=()=>typeof api?.sendCode==='function'&&typeof api.verify==='function'&&!!api.termsURL&&!!api.privacyURL
 const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
+const profileAvatarKey=()=> 'banban.profile.avatar.'+(userInfo?.id||'guest')
+const savedProfileAvatar=()=>localStorage.getItem(profileAvatarKey())||''
 const button=(x,fn,c='primary')=>act(x,'account.'+fn,c)
 const row=(x,y,fn)=>button('<span>'+x+'</span><small>'+y+'</small>'+icon('next',15),fn,'authRow')
 const title=()=>!guest&&invitation?t('加入 banban 群','Join a banban group'):t('手机号登录','Sign in by phone')
@@ -39,7 +41,8 @@ else render()
 function entryPoint(){
 if(guest){const name=localStorage.getItem('banban.owner.name')||'Tim';return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+esc(name)+'</b><small>'+t('我的账户 · 手机号登录','My account · Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')}
 let u=userInfo
-return button('<span class="authFace">'+(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())+'</span><span><b>'+esc(u.nickname)+'</b><small>'+t('我的账户','My account')+'</small></span>'+icon('next',18),'hub()','accountEntry')
+let custom=savedProfileAvatar(),face=custom?'<img class="accountAvatarImage" src="'+esc(custom)+'" alt="">':(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())
+return button('<span class="authFace">'+face+'</span><span><b>'+esc(u.nickname)+'</b><small>'+t('我的账户','My account')+'</small></span>'+icon('next',18),'hub()','accountEntry')
 }
 function leave(){
 if(ready()||guest)return closeSheet()
@@ -132,7 +135,7 @@ function complete(u){
 if(!valid(u))return error(t('手机号尚未验证，请重试','Phone verification required. Try again.'))
 if(guest){guest=false;location.reload();return}
 userInfo=u
-if(u.newUser)return edit()
+if(u.newUser)return onboarding(0)
 finish()
 }
 function finish(){
@@ -145,18 +148,48 @@ else render()
 }
 function edit(){
 portraitChoice=userInfo.avatarIndex||0
-screen(t('个人资料','Your profile'),'<div class="profilePick" id="profilePick">'+avatarChoices()+'</div>'+field('accountName',t('昵称','Nickname'),userInfo.nickname||hostName(),14)+'<label>'+t('常用语言','Preferred language')+'<select id="accountLang"><option value="zh">简体中文</option><option value="en">English</option></select></label>'+button(t('保存并继续','Save and continue'),'saveProfile()'),userInfo.newUser?'':'hub()')
+pendingProfileAvatar=savedProfileAvatar()
+if(userInfo.newUser)return onboarding(0)
+screen(t('个人资料','Your profile'),'<div class="profilePick" id="profilePick">'+avatarChoices()+'</div>'+field('accountName',t('昵称','Nickname'),userInfo.nickname||hostName(),14)+'<label>'+t('常用语言','Preferred language')+'<select id="accountLang"><option value="zh">简体中文</option><option value="en">English</option></select></label>'+button(t('保存并继续','Save and continue'),'saveProfile()'),'hub()')
 $('accountLang').value=userInfo.language||(en?'en':'zh')
 }
 function avatarChoices(){
-return ['🌊','🌿','⛵','🌙','☀️'].map((x,i)=>'<button aria-pressed="'+(i===portraitChoice)+'" aria-label="'+t('头像','Avatar')+' '+(i+1)+'" onclick="account.selectAvatar('+i+')">'+(i?x:avatar())+'</button>').join('')
+return ['🌊','🌿','⛵','🌙','☀️'].map((x,i)=>'<button aria-pressed="'+(!pendingProfileAvatar&&i===portraitChoice)+'" aria-label="'+t('头像','Avatar')+' '+(i+1)+'" onclick="account.selectAvatar('+i+')">'+(i?x:avatar())+'</button>').join('')
+}
+function nextProfileStep(){
+ let name=String(val('accountName')||'').trim()
+ if(!name||reserved(name))return error(t('请换一个昵称','Choose a different name'))
+ userInfo.nickname=name
+ onboarding(1)
+}
+function onboarding(step=0){
+ profileStep=step
+ const name=userInfo?.nickname||''
+ if(step===0){
+  screen(t('欢迎来到 banban','Welcome to banban'),'<div class="onboardingIntro"><div class="onboardingDots"><i class="active"></i><i></i></div><div class="authHero">'+avatar()+'<h1>'+t('先认识一下你','Let’s get to know you')+'</h1><p>'+t('给自己起一个名字，banban 会用它称呼你。','Choose a name and banban will use it to talk to you.')+'</p></div><label class="onboardingField"><span>'+t('你的名字','Your name')+'</span><input id="accountName" maxlength="40" autocomplete="name" value="'+esc(name)+'" placeholder="'+t('例如 Alex','For example, Alex')+'" aria-label="'+t('你的名字','Your name')+'"></label>'+button(t('继续','Continue'),'nextProfileStep()')+'</div>')
+  $('accountName').focus()
+  return
+ }
+ screen(t('完善你的 banban','Finish your banban'),'<div class="onboardingIntro"><div class="onboardingDots"><i class="done"></i><i class="active"></i></div><div class="authHero"><div class="onboardingAvatar" id="onboardingAvatar">'+profilePreview()+'</div><h1>'+t('选一个你的头像','Choose your avatar')+'</h1><p>'+t('你可以选择一个头像，也可以上传自己的照片。以后随时能更换。','Choose an avatar or upload your own photo. You can change it anytime.')+'</p></div><div class="profilePick" id="profilePick">'+avatarChoices()+'</div><label class="profileUpload">'+icon('camera',17)+t('上传我的头像','Upload my photo')+'<input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="account.previewAvatar(this)"></label><label class="onboardingLanguage">'+t('常用语言','Preferred language')+'<select id="accountLang"><option value="zh">简体中文</option><option value="en">English</option></select></label>'+button(t('完成设置，进入 banban','Finish and enter banban'),'saveProfile()')+button(t('返回上一步','Back'),'onboarding(0)','authLink')+'</div>','onboarding(0)')
+ $('accountLang').value=en?'en':'zh'
+}
+function profilePreview(){
+ if(pendingProfileAvatar)return '<img class="profileUploadAvatar" src="'+esc(pendingProfileAvatar)+'" alt="">'
+ return portraitChoice?['🌊','🌿','⛵','🌙','☀️'][portraitChoice]:'<span class="profilePlaceholder">'+icon('user',24)+'</span>'
+}
+function previewAvatar(input){
+ const file=input?.files?.[0];if(!file)return
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type))return error(t('请选择 JPG、PNG 或 WebP 图片','Choose a JPG, PNG or WebP image'))
+ const reader=new FileReader();reader.onload=()=>{pendingProfileAvatar=String(reader.result||'');if($('onboardingAvatar'))$('onboardingAvatar').innerHTML=profilePreview();if($('profilePick'))$('profilePick').innerHTML=avatarChoices()};reader.readAsDataURL(file)
 }
 function saveProfile(){
 let name=val('accountName')
 if(!name||reserved(name))return error(t('请更换昵称','Choose a different name'))
 run('profile',{nickname:name,language:val('accountLang'),avatarIndex:portraitChoice},u=>{
 if(!valid(u)||u.newUser)return error(t('资料未保存，请重试','Could not save your profile'))
-let first=userInfo.newUser;userInfo=u;nickname=u.nickname;first?finish():hub()
+let first=userInfo.newUser;userInfo=u;nickname=u.nickname
+try{pendingProfileAvatar?localStorage.setItem(profileAvatarKey(),pendingProfileAvatar):localStorage.removeItem(profileAvatarKey())}catch{}
+first?finish():hub()
 })
 }
 function hub(){
@@ -179,7 +212,7 @@ if(kind==='logout'||kind==='delete'){remember=false;try{localStorage.removeItem(
 if(!valid(u))return error(t('请重新验证','Please verify again'));userInfo=u;kind==='revoke'?devices():security()
 })
 }
-return {skip,selectAvatar(i){portraitChoice=i;$('profilePick').innerHTML=avatarChoices()},entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,
+return {skip,selectAvatar(i){portraitChoice=i;pendingProfileAvatar='';if($('profilePick'))$('profilePick').innerHTML=avatarChoices();if($('onboardingAvatar'))$('onboardingAvatar').innerHTML=profilePreview()},onboarding,nextProfileStep,previewAvatar,entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,
 agree(v){accepted=v;validate()},pick(c){region=c;contact()},
 digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==6||busy},
 verify(){if(/^\d{6}$/.test(val('otp')))run('verify',{challengeId:challenge.id,code:val('otp')},complete)},

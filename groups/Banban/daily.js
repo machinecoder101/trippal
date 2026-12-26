@@ -70,23 +70,66 @@ function saveShotArchive(text){
  try{localStorage.setItem(shotArchiveKey(),JSON.stringify(items.slice(0,300)))}catch{localStorage.setItem(shotArchiveKey(),JSON.stringify(items.slice(0,80)))}
 }
 let shotChatMessages=[],shotChatOpen=false
+const shotPermissionKey=()=> 'banban.screenshots.permission.v1.'+(account.signed?'user.'+account.id:'guest')
+const shotPermissionGranted=()=>localStorage.getItem(shotPermissionKey())==='granted'
+let shotLibraryFiles=[]
 function closeShotChat(){shotChatOpen=false;shotChatMessages=[];render()}
 function shotFullPage(title,body){$('app').innerHTML='<main class="shotFullscreen"><header class="shotFullHeader"><button class="shotBack" type="button" aria-label="'+t('返回首页','Back home')+'" onclick="closeShotChat()">'+icon('next',22)+'</button><h1>'+title+'</h1><span></span></header>'+body+'</main>';document.body.style.overflow=''}
+function shotChatRows(){
+ return shotChatMessages.map(m=>'<div class="mailChatMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<img src="'+assistantAvatarSource()+'" alt="">':'')+'<div><small>'+t(m.who==='user'?'你':'banban',m.who==='user'?'You':'banban')+'</small><div class="mailChatBubble">'+m.text+'</div></div></div>').join('')
+}
+function shotComposer(){
+ return '<form id="shotChatForm" class="composer shotChatComposer mailComposer"><button type="button" class="shotChatMode" aria-label="'+t('切换键盘','Switch keyboard')+'">'+glyph('keyboard')+'</button><textarea id="shotChatInput" rows="1" autocomplete="off" placeholder="'+t('告诉 banban 你想从截图里找什么…','Tell banban what to find in your screenshots…')+'" aria-label="'+t('询问截图内容','Ask about screenshots')+'"></textarea><button type="button" aria-label="'+t('添加截图','Add screenshot')+'" onclick="importShot()">'+glyph('camera')+'</button><button type="button" aria-label="'+t('更多','More')+'" onclick="shotWorkspace(\'permission\')">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="'+t('发送','Send')+'">'+icon('up',21)+'</button></form>'
+}
+function shotStartCard(){
+ return '<div class="mailStartCard"><div><b>'+t('你只需要给我一次授权','You only authorize once')+'</b><p>'+t('连接后我会自动读取最新截图，提取待办、时间、地址和重要信息。你不用再一张张手动上传。','After connecting, I will read new screenshots, extract tasks, dates, addresses and important details. You will not need to upload them one by one.')+'</p></div><button class="primary" onclick="connectShotLibrary()">'+t('连接我的相册','Connect my photos')+'</button></div>'
+}
+function shotPermissionCard(){
+ return '<div class="mailPermission shotPermissionChat"><div class="mailPermissionTitle"><span class="mailProviderMark">'+glyph('camera')+'</span><div><b>'+t('连接我的相册','Connect my photos')+'</b><small>'+t('授权一次，后续持续整理截图','Authorize once for continuous screenshot organization')+'</small></div></div><div class="mailScope"><label><input type="checkbox" checked disabled> '+t('读取最新截图和图片文字','Read recent screenshots and image text')+'</label><label><input type="checkbox" checked disabled> '+t('提取待办、时间和重要信息','Extract tasks, dates and important details')+'</label><label><input type="checkbox" checked disabled> '+t('建立可搜索的截图历史','Build a searchable screenshot history')+'</label></div><small>'+t('只会读取你选择的图片。浏览器原型会一次选择多张图片，正式 App 接入系统相册权限。','Only the images you choose are read. This prototype selects multiple images once. The native app will use system photo permissions.')+'</small><input id="shotLibraryInput" type="file" accept="image/*" multiple hidden><button class="primary" onclick="authorizeShotLibrary()">'+t('授权并开始整理截图','Authorize and organize screenshots')+'</button><button class="bare" onclick="shotWorkspace(\'welcome\')">'+t('返回','Back')+'</button></div>'
+}
+function shotProcessingCard(){
+ return '<div class="mailProcessing"><span class="statusDot"></span><div><b>'+t('banban 正在读取最新截图…','banban is reading your latest screenshots…')+'</b><small>'+t('读取 → 识别文字 → 提取待办 → 建立可搜索记录','Read → recognize text → extract tasks → build searchable history')+'</small></div><div class="mailProgress"><i></i><i></i><i></i><i></i></div></div>'
+}
+function shotQuick(stage){
+ if(stage==='welcome')return '<div class="mailChatQuick"><button type="button" onclick="connectShotLibrary()">'+t('连接我的相册','Connect my photos')+'</button></div>'
+ if(stage==='processing')return ''
+ return '<div class="mailChatQuick"><button type="button" onclick="shotChatQuick(\'analyze\')">'+t('分析最新截图','Analyze latest')+'</button><button type="button" onclick="shotChatQuick(\'search\')">'+t('搜索截图历史','Search history')+'</button><button type="button" onclick="importShot()">'+t('添加一张截图','Add a screenshot')+'</button></div>'
+}
+function shotWorkspace(stage='welcome'){
+ shotChatOpen=true
+ const connected=shotPermissionGranted()||stage==='processing'
+ const initial='<div class="mailChatMessage assistant"><img src="'+assistantAvatarSource()+'" alt=""><div><small>banban</small><div class="mailChatBubble">'+(connected?t('相册已连接。你可以让我分析最新截图，也可以直接搜索过去截图里的信息。','Your photo library is connected. Ask me to analyze the latest screenshot or search information from past screenshots.'):t('把截图交给我就好。我会自动读取最新截图，提取待办、重要信息和可搜索的内容。以后你只需要继续截图，不用再手动上传。','Give me your screenshots. I will read the latest one, extract tasks and important information, and make everything searchable. You only need to keep taking screenshots.') )+'</div></div></div>'
+ const body='<section class="mailChat shotChat"><div class="mailChatIntro"><img src="'+assistantAvatarSource()+'" alt=""><div><h2>'+t('banban 处理我的截图','banban handles my screenshots')+'</h2><p>'+t('一次授权，持续整理。你只在需要决定时出现。','One authorization. Continuous organization. You step in only when a decision is needed.')+'</p></div><span class="mailLive">● '+(connected?t('持续整理中','Organizing'):t('未连接','Not connected'))+'</span></div><div id="shotChatLog" class="mailChatLog">'+(shotChatRows()||initial)+'</div>'+shotQuick(stage)+(stage==='welcome'?shotStartCard():stage==='permission'?shotPermissionCard():stage==='processing'?shotProcessingCard():'')+shotComposer()+'</section>'
+ shotFullPage(t('处理截图','Screenshots'),body)
+ const form=$('shotChatForm'),input=$('shotChatInput')
+ if(form)form.onsubmit=e=>{e.preventDefault();shotChatSend(input.value)}
+}
+function connectShotLibrary(){shotWorkspace('permission')}
+function authorizeShotLibrary(){
+ const input=$('shotLibraryInput');if(!input)return
+ input.onchange=()=>{
+  const files=[...input.files].filter(file=>file.type.startsWith('image/'))
+  if(!files.length)return
+  shotLibraryFiles=files.sort((a,b)=>b.lastModified-a.lastModified)
+  localStorage.setItem(shotPermissionKey(),'granted')
+  shotChatMessages=[{who:'assistant',text:t('相册已授权。我会自动读取最新截图，并把需要行动的事情整理出来。','Photo library connected. I will read the latest screenshot and organize anything that needs action.')}]
+  shotWorkspace('processing')
+  setTimeout(()=>readShot(shotLibraryFiles[0]),850)
+ }
+ input.click()
+}
 function shotHistoryRows(query=''){
  const q=query.trim().toLowerCase(),items=readShotArchive().filter(item=>!q||item.text.toLowerCase().includes(q))
  return items.map(item=>'<button class="shotChatResult" data-shot-id="'+esc(item.id)+'"><small>'+new Date(item.time).toLocaleDateString('zh-CN')+'</small><b>'+esc(item.text.split('\n').find(Boolean)?.slice(0,90)||'截图')+'</b><span>'+esc(item.text.replace(/\s+/g,' ').slice(0,150))+'</span></button>').join('')
 }
-function renderShotChat(){
- const rows=shotChatMessages.map(m=>'<div class="shotChatMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<img src="'+assistantAvatarSource()+'" alt="">':'')+'<div><small>'+t(m.who==='user'?'你':'banban',m.who==='user'?'You':'banban')+'</small><div class="shotChatBubble">'+m.text+'</div></div></div>').join('')
- shotChatOpen=true
- shotFullPage(t('截图助手','Screenshot assistant'),'<section class="shotChat"><div class="shotChatIntro"><img src="'+assistantAvatarSource()+'" alt=""><div><h2>'+t('把截图交给 banban','Give screenshots to banban')+'</h2><p>'+t('我会提取待办，也能帮你找回截图里的信息。','I can extract tasks and find information from your screenshots.')+'</p></div></div><div id="shotChatLog" class="shotChatLog">'+(rows||'<div class="shotChatMessage assistant"><img src="'+assistantAvatarSource()+'" alt=""><div><small>banban</small><div class="shotChatBubble">'+t('你好。你可以让我分析最新截图，或者直接问我之前截图里的内容。','Ask me to analyze your latest screenshot or search anything from your screenshot history.')+'</div></div></div>')+'</div><div class="shotChatQuick"><button type="button" onclick="shotChatQuick(\'analyze\')">'+t('分析最新截图','Analyze latest')+'</button><button type="button" onclick="shotChatQuick(\'search\')">'+t('搜索截图历史','Search history')+'</button><button type="button" onclick="importShot()">'+t('添加一张截图','Add a screenshot')+'</button></div><form id="shotChatForm" class="composer shotChatComposer"><button type="button" class="shotChatMode" aria-label="切换键盘">'+glyph('keyboard')+'</button><textarea id="shotChatInput" rows="1" autocomplete="off" placeholder="问 banban 截图里的内容…" aria-label="询问截图内容"></textarea><button type="button" aria-label="添加截图" onclick="importShot()">'+glyph('camera')+'</button><button type="button" aria-label="更多">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="发送">'+icon('up',21)+'</button></form></section>')
- const form=$('shotChatForm'),input=$('shotChatInput')
- if(form)form.onsubmit=e=>{e.preventDefault();shotChatSend(input.value)}
- document.querySelectorAll('.shotChatResult').forEach(row=>row.onclick=()=>{const item=readShotArchive().find(x=>x.id===row.dataset.shotId);if(item)showExtractedShot(item.text,null)})
-}
-function showShotChat(){shotChatMessages=[];shotChatOpen=true;renderShotChat()}
+function renderShotChat(){shotWorkspace(shotPermissionGranted()?'connected':'welcome');document.querySelectorAll('.shotChatResult').forEach(row=>row.onclick=()=>{const item=readShotArchive().find(x=>x.id===row.dataset.shotId);if(item)showExtractedShot(item.text,null)})}
+function showShotChat(){shotChatMessages=[];shotChatOpen=true;shotWorkspace(shotPermissionGranted()?'connected':'welcome')}
 function shotChatQuick(action){
- if(action==='analyze'){shotChatMessages.push({who:'assistant',text:t('好，我先处理最新截图，把里面需要行动的事情提取出来。','I will process the latest screenshot and extract anything that needs action.')});renderShotChat();setTimeout(()=>importShot(),0);return}
+ if(action==='analyze'){
+  const latest=shotLibraryFiles[0]
+  if(latest){shotChatMessages.push({who:'assistant',text:t('好，我先处理最新截图，把里面需要行动的事情提取出来。','I will process the latest screenshot and extract anything that needs action.')});renderShotChat();setTimeout(()=>readShot(latest),120);return}
+  shotChatMessages.push({who:'assistant',text:t('相册已经授权。之后你保存新截图时，我会自动读取最新一张并整理成待办。现在也可以点输入框右侧的相机，临时补充一张截图。','Your photo library is connected. I will read new screenshots as you save them and turn them into tasks. You can also use the camera button to add one now.')});renderShotChat();return
+ }
  shotChatMessages.push({who:'assistant',text:t('你可以问我“之前截图里的订单号是什么”或“找有地址的截图”，我会从历史记录里找。','Ask “what was the order number in my screenshots?” or “find the screenshot with an address.” I will search your history.')});renderShotChat()
 }
 function shotChatSend(raw){
@@ -116,12 +159,10 @@ function reviewLatestShot(){
  showExtractedShot(s.text,null)
 }
 function importShot(){
- const linked=shotSessions.has(dailyKey())
- shotChatOpen=true
- shotFullPage(t('截图提取','Screenshots'),'<section class="shotImportPage"><div class="shotEntry">'+icon('list',32)+'<h2>'+t('回来就能看最新截图','Your latest screenshot, ready')+'</h2><p>'+t('连接截图文件夹后，本页会在你返回时自动提取最新一张图。','Connect a screenshots folder. When you return to this tab, it reads the newest image.')+'</p></div>'+
- (linked?act(t('关闭自动提取','Disconnect'),'disconnectShots()','outline'):(window.showDirectoryPicker?act(t('连接截图文件夹','Connect screenshots folder'),'connectShots()'):'')+act(t('体验自动提取示例','Preview automatic extraction'),'demoLatestShot()','soft'))+
- '<input id="shotFile" type="file" hidden accept="image/*" onchange="if(this.files[0])readShot(this.files[0])">'+act(t('手动选择一张','Choose one manually'),"document.getElementById('shotFile').click()",'outline')+
- '<small>'+t('网页仅在本次打开期间读取已选文件夹，图片在本机识别。','This tab reads the chosen folder for this session. Recognition runs locally.')+'</small></section>')
+ if(!shotPermissionGranted())return shotWorkspace('welcome')
+ const input=document.createElement('input');input.type='file';input.accept='image/*';input.multiple=true
+ input.onchange=()=>{const files=[...input.files].filter(file=>file.type.startsWith('image/'));if(!files.length)return;shotLibraryFiles=files.sort((a,b)=>b.lastModified-a.lastModified);readShot(shotLibraryFiles[0])}
+ input.click()
 }
 function disconnectShots(){shotSessions.delete(dailyKey());closeShotChat();refreshLatestShot()}
 function demoLatestShot(){
