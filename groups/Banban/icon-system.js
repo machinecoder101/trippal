@@ -1,5 +1,5 @@
 /* banban icon system
-   24px geometry, one rounded 1.75px stroke, and clear negative space. */
+   24px geometry, bold rounded black strokes, and clear negative space. */
 (() => {
   const paths = {
     home:'M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z',
@@ -15,7 +15,7 @@
     clock:'M12 6v6l3.5 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', food:'M6 3v7a3 3 0 0 0 6 0V3M9 3v18M18 21V3c-3 2-4 5-2.5 10H18', car:'M4 17v-5l2.5-6h11L20 12v5M4 12h16M7 15h.1M17 15h.1M6 19v-2M18 19v-2',
     bed:'M3.5 19V6M20.5 19v-6.5H3.5M3.5 15h17M6 12.5V9.8a2.8 2.8 0 0 1 2.8-2.8h4.5a3.7 3.7 0 0 1 3.7 3.7v1.8', med:'M9.2 4.5h5.6v5.6h5.7v5.7h-5.7v5.7H9.2v-5.7H3.5v-5.7h5.7Z', check:'M4.5 12.5 9.5 17.5 19.5 7', bag:'M4 8.5h16l-1 12H5l-1-12ZM8 8.5V6a4 4 0 0 1 8 0v2.5',
     chat:'M4 5.5h16v11H9l-4 3v-3H4Z', mail:'M4 6h16v12H4Z M4.5 7l7.5 6 7.5-6', copy:'M8 8V5.5h10.5V16H16M5.5 8H16v10.5H5.5Z', download:'M12 4v10M8.5 10.5 12 14l3.5-3.5M5 19.5h14', search:'M10.8 18a7.2 7.2 0 1 0 0-14.4 7.2 7.2 0 0 0 0 14.4ZM16 16l4.5 4.5',
-    share:'M7 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9.2 9.5l5.6-2.8M9.2 10.8l5.6 4.1', scan:'M4 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4', key:'M14.5 9a4.5 4.5 0 1 0-8.3 2.4L4 13.6v3h3v-2h2v-2.1A4.5 4.5 0 0 0 14.5 9ZM18 5v3M20 7h-4', lock:'M6 10h12v10H6zM8.5 10V7a3.5 3.5 0 0 1 7 0v3', alert:'M12 4 21 20H3Z M12 9v5M12 17.5h.01', new:'M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5M6 6l3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18'
+    share:'M7 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9.2 9.5l5.6-2.8M9.2 10.8l5.6 4.1', scan:'M4 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4', key:'M14.5 9a4.5 4.5 0 1 0-8.3 2.4L4 13.6v3h3v-2h2v-2.1A4.5 4.5 0 0 0 14.5 9ZM18 5v3M20 7h-4', lock:'M6 10h12v10H6zM8.5 10V7a3.5 3.5 0 0 1 7 0v3', alert:'M12 4 21 20H3Z M12 9v5M12 17.5h.01', new:'M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5M6 6l3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18', file:'M6 4h8l4 4v12H6Z M14 4v4h4 M9 12h6M9 15.5h6', contact:'M12 5.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM5 20c.7-3.1 3-4.8 7-4.8s6.3 1.7 7 4.8'
   }
   const custom={
     camera:'<path d="M4 8.5h4l1.4-2h5.2l1.4 2H20v10.5H4Z"/><circle cx="12" cy="13.4" r="3.2"/>',
@@ -24,9 +24,9 @@
     sound:'<path d="M5 10v4h3l4 3V7l-4 3Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.8 7a7.5 7.5 0 0 1 0 10"/>',
     settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.8 1.8 0 0 0 .36 1.98l.06.06-1.7 1.7-.06-.06a1.8 1.8 0 0 0-1.98-.36 1.8 1.8 0 0 0-1.1 1.65V20h-2.4v-.03a1.8 1.8 0 0 0-1.1-1.65 1.8 1.8 0 0 0-1.98.36l-.06.06-1.7-1.7.06-.06A1.8 1.8 0 0 0 8.1 15a1.8 1.8 0 0 0-1.65-1.1H6v-2.4h.45A1.8 1.8 0 0 0 8.1 10a1.8 1.8 0 0 0-.36-1.98l-.06-.06 1.7-1.7.06.06a1.8 1.8 0 0 0 1.98.36 1.8 1.8 0 0 0 1.1-1.65V5h2.4v.03a1.8 1.8 0 0 0 1.1 1.65 1.8 1.8 0 0 0 1.98-.36l.06-.06 1.7 1.7-.06.06A1.8 1.8 0 0 0 19.4 10c.2.64.8 1.1 1.45 1.1H21v2.4h-.15A1.8 1.8 0 0 0 19.4 15Z"/>'
   }
-  function svg(key,size=21,color='currentColor') {
+  function svg(key,size=21,color='#111111') {
     const body=custom[key]||`<path d="${paths[key]||paths.list}"/>`
-    return `<svg class="bbIcon bbIcon-${key}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+    return `<svg class="bbIcon bbIcon-${key}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
   }
   window.BanbanIconPaths=paths
   window.BanbanIconSvg=svg

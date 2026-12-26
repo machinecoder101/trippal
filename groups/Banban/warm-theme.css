@@ -19,10 +19,10 @@ html, body { background: var(--bb-canvas); color: var(--bb-ink); }
 button, input, textarea, select { font-family: inherit; }
 button:focus-visible, a:focus-visible { outline-color: #6c88e5 !important; }
 .bbIcon { display: inline-block; vertical-align: middle; flex: none; stroke-linecap: round; stroke-linejoin: round; }
-.bbIcon-phone, .bbIcon-sound { stroke-width: 1.8; }
-.bbIcon-up { stroke-width: 1.9; }
+.bbIcon-phone, .bbIcon-sound { stroke-width: 2.2; }
+.bbIcon-up { stroke-width: 2.2; }
 .planIcon .bbIcon, .listIcon .bbIcon, .profileGlyph .bbIcon { width: 19px; height: 19px; }
-.listIcon .bbIcon, .profileGlyph .bbIcon { stroke-width: 1.65; }
+.listIcon .bbIcon, .profileGlyph .bbIcon { stroke-width: 2.2; }
 .planIcon .bbIcon { width: 16px; height: 16px; }
 .voiceIcon .bbIcon, .sourceIcon .bbIcon { width: 18px; height: 18px; }
 #app .drawerFeatureIcon .bbIcon { width: 18px; height: 18px; }
@@ -71,7 +71,7 @@ button:focus-visible, a:focus-visible { outline-color: #6c88e5 !important; }
   box-shadow: 0 6px 18px rgba(37, 53, 88, .06) !important;
   color: var(--bb-ink) !important;
 }
-#app .suggest svg:first-child { color: var(--bb-blue); }
+#app .suggest svg:first-child { color: #111111; }
 #app .dock { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
 #app .dock .tools { margin-bottom: 10px; }
 #app .dock .tools .chip, #app .dock .tools .crewStart {

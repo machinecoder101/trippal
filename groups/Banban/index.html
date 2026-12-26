@@ -37,7 +37,7 @@ textarea{width:100%;resize:none;display:block;padding:0 7px;outline:none;line-he
 .suggestions{width:min(100%,490px);text-align:left}
 .suggest{color:#454c49;width:100%;padding:14px 6px;font-size:15px;text-align:left;gap:12px;font-weight:400}
 .suggest+.suggest{border-top:1px solid #eef0ef}
-.suggest svg:first-child{color:var(--teal)}.suggest svg:last-child{margin-left:auto;color:#a3aaa6}
+.suggest svg:first-child{color:#111}.suggest svg:last-child{margin-left:auto;color:#a3aaa6}
 footer{text-align:center;color:#828986;padding:10px 8px calc(12px + env(safe-area-inset-bottom));font-size:12px}
 .inner{padding:22px 0}
 .msg{margin:0 0 26px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -352,7 +352,7 @@ header{padding:10px 8px}
 </defs></svg>
 
 <link rel="stylesheet" href="email.css?v=muse-mail-20261226"><link rel="stylesheet" href="responsive.css?v=compact-tools-20261226"><div id="app"></div><div id="overlay"></div><div id="toast" role="status"></div>
-<link rel="stylesheet" href="account.css?v=17"><script src="icon-system.js?v=logo-icons-20261226"></script><script src="vendor/phone.js"></script><script src="account.js?v=18"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
+<link rel="stylesheet" href="account.css?v=17"><script src="icon-system.js?v=logo-icons-black-20261226"></script><script src="vendor/phone.js"></script><script src="account.js?v=18"></script><script src="vendor/qr.js"></script><script src="vendor/peer.js"></script><script>
 const paths={
 home:'M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z',
 list:'M7 4.5h10a2 2 0 0 1 2 2v13H5v-13a2 2 0 0 1 2-2ZM9 3h6v3H9ZM8.5 11h7M8.5 15h5',
@@ -366,7 +366,7 @@ food:'M6 3v7a3 3 0 0 0 6 0V3M9 3v18M18 21V3c-3 2-4 5-2.5 10H18',
 car:'M4 17v-5l2.5-6h11L20 12v5M4 12h16M7 15h.1M17 15h.1M6 19v-2M18 19v-2',
 bed:'M3.5 19V6M20.5 19v-6.5H3.5M3.5 15h17M6 12.5V9.8a2.8 2.8 0 0 1 2.8-2.8h4.5a3.7 3.7 0 0 1 3.7 3.7v1.8',
 med:'M9.2 4.5h5.6v5.6h5.7v5.7h-5.7v5.7H9.2v-5.7H3.5v-5.7h5.7Z',check:'M4.5 12.5 9.5 17.5 19.5 7',bag:'M4 8.5h16l-1 12H5l-1-12ZM8 8.5V6a4 4 0 0 1 8 0v2.5'}
-const icon=(k,s=21,c='currentColor')=>window.BanbanIconSvg(k,s,c)
+const icon=(k,s=21,c='#111111')=>window.BanbanIconSvg(k,s,c)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const $=id=>document.getElementById(id)
 let en=false
@@ -1201,7 +1201,7 @@ window.addEventListener('blur',()=>endSpeech(true))
 function composer(){
 const room=currentRoom()
 const compact=!room
-const call=act(icon('phoneOut',17,'#3475ff')+t('打电话','Call'),'phone()','chip')
+const call=act(icon('phoneOut',17)+t('打电话','Call'),'phone()','chip')
 const tools=room?shotBtn():shotBtn(true)+emailShortcut(true)
 return `<div class="dock"><div class="tools">${shortcut(compact)}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">

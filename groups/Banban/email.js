@@ -1,7 +1,7 @@
 let mailFlowState={connected:false,provider:'',stage:'welcome',permissions:{read:true,send:false},messages:[],queueIndex:null}
 
 function emailShortcut(compact=false){
- return act(icon('mail',18,'#337b74')+t(compact?'邮件':'处理邮件','Email'),'openEmail()','chip')
+ return act(icon('mail',18)+t(compact?'邮件':'处理邮件','Email'),'openEmail()','chip')
 }
 function mailStatus(item){
  if(item.done)return t('已完成','Completed')

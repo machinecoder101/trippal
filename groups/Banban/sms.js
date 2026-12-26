@@ -1,5 +1,5 @@
 function smsShortcut(){
- return act(icon('chat',18,'#4378d4')+t('处理短信','SMS'),'openSms()','chip')
+ return act(icon('chat',18)+t('处理短信','SMS'),'openSms()','chip')
 }
 function openSms(){
  modal(t('处理短信','SMS'),`<div class="batchHelp"><div class="chatHero"><img src="${assistantAvatarSource()}" alt=""><div><h3>${t('让我帮你处理全部短信','Let me handle all your texts')}</h3><p>${t('授权后，我会扫描全部短信，提取重要信息、验证码、安排和风险提醒。','After you authorize, I will scan all texts and extract important information, codes, plans and risk alerts.')}</p></div></div>

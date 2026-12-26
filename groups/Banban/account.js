@@ -82,7 +82,7 @@ challenge=null
 let name=!guest&&invitation?readInviteName(invitation[4]):''
 screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到 banban','Welcome to banban')}</p></div>
 <form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div>
-<small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('用于验证你的身份。','Verify your identity.')}</small>
+<small id="format"></small><small class="whyPhone">${icon('shield',16)}${t('用于验证你的身份。','Verify your identity.')}</small>
 <button class="primary" id="requestCode" disabled>${t('获取短信验证码','Send SMS code')}</button></form>
 ${online()?`<div class="consent"><input id="accept" type="checkbox" ${accepted?'checked':''} onchange="account.agree(this.checked)" aria-label="${t('同意条款','Agree to terms')}"><span>${t('我已阅读并同意','I agree to the ')}${button(t('《用户协议》','Terms'),"legal(false)",'inlineLink')}${t('和',' and ')}${button(t('《隐私政策》','Privacy Policy'),"legal(true)",'inlineLink')}</span></div>`:'<small class="authNotice">'+unavailable()+'</small>'}
 ${button(guest?t('返回继续使用','Return to app'):t('跳过注册，直接体验','Continue as guest'),'skip()',online()?'outline':'primary')}

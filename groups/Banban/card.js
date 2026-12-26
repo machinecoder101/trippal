@@ -165,7 +165,7 @@ function render(){
  let body='',title='',tools=''
  if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
- title='我的 banban';tools=button('manage','管理我的 banban','link')
+ title='我的 banban';tools=button('manage',cardGlyph('settings')+'<span>管理我的 banban</span>','topAction')
  body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存名片','soft')+button('visit','预览访客视角','soft')+'</div>'
  body+='<a class="soft" href="index.html#guest">回首页处理来访</a>'
  const entries=Object.values(model.requests).reverse()
@@ -178,7 +178,7 @@ function render(){
  [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div></section>'+button('owner','返回我的 banban','link')
  if(location.protocol==='file:')body+='<small>本地预览分享邀请文字。跨设备联系需要上线访客页面和请求服务。</small>'
  }else if(page==='manage'&&!external){
- title='管理我的 banban';body=memoryPage()
+ title='管理我的 banban';tools=button('owner',cardGlyph('back')+'<span>我的 banban</span>','topAction');body=memoryPage()
  }else if(page==='settings'&&!external){
  title='接待与预约';tools=button('manage','返回管理','link');body=form(input('对外显示的称呼','ownerName',model.name,'text',20)+'<label>访客想约时间时<select id="directBook"><option value="yes">直接提供可约时段</option><option value="no" '+(model.auto===false?'selected':'')+'>先问我</option></select></label><label>这些话题先问我<input id="askFirst" maxlength="100" value="'+escapeHtml(model.ask??'报价、合同')+'" placeholder="用顿号分隔"></label>'+ruleFields()+'<label>谁能发起请求<select id="policy"><option value="open">获得链接或二维码的人</option><option value="paused" '+(model.policy==='paused'?'selected':'')+'>暂停接收新请求</option></select></label>','保存设置')+(liveSession?'':button('rotate','更换联系二维码','soft'))
  }else if(page==='visit'||page==='times'||page==='compose'){

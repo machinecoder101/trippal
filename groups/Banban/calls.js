@@ -4,7 +4,7 @@
   const I=(k,s=20)=>icon(k,s)
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const B=(id,label,cls='pill')=>'<button type="button" class="'+cls+'" data-e="'+id+'">'+label+'</button>'
-  const G=(k,s=22)=>k==='file'?'<svg class="bbIcon bbIcon-file" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h8l4 4v12H6Z"/><path d="M14 4v4h4M9 12h6M9 15.5h6"/></svg>':k==='contact'?'<svg class="bbIcon bbIcon-contact" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5.2 20c.7-3.2 3-5 6.8-5s6.1 1.8 6.8 5"/></svg>':icon(k,s)
+  const G=(k,s=22)=>icon(k,s)
   const wave='<span class="wave">'+[0,2,4,1,3].map(i=>'<i style="animation-delay:-.'+i+'s"></i>').join('')+'</span>'
   let state='chat',messages=[],draft='',phone='',goal='',name='',source='single',voiceMode='banban-female',voiceReady=false,language='中文',timeMode='立即拨打',voiceReturn='chat',fileName='',shotName='',timer,start,elapsed=0,job=false,batchRows=[],selectedContact=null
   const clock=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')
