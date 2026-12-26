@@ -1180,7 +1180,7 @@ function composer(){
 const room=currentRoom()
 const compact=!room
 const call=act(icon('phoneOut',17,'#3475ff')+t('打电话','Call'),'phone()','chip')
-const tools=room?call+shotBtn():shotBtn(true)+emailShortcut(true)+call
+const tools=room?call+shotBtn():shotBtn(true)+call
 return `<div class="dock"><div class="tools">${shortcut(compact)}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
