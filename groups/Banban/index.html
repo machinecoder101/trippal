@@ -75,7 +75,7 @@ header .bare:hover{background:#ffffff80}
 .welcome{display:flex;gap:16px;align-items:center;margin-bottom:25px}
 .welcome h1{font-size:28px;letter-spacing:-.7px;margin-bottom:5px}
 .welcome p{font-size:16px;color:#56637b}
-.mascot{width:85px;height:85px;flex:none;filter:drop-shadow(0 6px 6px #607fc329)}
+.mascot{width:85px;height:85px;flex:none;object-fit:cover;border-radius:24px;filter:drop-shadow(0 6px 6px #607fc329)}
 .suggestions{display:grid;justify-items:start;gap:12px;width:100%}
 .suggest{width:fit-content;border:0!important;border-radius:8px 22px 22px 22px;background:white;box-shadow:0 3px 11px #4569ad08;padding:12px 18px 12px 13px;gap:8px;font-size:16px;color:#242e40}
 .suggest:hover,.tools .chip:hover{background:#f8fbff}
@@ -380,7 +380,7 @@ return `<h1>${t('我的','My account')}</h1><div class="card stack">${act(icon('
 const hostName=()=>nickname||t('群主','Host')
 function editName(){modal(t('建群昵称','Host name'),field('nickname',t('用于新建的 banban 群','For new groups'),hostName(),14)+act(t('保存','Save'),'saveName()'))}
 function saveName(){if(reserved(val('nickname')))return tip(t('请换一个昵称','Choose another name'));if(!val('nickname'))return tip(t('请输入昵称','Enter a name'));nickname=val('nickname');stats()}
-Object.assign(paths,{menu:'M3 7H21M3 16H15',new:'M12 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V13M9 15L10 11 19 2 22 5 13 14Z',plus:'M5 12H19M12 5V19',arrow:'M19 18V5H6M19 5 5 19',chat:'M21 11a9 9 0 0 1-12 9L3 21 4 16A9 9 0 1 1 21 11'})
+Object.assign(paths,{menu:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',scan:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M8 12H16M12 8V16',mail:'M3 6H21V18H3ZM3 7L12 13L21 7',alert:'M12 3L22 20H2Z M12 9V13M12 17H12',phoneOut:'M5 3H8L10 8 7.5 10Q9 14 14 16.5L16 14 21 16V19Q21 22 17 21Q5 19 3 7Q2 3 5 3ZM15 3H21V9M21 3L15 9',phoneIn:'M5 3H8L10 8 7.5 10Q9 14 14 16.5L16 14 21 16V19Q21 22 17 21Q5 19 3 7Q2 3 5 3ZM9 21H3V15M3 21L9 15',new:'M12 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V13M9 15L10 11 19 2 22 5 13 14Z',plus:'M5 12H19M12 5V19',arrow:'M19 18V5H6M19 5 5 19',chat:'M21 11a9 9 0 0 1-12 9L3 21 4 16A9 9 0 1 1 21 11'})
 const prompts=()=>t(['帮我打电话，订今晚的双人晚餐','联系接机司机，问在哪里见面','问问酒店能不能延迟退房','帮我问医院有没有中文导诊','问问商场今天几点关门'],['Call to book dinner for two tonight','Ask my driver where to meet','Ask my hotel about late checkout','Find English assistance at a hospital','Ask when the mall closes'])
 let focusTask={}
 const mobile=matchMedia('(max-width:700px)')
@@ -431,16 +431,16 @@ return act(mosaic(g,0)+'<b>'+esc(g.name)+'</b>'+badge(unseen(g)),'enterGroup('+i
 return '<div class="between"><small>'+t('我的 banban 群','My groups')+'</small>'+act(t('全部','All')+icon('next',14),'groupList()','bare')+'</div>'+links.join('')+(dms.length?'<small>'+t('私聊','Direct messages')+'</small>'+dms.sort((a,b)=>b.time-a.time).map(x=>x.line).join(''):'')
 }
 function drawerFeature(iconName,title,description,action){
- const glyph=iconName==='mail'?'<span aria-hidden="true" style="font-size:19px;line-height:1">✉</span>':icon(iconName,18)
+ const glyph=icon(iconName,18)
  return '<button class="drawerFeature" onclick="closeSheet();'+action+'"><span class="drawerFeatureIcon">'+glyph+'</span><span class="drawerFeatureCopy"><b>'+title+'</b><small>'+description+'</small></span>'+icon('next',15)+'</button>'
 }
 function drawerFeatures(){
  return '<section class="drawerFeatures"><div class="drawerSectionTitle">'+t('全部功能','All features')+'</div>'+[
-  drawerFeature('search',t('处理截图','Process screenshots'),t('提取待办，保存并搜索重要信息','Extract tasks and search saved information'),'showShotChat()'),
+  drawerFeature('scan',t('处理截图','Process screenshots'),t('提取待办，保存并搜索重要信息','Extract tasks and search saved information'),'showShotChat()'),
   drawerFeature('mail',t('处理邮件','Process email'),t('一次授权，整理整个收件箱','Authorize once and organize the full inbox'),'openEmail()'),
-  drawerFeature('phone',t('帮我打电话','Make a call'),t('和 banban 说清楚后启动通话','Brief banban, then start the call'),'phone()'),
+  drawerFeature('phoneOut',t('帮我打电话','Make a call'),t('和 banban 说清楚后启动通话','Brief banban, then start the call'),'phone()'),
   drawerFeature('chat',t('处理短信','Process texts'),t('整理全部短信，提取待办和风险','Organize all texts, tasks and risks'),'openSms()'),
-  drawerFeature('phone',t('帮我接电话','Answer calls'),t('让 banban 先替你接听和整理重点','Let banban answer and summarize first'),'receiveCall()')
+  drawerFeature('phoneIn',t('帮我接电话','Answer calls'),t('让 banban 先替你接听和整理重点','Let banban answer and summarize first'),'receiveCall()')
  ].join('')+'</section>'
 }
 function privateHome(){
@@ -649,7 +649,7 @@ function createGroup(){
 modal(t('创建 banban 群','Create a group'),`<form class="newGroupForm" onsubmit="event.preventDefault();saveGroup()">
 <label for="roomName">${t('群名','Group name')}</label>
 <input id="roomName" maxlength="28" required autocomplete="off" enterkeyhint="done" placeholder="${t('给群起个名字','Name your group')}" oninput="$('createQR').disabled=!this.value.trim()">
-<div class="founders"><span class="founderPair" aria-hidden="true"><span>${icon('user',16)}</span><img src="fluffy.png" alt=""></span><span>${t('你和 banban 先加入','You and banban join first')}<small>${t('建好后就能邀请其他人','Invite others after creating the group')}</small></span></div>
+<div class="founders"><span class="founderPair" aria-hidden="true"><span>${icon('user',16)}</span><img src="${esc(assistantAvatarSource())}" alt=""></span><span>${t('你和 banban 先加入','You and banban join first')}<small>${t('建好后就能邀请其他人','Invite others after creating the group')}</small></span></div>
 <button class="primary" id="createQR" disabled>${t('创建群聊','Create group chat')}</button></form>`)
 $('roomName').focus()
 }
@@ -1179,7 +1179,7 @@ window.addEventListener('blur',()=>endSpeech(true))
 function composer(){
 const room=currentRoom()
 const compact=!room
-const call=act(icon('phone',17,'#3475ff')+t('打电话','Call'),'phone()','chip')
+const call=act(icon('phoneOut',17,'#3475ff')+t('打电话','Call'),'phone()','chip')
 const tools=room?call+shotBtn():shotBtn(true)+emailShortcut(true)+call
 return `<div class="dock"><div class="tools">${shortcut(compact)}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
@@ -1203,7 +1203,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开全部功能','Open all features'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的 banban','My banban')}</a></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开全部功能','Open all features'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt="">${t('我的 banban','My banban')}</a></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }

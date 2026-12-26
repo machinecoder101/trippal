@@ -1,8 +1,8 @@
 function smsShortcut(){
- return act('<span aria-hidden="true" style="color:#4378d4">▣</span>'+t('处理短信','SMS'),'openSms()','chip')
+ return act(icon('chat',18,'#4378d4')+t('处理短信','SMS'),'openSms()','chip')
 }
 function openSms(){
- modal(t('处理短信','SMS'),`<div class="batchHelp"><div class="chatHero"><img src="fluffy.png" alt=""><div><h3>${t('让我帮你处理全部短信','Let me handle all your texts')}</h3><p>${t('授权后，我会扫描全部短信，提取重要信息、验证码、安排和风险提醒。','After you authorize, I will scan all texts and extract important information, codes, plans and risk alerts.')}</p></div></div>
+ modal(t('处理短信','SMS'),`<div class="batchHelp"><div class="chatHero"><img src="${assistantAvatarSource()}" alt=""><div><h3>${t('让我帮你处理全部短信','Let me handle all your texts')}</h3><p>${t('授权后，我会扫描全部短信，提取重要信息、验证码、安排和风险提醒。','After you authorize, I will scan all texts and extract important information, codes, plans and risk alerts.')}</p></div></div>
  <div class="permissionCard"><b>${t('本次授权范围','Permission scope')}</b><span>${t('读取短信 · 提取信息 · 创建待办 · 标记风险','Read texts · extract information · create tasks · flag risks')}</span><small>${t('需要发送或回复时仍会让你确认。','You review before anything is sent.')}</small></div>
  ${act(t('授权 banban 处理全部短信','Authorize banban to process all texts'),'authorizeSms()','primary')}
  ${act(t('先体验一组示例短信','Preview with sample texts'),'smsBatchDemo()','soft')}

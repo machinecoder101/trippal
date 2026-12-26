@@ -5,7 +5,7 @@ function openChatHelp(initialText='',initialMode=0){
  let mode=initialMode
  function setup(){
   modal(t('帮我聊天','Help me chat'),`<div class="chatHelp">
-  <div class="chatHero"><img src="fluffy.png" alt=""><h3>${t('想跟谁聊？','Who’s on your mind?')}</h3></div>
+  <div class="chatHero"><img src="${assistantAvatarSource()}" alt=""><h3>${t('想跟谁聊？','Who’s on your mind?')}</h3></div>
   <div class="chatModes">${choices.map((x,i)=>`<button aria-pressed="${mode===i}">${x}</button>`).join('')}</div>
   <label for="chatContext">${mode===1?t('想回复哪句话？可删改识别文字','Which message needs a reply? Edit the text below.'):t('聊聊对方，或贴一段对话','Describe the person or paste a conversation')}</label>
   <textarea id="chatContext" rows="3" placeholder="${esc(examples[mode])}">${esc(context[mode])}</textarea>
@@ -91,7 +91,7 @@ function delegateChat(){
  const job={goal:'',page:'',recipient:'',auto:true,stage:'ready'}
  function form(){
   modal(t('帮我聊天','Delegate a chat'),`<form id="delegateForm" class="chatHelp">
-  <div class="chatHero"><img src="fluffy.png" alt=""><h3>${t('把什么事交给我？','What shall I handle?')}</h3></div>
+  <div class="chatHero"><img src="${assistantAvatarSource()}" alt=""><h3>${t('把什么事交给我？','What shall I handle?')}</h3></div>
   <label for="delegateGoal">${t('希望聊出什么结果？','What outcome do you want?')}</label>
   <textarea id="delegateGoal" required maxlength="800" placeholder="${t('帮我问清黑色 M 码周五前能不能送到','Find out if the black size M can arrive by Friday')}">${esc(job.goal)}</textarea>
   <label for="delegatePage">${t('在哪个网页聊？','Which webpage?')}</label><input id="delegatePage" type="url" required placeholder="https://…" value="${esc(job.page)}">
