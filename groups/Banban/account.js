@@ -1,7 +1,7 @@
 // Authentication UI. A trusted first-party adapter is required to authorize a session.
 const account=(()=>{
 const api=window.banbanAuth
-const demoMode=!api
+const demoMode=!api&&location.hostname==='127.0.0.1'&&location.port==='4881'
 const demoUser=(overrides={})=>({id:'demo-1234',maskedPhone:'1234',phoneVerified:true,authMethod:'sms',newUser:true,nickname:'',avatarIndex:0,language:'zh',devices:[{id:'demo-device',name:'当前浏览器',current:true}],...overrides})
 const demoAuth=demoMode?{
  termsURL:location.href+'#demo-terms',privacyURL:location.href+'#demo-privacy',
