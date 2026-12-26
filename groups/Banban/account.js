@@ -1,10 +1,20 @@
 // Authentication UI. A trusted first-party adapter is required to authorize a session.
 const account=(()=>{
 const api=window.banbanAuth
+const demoMode=!api
+const demoUser=(overrides={})=>({id:'demo-1234',maskedPhone:'1234',phoneVerified:true,authMethod:'sms',newUser:true,nickname:'',avatarIndex:0,language:'zh',devices:[{id:'demo-device',name:'当前浏览器',current:true}],...overrides})
+const demoAuth=demoMode?{
+ termsURL:location.href+'#demo-terms',privacyURL:location.href+'#demo-privacy',
+ async sendCode({phone}){if(phone!=='1234'){let e=new Error('demo only');e.code='demoOnly';throw e}return {id:'demo-challenge',masked:'1234',retryAt:Date.now()}},
+ async verify({challengeId,code}){if(challengeId==='demo-challenge'&&code==='1234')return demoUser();let e=new Error('invalid');e.code='invalid';throw e},
+ async profile({nickname,language,avatarIndex}){return demoUser({newUser:false,nickname,language,avatarIndex})},
+ async manage(){return demoUser({newUser:false})}
+}:null
+const backend=api||demoAuth
 let guest=false,userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0,pendingProfileAvatar='',profileStep=0
 const valid=u=>u?.phoneVerified===true&&u?.authMethod==='sms'&&!!u.id&&!!u.maskedPhone
 const ready=()=>valid(userInfo)&&!userInfo.newUser
-const online=()=>typeof api?.sendCode==='function'&&typeof api.verify==='function'&&!!api.termsURL&&!!api.privacyURL
+const online=()=>typeof backend?.sendCode==='function'&&typeof backend.verify==='function'&&!!backend.termsURL&&!!backend.privacyURL
 const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
 const profileAvatarKey=()=> 'banban.profile.avatar.'+(userInfo?.id||'guest')
 const savedProfileAvatar=()=>localStorage.getItem(profileAvatarKey())||''
@@ -55,7 +65,7 @@ if(!entry)region=en?'US':'CN'
 contact()
 }
 function legal(privacy){
-let href=privacy?api?.privacyURL:api?.termsURL
+let href=privacy?backend?.privacyURL:backend?.termsURL
 if(href&&new URL(href,location.href).origin===location.origin)return window.open(href,'_blank','noopener')
 error(t('暂时无法打开，请稍后重试','Unavailable. Please try again later.'))
 }
@@ -75,6 +85,7 @@ screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(nam
 ${online()?`<div class="consent"><input id="accept" type="checkbox" ${accepted?'checked':''} onchange="account.agree(this.checked)" aria-label="${t('同意条款','Agree to terms')}"><span>${t('我已阅读并同意','I agree to the ')}${button(t('《用户协议》','Terms'),"legal(false)",'inlineLink')}${t('和',' and ')}${button(t('《隐私政策》','Privacy Policy'),"legal(true)",'inlineLink')}</span></div>`:'<small class="authNotice">'+unavailable()+'</small>'}
 ${button(guest?t('返回继续使用','Return to app'):t('跳过注册，直接体验','Continue as guest'),'skip()',online()?'outline':'primary')}
 <div class="between">${button(t('收不到验证码？','No code?'),'recover()','authLink')}${button(t('紧急联络','Emergency contacts'),'emergency()','authLink')}</div>`)
+if(demoMode){let notice=document.createElement('small');notice.className='authNotice';notice.textContent=t('演示模式：输入 1234，验证码也是 1234。','Demo mode: enter 1234, then use 1234 as the code.');document.querySelector('.phoneGate .consent')?.replaceWith(notice)}
 if(guest&&online())document.querySelector('.authHero p').textContent=t('登录会结束游客使用，请先保存所需资料。','Signing in ends guest access. Save your data first.')
 if(!guest)document.querySelector('.phoneGate .sheet>.between').innerHTML=button(t('English','简体中文'),'language()','authLink')
 validate()
@@ -83,9 +94,10 @@ function validate(){
 let v=val('identity'),value=''
 entry=v
 let p=libphonenumber.parsePhoneNumberFromString(v,region)
-if(/^[+()\d\s-]+$/.test(v)&&p?.isPossible()&&p.countryCallingCode===libphonenumber.getCountryCallingCode(region))value=p.number
+if(demoMode&&v.trim()==='1234')value='1234'
+else if(/^[+()\d\s-]+$/.test(v)&&p?.isPossible()&&p.countryCallingCode===libphonenumber.getCountryCallingCode(region))value=p.number
 $('format').textContent=v&&!value?t('请核对手机号及区号','Check your phone number and calling code'):''
-$('requestCode').disabled=!value||!online()||busy||!accepted
+$('requestCode').disabled=!value||!online()||busy||(!accepted&&!demoMode)
 return value
 }
 function regions(){
@@ -101,18 +113,18 @@ $('codes').innerHTML=(!q?'<small>'+t('常用地区','Popular')+'</small>'+popula
 }
 
 async function run(operation,data,done){
-if(!api)return error(unavailable())
+if(!backend)return error(unavailable())
 if(busy)return
 busy=true;let id=epoch
 let btn=document.querySelector('.accountLayer .primary')
 error(t('正在处理…','Working…'))
 if(btn)btn.disabled=true
 try{
-let response=await api[operation](data)
+let response=await backend[operation](data)
 if(id===epoch)done(response)
 }catch(e){
 if(id!==epoch)return
-let msg={expired:t('验证码已过期，请重新获取','Code expired. Request a new one.'),invalid:t('验证码不正确，请重新输入','Incorrect code. Try again.'),limited:t('操作频繁，请稍后再试','Too many attempts. Try later.'),conflict:t('该号码已关联其他账号，请核对','Already linked to another account.'),cancelled:t('已取消授权','Authorization cancelled')}
+let msg={expired:t('验证码已过期，请重新获取','Code expired. Request a new one.'),invalid:t('验证码不正确，请重新输入','Incorrect code. Try again.'),limited:t('操作频繁，请稍后再试','Too many attempts. Try later.'),conflict:t('该号码已关联其他账号，请核对','Already linked to another account.'),cancelled:t('已取消授权','Authorization cancelled'),demoOnly:t('演示模式请填写 1234','Use 1234 in demo mode')}
 error(msg[e.code]||t('连接失败，请稍后重试','Connection failed. Try again.'))
 }finally{if(id===epoch){busy=false;if(btn)btn.disabled=false;if($('identity'))validate()}}
 }
@@ -120,14 +132,15 @@ function send(){
 let value=validate()
 if(!value||!online())return
 entry=val('identity')
-if(!accepted)return error(t('请先阅读并同意协议及隐私政策','Please accept the terms first.'))
+if(!accepted&&!demoMode)return error(t('请先阅读并同意协议及隐私政策','Please accept the terms first.'))
 issue(value)
 }
 function issue(value){
 run('sendCode',{phone:value,accepted},r=>{challenge={...r,value};code()})
 }
 function code(){
-screen(t('输入验证码','Enter code'),'<p>'+t('验证码已发送至 ','We sent a code to ')+esc(challenge.masked)+'</p><form class="stack" onsubmit="event.preventDefault();account.verify()"><input id="otp" aria-label="'+t('六位验证码','Six-digit code')+'" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required oninput="account.digits()" placeholder="······"><button id="verify" disabled class="primary">'+t('验证并继续','Verify and continue')+'</button></form><button class="authLink" id="resend" onclick="account.retry()"></button>'+button(t('修改手机号','Edit phone number'),'contact()','authLink'),'contact()')
+let length=demoMode?4:6
+screen(t('输入验证码','Enter code'),'<p>'+t('验证码已发送至 ','We sent a code to ')+esc(challenge.masked)+(demoMode?' · '+t('演示验证码 1234','Demo code 1234'):'')+'</p><form class="stack" onsubmit="event.preventDefault();account.verify()"><input id="otp" aria-label="'+t(demoMode?'四位演示验证码':'六位验证码',demoMode?'Four-digit demo code':'Six-digit code')+'" autocomplete="one-time-code" inputmode="numeric" maxlength="'+length+'" pattern="[0-9]{'+length+'}" required oninput="account.digits()" placeholder="'+(demoMode?'1234':'······')+'"><button id="verify" disabled class="primary">'+t('验证并继续','Verify and continue')+'</button></form><button class="authLink" id="resend" onclick="account.retry()"></button>'+button(t('修改手机号','Edit phone number'),'contact()','authLink'),'contact()')
 function tick(){let n=Math.max(0,Math.ceil((challenge.retryAt-Date.now())/1000));$('resend').textContent=t('重新发送','Resend')+(n?' ('+n+'s)':'');$('resend').disabled=n>0}
 tick();clock=setInterval(tick,1000)
 }
@@ -183,7 +196,7 @@ function previewAvatar(input){
  const reader=new FileReader();reader.onload=()=>{pendingProfileAvatar=String(reader.result||'');if($('onboardingAvatar'))$('onboardingAvatar').innerHTML=profilePreview();if($('profilePick'))$('profilePick').innerHTML=avatarChoices()};reader.readAsDataURL(file)
 }
 function saveProfile(){
-let name=val('accountName')
+let name=String($('accountName')?.value||userInfo?.nickname||'').trim()
 if(!name||reserved(name))return error(t('请更换昵称','Choose a different name'))
 run('profile',{nickname:name,language:val('accountLang'),avatarIndex:portraitChoice},u=>{
 if(!valid(u)||u.newUser)return error(t('资料未保存，请重试','Could not save your profile'))
@@ -214,8 +227,8 @@ if(!valid(u))return error(t('请重新验证','Please verify again'));userInfo=u
 }
 return {skip,selectAvatar(i){portraitChoice=i;pendingProfileAvatar='';if($('profilePick'))$('profilePick').innerHTML=avatarChoices();if($('onboardingAvatar'))$('onboardingAvatar').innerHTML=profilePreview()},onboarding,nextProfileStep,previewAvatar,entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,
 agree(v){accepted=v;validate()},pick(c){region=c;contact()},
-digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==6||busy},
-verify(){if(/^\d{6}$/.test(val('otp')))run('verify',{challengeId:challenge.id,code:val('otp')},complete)},
+digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==(demoMode?4:6)||busy},
+verify(){let code=val('otp');if(new RegExp('^\\d{'+(demoMode?4:6)+'}$').test(code))run('verify',{challengeId:challenge.id,code},complete)},
 retry(){if(Date.now()>=challenge.retryAt)issue(challenge.value)},
 get required(){return !guest&&!ready()},get signed(){return ready()},
 get id(){return ready()?userInfo.id:null},
@@ -223,7 +236,7 @@ init(){
 en=invitation?invitation[3]==='1':!navigator.language.toLowerCase().startsWith('zh')
 document.documentElement.lang=en?'en':'zh-CN'
 region=en?'US':'CN'
-if(valid(api?.session))return complete(api.session)
+if(valid(backend?.session))return complete(backend.session)
 if(location.hash==='#guest')return skip()
 contact()
 }
