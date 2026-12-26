@@ -539,15 +539,16 @@ Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 
 const avatarOptions=[['panda_head','耳机熊猫'],['duck_reporter','小鸭记者'],['monster_furry','乱毛怪'],['octopus_helper','章鱼助手'],['bunny_detective','兔兔侦探'],['corgi_checklist','柯基清单官'],['koala_orbit','宇宙考拉'],['cat_idea','灵感猫'],['bear_robot','齿轮熊'],['duck_voice','播报小鸭'],['hippo_chat','聊天河马'],['hedgehog_battery','电量刺猬'],['raccoon_device','设备浣熊'],['dinosaur_cloud','云朵小恐龙'],['sheep_reader','阅读绵羊'],['bat_analyst','分析蝙蝠']]
 const assistantAvatarKey='banban.assistant.avatar'
 const customAssistantAvatarKey='banban.assistant.avatar.custom'
+const assistantCoreAsset='brand/banban-logo-bubble.svg'
 const avatarAlias={assistant:'assistant_core',blue:'panda_head',lilac:'koala_orbit',cat:'cat_idea',dog:'corgi_checklist',frog:'dinosaur_cloud',bunny:'bunny_detective',fox:'raccoon_device',bear:'bear_robot',chaos:'monster_furry',cloud:'dinosaur_cloud',duck:'duck_voice',koala:'koala_orbit',monster:'monster_furry',mushroom:'octopus_helper',otter:'panda_head',panda:'panda_head',penguin:'duck_reporter',raccoon:'raccoon_device',sheep:'sheep_reader',star:'bat_analyst'}
 const assistantAvatar=()=>avatarAlias[localStorage.getItem(assistantAvatarKey)||'assistant_core']||'assistant_core'
 const avatarFile=id=>id+'.png'
-const assistantAvatarSource=()=>localStorage.getItem(customAssistantAvatarKey)||(assistantAvatar()==='assistant_core'?'avatars/assistant_core.svg':'avatars/'+avatarFile(assistantAvatar()))
+const assistantAvatarSource=()=>localStorage.getItem(customAssistantAvatarKey)||(assistantAvatar()==='assistant_core'?assistantCoreAsset:'avatars/'+avatarFile(assistantAvatar()))
 const avatar=()=>'<img class="mascot" src="'+assistantAvatarSource()+'" alt="banban">'
 function chooseAssistantAvatar(){
  const selected=assistantAvatar()
  const custom=localStorage.getItem(customAssistantAvatarKey)
- modal(t('banban 头像','Banban avatar'),'<div class="avatarIntro"><img src="'+(custom||(selected==='assistant_core'?'avatars/assistant_core.svg':'avatars/'+avatarFile(selected)))+'" alt=""><div><h2>选一个你喜欢的 banban</h2><p>它会出现在首页、群聊和朋友扫码看到的页面。</p></div></div><div class="assistantAvatarGrid">'+avatarOptions.map(([id,label])=>'<button class="'+(!custom&&id===selected?'selected':'')+'" data-avatar="'+id+'"><img src="'+(id==='assistant_core'?'avatars/assistant_core.svg':'avatars/'+avatarFile(id))+'" alt="'+label+'"><small>'+label+'</small></button>').join('')+'</div><label class="customAvatarUpload">上传自己的图片<input id="customAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><small>以后可以随时更换，记忆和会话不会受影响。</small>')
+ modal(t('banban 头像','Banban avatar'),'<div class="avatarIntro"><img src="'+(custom||(selected==='assistant_core'?assistantCoreAsset:'avatars/'+avatarFile(selected)))+'" alt=""><div><h2>选一个你喜欢的 banban</h2><p>它会出现在首页、群聊和朋友扫码看到的页面。</p></div></div><div class="assistantAvatarGrid">'+avatarOptions.map(([id,label])=>'<button class="'+(!custom&&id===selected?'selected':'')+'" data-avatar="'+id+'"><img src="'+(id==='assistant_core'?assistantCoreAsset:'avatars/'+avatarFile(id))+'" alt="'+label+'"><small>'+label+'</small></button>').join('')+'</div><label class="customAvatarUpload">上传自己的图片<input id="customAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><small>以后可以随时更换，记忆和会话不会受影响。</small>')
  document.querySelectorAll('[data-avatar]').forEach(button=>button.onclick=()=>{localStorage.removeItem(customAssistantAvatarKey);localStorage.setItem(assistantAvatarKey,button.dataset.avatar);closeSheet();render()})
  document.getElementById('customAvatarFile').onchange=async event=>{const file=event.target.files[0];if(file)await setCustomAssistantAvatar(file)}
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">banban logo B</title>
+  <desc id="desc">A soft blue chat bubble with a smiling personal assistant</desc>
+  <rect width="512" height="512" rx="132" fill="#EAF2FF"/>
+  <path d="M256 93c-102 0-184 67-184 151 0 53 33 100 85 127l-18 64c-3 12 10 21 20 14l70-47c9 2 18 3 27 3 102 0 184-67 184-151S358 93 256 93Z" fill="#FFFFFF" stroke="#2356B8" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M151 230c0-49 43-90 105-90s105 41 105 90v67c0 52-43 91-105 91s-105-39-105-91Z" fill="#CFE0FF" stroke="#2356B8" stroke-width="12"/>
+  <path d="M151 248c-28-3-43 11-43 34 0 22 16 36 43 34M361 248c28-3 43 11 43 34 0 22-16 36-43 34" fill="none" stroke="#2356B8" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="216" cy="253" r="15" fill="#2356B8"/>
+  <circle cx="296" cy="253" r="15" fill="#2356B8"/>
+  <path d="M224 310c18 18 46 18 64 0" fill="none" stroke="#2356B8" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="256" cy="178" r="12" fill="#4C7CF2"/>
+</svg>

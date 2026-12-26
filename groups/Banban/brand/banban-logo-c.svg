@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">banban logo C</title>
+  <desc id="desc">A compact blue assistant badge with headset and a warm smile</desc>
+  <rect width="512" height="512" rx="132" fill="#132B55"/>
+  <path d="M136 246c0-74 54-132 120-132s120 58 120 132v66c0 73-54 130-120 130s-120-57-120-130Z" fill="#F4F8FF"/>
+  <path d="M136 246c0-74 54-132 120-132s120 58 120 132" fill="none" stroke="#74A4FF" stroke-width="20" stroke-linecap="round"/>
+  <rect x="103" y="235" width="40" height="92" rx="20" fill="#74A4FF"/>
+  <rect x="369" y="235" width="40" height="92" rx="20" fill="#74A4FF"/>
+  <circle cx="207" cy="263" r="17" fill="#132B55"/>
+  <circle cx="305" cy="263" r="17" fill="#132B55"/>
+  <circle cx="212" cy="257" r="5" fill="#FFFFFF"/>
+  <circle cx="310" cy="257" r="5" fill="#FFFFFF"/>
+  <path d="M224 322c18 15 46 15 64 0" fill="none" stroke="#132B55" stroke-width="13" stroke-linecap="round"/>
+  <path d="m256 145 8 18 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2Z" fill="#FFC85B"/>
+  <circle cx="256" cy="388" r="19" fill="#74A4FF"/>
+  <path d="M247 388h18M256 379v18" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+</svg>

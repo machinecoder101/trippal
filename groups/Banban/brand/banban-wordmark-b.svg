@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-labelledby="title desc">
+  <title id="title">banban wordmark B</title>
+  <desc id="desc">A bold banban wordmark with a double B monogram</desc>
+  <rect x="16" y="16" width="728" height="208" rx="72" fill="#17315E"/>
+  <path d="M77 67h42c28 0 44 14 44 35 0 12-6 23-17 29 15 6 23 17 23 32 0 24-18 39-47 39H77Zm35 28v25h10c10 0 16-5 16-13s-6-12-16-12Zm0 53v27h13c11 0 18-5 18-14s-7-13-18-13Z" fill="#F8FBFF"/>
+  <path d="M111 67h42c28 0 44 14 44 35 0 12-6 23-17 29 15 6 23 17 23 32 0 24-18 39-47 39h-45Zm35 28v25h10c10 0 16-5 16-13s-6-12-16-12Zm0 53v27h13c11 0 18-5 18-14s-7-13-18-13Z" fill="#6F9BFF"/>
+  <text x="244" y="157" fill="#FFFFFF" font-family="Arial Rounded MT Bold, Avenir Next, Helvetica, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="-5">banban</text>
+  <circle cx="680" cy="74" r="12" fill="#FFC85B"/>
+</svg>

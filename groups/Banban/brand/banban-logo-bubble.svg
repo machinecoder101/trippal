@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">banban bubble logo</title>
+  <desc id="desc">A friendly blue assistant bubble on a fresh green rounded square</desc>
+  <defs>
+    <linearGradient id="bg" x1="80" y1="58" x2="432" y2="454" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4FF83"/>
+      <stop offset=".48" stop-color="#6BEA77"/>
+      <stop offset="1" stop-color="#19D778"/>
+    </linearGradient>
+    <linearGradient id="bubble" x1="141" y1="140" x2="371" y2="414" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5FCBFF"/>
+      <stop offset="1" stop-color="#2689F4"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="13" stdDeviation="11" flood-color="#08745D" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect x="22" y="22" width="468" height="468" rx="122" fill="url(#bg)"/>
+  <path d="M72 119c30-49 82-77 151-86 95-12 184 19 237 79" fill="none" stroke="#E8FFB4" stroke-opacity=".28" stroke-width="11" stroke-linecap="round"/>
+  <path d="M256 121c-106 0-176 62-176 151 0 70 46 123 116 143l-28 55c-5 10 7 20 17 14l65-56c2 0 4 .1 6 .1 106 0 176-62 176-156 0-89-70-151-176-151Z" fill="url(#bubble)" filter="url(#shadow)"/>
+  <path d="M356 356c18 5 31 16 40 33 7 13-7 27-19 19-17-11-30-18-48-21Z" fill="#258AF4" opacity=".95"/>
+  <circle cx="176" cy="257" r="23" fill="#123D8D"/>
+  <circle cx="336" cy="257" r="23" fill="#123D8D"/>
+  <circle cx="184" cy="248" r="7" fill="#FFFFFF"/>
+  <circle cx="344" cy="248" r="7" fill="#FFFFFF"/>
+  <path d="M220 323c23 25 69 25 92 0" fill="none" stroke="#123D8D" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="374" cy="171" r="17" fill="#C7F982"/>
+  <circle cx="374" cy="171" r="7" fill="#FFFFFF" fill-opacity=".8"/>
+</svg>

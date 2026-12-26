@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-labelledby="title desc">
+  <title id="title">banban wordmark A</title>
+  <desc id="desc">A rounded lowercase banban wordmark in blue</desc>
+  <rect x="16" y="16" width="728" height="208" rx="72" fill="#F2F6FF"/>
+  <circle cx="104" cy="120" r="42" fill="#2F6BFF"/>
+  <text x="142" y="157" fill="#163D9A" font-family="Arial Rounded MT Bold, Avenir Next, Helvetica, Arial, sans-serif" font-size="116" font-weight="700" letter-spacing="-5">banban</text>
+  <circle cx="653" cy="74" r="12" fill="#8EB4FF"/>
+</svg>

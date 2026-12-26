@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-labelledby="title desc">
+  <title id="title">banban wordmark C</title>
+  <desc id="desc">A friendly BB monogram and banban wordmark with a speech tail</desc>
+  <rect x="16" y="16" width="728" height="208" rx="72" fill="#FFFFFF" stroke="#DCE7FA" stroke-width="4"/>
+  <path d="M74 66h47c26 0 42 13 42 34 0 13-7 23-18 29 14 6 22 17 22 31 0 25-18 41-47 41H74Zm34 29v23h11c10 0 15-4 15-12 0-7-5-11-15-11Zm0 51v27h13c11 0 18-5 18-14 0-8-7-13-18-13Z" fill="#2F6BFF"/>
+  <path d="M101 201h-28l-18 24 39-11Z" fill="#2F6BFF"/>
+  <text x="205" y="157" fill="#17315E" font-family="Arial Rounded MT Bold, Avenir Next, Helvetica, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="-5">banban</text>
+  <path d="M610 182h79" stroke="#8EB4FF" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="703" cy="182" r="7" fill="#2F6BFF"/>
+</svg>
