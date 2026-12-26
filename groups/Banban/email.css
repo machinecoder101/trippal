@@ -1,0 +1,40 @@
+.mailFullscreen{width:min(780px,calc(100% - 34px));min-height:100svh;margin:0 auto;padding:18px 0 24px;display:flex;flex-direction:column;text-align:left}
+.mailFullHeader{display:flex;align-items:center;gap:12px;height:48px;margin-bottom:10px}
+.mailFullHeader h1{flex:1;text-align:center;margin:0;font-size:20px}
+.mailBack,.mailHeaderAction{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#2e4a78;background:transparent}
+.mailBack{transform:rotate(180deg)}
+.mailBack:hover,.mailHeaderAction:hover{background:#eaf1ff}
+.mailChat{flex:1;min-height:calc(100svh - 108px);display:flex;flex-direction:column;gap:14px}
+.mailChatIntro{display:flex;align-items:flex-start;gap:12px;padding:5px 2px 10px;border-bottom:1px solid #edf1f7}
+.mailChatIntro img{width:52px;height:52px;object-fit:contain}
+.mailChatIntro>div{flex:1;min-width:0}
+.mailChatIntro h2{font-size:21px;margin:2px 0 4px}
+.mailChatIntro p{margin:0;color:#65758d;font-size:14px;line-height:1.5}
+.mailChatIntro .mailLive{padding-top:4px}
+.mailChatLog{display:grid;gap:12px;min-height:28px}
+.mailChatMessage{display:flex;gap:9px;align-items:flex-start}
+.mailChatMessage>img{width:30px;height:30px;object-fit:contain;flex:none}
+.mailChatMessage>div{max-width:min(620px,82%)}
+.mailChatMessage.mine{justify-content:flex-end}
+.mailChatMessage.mine>div{max-width:min(560px,82%)}
+.mailChatMessage small{display:block;color:#8290a6;font-size:11px;margin:0 4px 4px}
+.mailChatMessage.mine small{text-align:right}
+.mailChatBubble{padding:11px 13px;border-radius:16px;background:#f0f4fb;color:#304766;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.mailChatMessage.mine .mailChatBubble{background:#286afa;color:#fff;border-radius:16px 16px 4px 16px}
+.mailChatQuick{display:flex;gap:7px;flex-wrap:wrap}
+.mailChatQuick button{padding:8px 12px;border:1px solid #d8e3f2;border-radius:18px;background:#fff;color:#41618f;font-size:13px}
+.mailStartCard{display:flex;gap:14px;align-items:center;padding:15px;border:1px solid #dbe6f3;border-radius:18px;background:#f8fbff}
+.mailStartCard>div{flex:1}.mailStartCard b{font-size:16px;color:#2c466d}.mailStartCard p{margin:5px 0 0;color:#687991;font-size:13px;line-height:1.5}
+.mailPermission{display:grid;gap:13px;padding:16px;border:1px solid #dbe5f2;border-radius:20px;background:#f8fbff}
+.mailPermissionTitle{display:flex;align-items:center;gap:10px}.mailProviderMark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#fff0ed;color:#d14c36;font-weight:700;font-size:18px}
+.mailPermissionTitle b,.mailPermissionTitle small{display:block}.mailPermissionTitle small{margin-top:3px;color:#74839a;font-size:12px}
+.mailScope{display:grid;gap:10px;padding:12px;border-radius:14px;background:#fff}.mailScope label{display:flex;align-items:center;gap:8px;color:#405577;font-size:13px}.mailScope input{width:17px;height:17px;accent-color:#286afa}
+.mailPermission>small{color:#73839a;font-size:12px;line-height:1.5}
+.mailProcessing{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:15px;border-radius:18px;background:#edf8f4;color:#186d53}.mailProcessing small{grid-column:2;color:#4f7d71;font-size:12px;line-height:1.45}.mailProgress{grid-column:2;display:flex;gap:5px;margin-top:2px}.mailProgress i{display:block;height:4px;flex:1;background:#bfe8d8;border-radius:5px}
+.mailDigest{display:grid;gap:14px}.mailDigestTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.mailDigestTop small{color:#7787a0;font-size:12px}.mailDigestTop h2{font-size:23px;line-height:1.25;margin:5px 0 0}
+.mailDigestStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mailDigestStats>div{display:grid;gap:2px;padding:11px 4px;text-align:center;border-radius:14px;background:#f3f7fd}.mailDigestStats b{font-size:22px;color:#245fcb}.mailDigestStats span{font-size:11px;color:#61738e}
+.mailDigestSummary{padding:14px 15px;border-radius:16px;background:#f5f8fe;color:#3d5578}.mailDigestSummary p{margin:5px 0 0;font-size:14px;line-height:1.5}.mailDigestFoot{display:flex;gap:10px;align-items:center}.mailDigestFoot small{flex:1;color:#73839a;font-size:12px;line-height:1.45}
+.mailDecision{display:grid;gap:14px}.mailDecision label{font-size:13px;font-weight:650;color:#52617e}.mailDecision textarea{width:100%;resize:vertical;border:1px solid #d5dbea;border-radius:15px;background:#fafbff;padding:12px;font:inherit;line-height:1.5}.mailDecisionActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mailActivity{display:grid;gap:10px}.mailActivityRow{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:15px;background:#f3f7fd}.mailActivityRow>span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#e2f7ed;color:#15805d;font-weight:700;flex:none}.mailActivityRow b,.mailActivityRow small{display:block}.mailActivityRow small{margin-top:3px;color:#73839a;font-size:12px}.mailActivityRow.pending{background:#fff5ee}.mailActivityRow.pending>span{background:#ffe3d6;color:#c55a31}
+.mailComposer{margin-top:auto}
+@media(max-width:520px){.mailFullscreen{width:min(100% - 24px,780px);padding-top:10px}.mailStartCard,.mailDigestFoot{align-items:stretch;flex-direction:column}.mailStartCard .primary,.mailDigestFoot .soft{width:100%}.mailDigestTop h2{font-size:21px}.mailChatIntro .mailLive{font-size:11px}}
