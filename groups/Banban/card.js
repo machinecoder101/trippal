@@ -32,9 +32,15 @@ const shareUrl=()=>liveSession?.visit||address('visit',model.key)
 const localTime=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16)
 const display=ms=>new Date(ms).toLocaleString('zh-CN',{month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})
 function qr(){const q=qrcode(0,'M');q.addData(shareUrl());q.make();return q.createSvgTag(4,16)}
-const avatarAlias={assistant:'assistant_core',blue:'panda_head',lilac:'koala_orbit',cat:'cat_idea',dog:'corgi_checklist',frog:'dinosaur_cloud',bunny:'bunny_detective',fox:'raccoon_device',bear:'bear_robot',chaos:'monster_furry',cloud:'dinosaur_cloud',duck:'duck_voice',koala:'koala_orbit',monster:'monster_furry',mushroom:'octopus_helper',otter:'panda_head',panda:'panda_head',penguin:'duck_reporter',raccoon:'raccoon_device',sheep:'sheep_reader',star:'bat_analyst'}
+const humanAvatarIds=new Set(Array.from({length:12},(_,index)=>'human_'+(index+1).toString().padStart(2,'0')))
 const avatarFile=id=>id+'.png'
-const assistantAvatarSource=()=>localStorage.getItem('banban.assistant.avatar.custom')||((localStorage.getItem('banban.assistant.avatar')||'assistant_core')==='assistant_core'?'brand/banban-human.svg':'avatars/'+avatarFile(avatarAlias[localStorage.getItem('banban.assistant.avatar')]||'assistant_core'))
+const assistantAvatarSource=()=>{
+ const custom=localStorage.getItem('banban.assistant.avatar.custom')
+ if(custom)return custom
+ const stored=localStorage.getItem('banban.assistant.avatar')
+ const selected=humanAvatarIds.has(stored)?stored:'human_01'
+ return 'avatars/'+avatarFile(selected)
+}
 function face(name,description){return '<div class="face"><img src="'+assistantAvatarSource()+'" alt=""><h1>'+escapeHtml(name)+' 的 banban</h1><small>'+description+'</small></div>'}
 function status(r){return {pending:'等待主人回复',proposed:'等待访客确认',confirmed:'双方已确认',declined:'已婉拒'}[r.state]}
 function summary(r){return '<section class="panel"><span class="status">'+status(r)+'</span><h1 class="title">'+escapeHtml(r.topic)+'</h1><div class="row"><small>参与人</small><b>'+escapeHtml(model.name)+'、'+escapeHtml(r.guest)+'</b></div><div class="row"><small>预计时长</small><b>'+r.minutes+' 分钟</b></div>'+(r.time?'<p class="times">'+display(r.time)+'</p>':'')+'</section>'}
