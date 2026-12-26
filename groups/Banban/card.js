@@ -33,15 +33,20 @@ const localTime=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOStr
 const display=ms=>new Date(ms).toLocaleString('zh-CN',{month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})
 function qr(){const q=qrcode(0,'M');q.addData(shareUrl());q.make();return q.createSvgTag(4,16)}
 const humanAvatarIds=new Set(Array.from({length:12},(_,index)=>'human_'+(index+1).toString().padStart(2,'0')))
+const humanAvatarNames=['Alex','Mia','Leo','Zoe','Kai','Ava','Noah','Lily','Theo','Emma','Luna','Max']
 const avatarFile=id=>id+'.png'
+const assistantAvatarId=()=>{
+ const stored=localStorage.getItem('banban.assistant.avatar')
+ return humanAvatarIds.has(stored)?stored:'human_01'
+}
+const assistantAvatarName=()=>humanAvatarNames[Number(assistantAvatarId().slice(-2))-1]||'Alex'
 const assistantAvatarSource=()=>{
  const custom=localStorage.getItem('banban.assistant.avatar.custom')
  if(custom)return custom
- const stored=localStorage.getItem('banban.assistant.avatar')
- const selected=humanAvatarIds.has(stored)?stored:'human_01'
- return 'avatars/'+avatarFile(selected)
+ return 'avatars/'+avatarFile(assistantAvatarId())
 }
-function face(name,description){return '<div class="face"><img src="'+assistantAvatarSource()+'" alt=""><h1>'+escapeHtml(name)+' 的 banban</h1><small>'+description+'</small></div>'}
+function face(name,description){return '<div class="face"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><small>'+description+'</small></div>'}
+function qrVisual(){return '<div class="qrVisual"><div class="qrBadge"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"></div>'+qr()+'</div>'}
 function status(r){return {pending:'等待主人回复',proposed:'等待访客确认',confirmed:'双方已确认',declined:'已婉拒'}[r.state]}
 function summary(r){return '<section class="panel"><span class="status">'+status(r)+'</span><h1 class="title">'+escapeHtml(r.topic)+'</h1><div class="row"><small>参与人</small><b>'+escapeHtml(model.name)+'、'+escapeHtml(r.guest)+'</b></div><div class="row"><small>预计时长</small><b>'+r.minutes+' 分钟</b></div>'+(r.time?'<p class="times">'+display(r.time)+'</p>':'')+'</section>'}
 function input(label,id,value='',type='text',max=60){return '<label>'+label+'<input required id="'+id+'" type="'+type+'" maxlength="'+max+'" value="'+escapeHtml(value)+'"></label>'}
@@ -89,10 +94,10 @@ function appendTurn(who,text,action=''){
  localStorage.setItem(threadKey(),JSON.stringify(turns))
 }
 function visitorConversation(){
- const name=escapeHtml(model.name),turns=readThread()
+ const name=escapeHtml(model.name),assistant=escapeHtml(assistantAvatarName()),turns=readThread()
  const messages=turns.map((turn,index)=>'<div class="talkBubble '+(turn.who==='guest'?'mine':'')+'">'+escapeHtml(turn.text)+(index===turns.length-1&&(turn.action==='slots'||(turn.action?.startsWith('owner:')&&turn.text.includes('请在这里选择')))?button('times','看可约时间','talkAction'):index===turns.length-1&&turn.action==='relay'?button('relay','确认转达','talkAction'):'')+'</div>').join('')
  const quickActions='<div class="talkChoices" aria-label="快捷操作">'+button('chatBook','想约个时间','soft')+button('chatNote','帮我捎句话','soft')+'</div>'
- return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt=""><h1>'+name+' 的 banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+name+' 的私人助理。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+quickActions+'<form id="visitorInput" class="composer cardComposer"><button type="button" aria-label="切换输入模式" onclick="toggleCardComposer(this)">'+cardGlyph('keyboard')+'</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="visitorWords" hidden required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+name+' 的 banban 说句话…" autocomplete="off" oninput="cardComposerInput(this)"></textarea><button type="button" aria-label="拍照">'+cardGlyph('camera')+'</button><button type="button" aria-label="更多">'+cardGlyph('plus')+'</button><button class="send" hidden aria-label="发送消息">'+cardGlyph('up')+'</button></form></div></section>'
+ return '<section class="visitorTalk"><div class="talkIdentity"><img src="'+assistantAvatarSource() +'" alt="'+assistant+'"><h1>'+assistant+' · banban</h1><small>私人 AI 助理</small></div><div class="talkLog" role="log"><div class="talkBubble">你好，我是 '+assistant+'。找 '+name+' 有什么事？</div>'+messages+'</div><div class="talkBottom">'+quickActions+'<form id="visitorInput" class="composer cardComposer"><button type="button" aria-label="切换输入模式" onclick="toggleCardComposer(this)">'+cardGlyph('keyboard')+'</button><button type="button" id="hold" class="hold">按住说话</button><textarea id="visitorWords" hidden required maxlength="500" aria-label="给 banban 发消息" placeholder="和 '+assistant+' 说句话…" autocomplete="off" oninput="cardComposerInput(this)"></textarea><button type="button" aria-label="拍照">'+cardGlyph('camera')+'</button><button type="button" aria-label="更多">'+cardGlyph('plus')+'</button><button class="send" hidden aria-label="发送消息">'+cardGlyph('up')+'</button></form></div></section>'
 }
 async function visitorSays(words){
  if(!words)return
@@ -140,7 +145,7 @@ function render(){
  if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
  title='我的 banban';tools=button('manage','管理我的 banban','link')
- body='<section class="pass">'+face(model.name,'把我分享给朋友，他们就能来和我聊。')+'<div class="qr">'+qr()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'扫码和我的 banban 聊天')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
+ body='<section class="pass">'+face(model.name,'这是 '+escapeHtml(assistantAvatarName())+'，扫码就能和它聊天。')+'<div class="qr"><div class="shareCodeLabel">和 '+escapeHtml(assistantAvatarName())+' 聊天</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这个二维码属于 '+escapeHtml(assistantAvatarName()))+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
  body+='<a class="soft" href="index.html#guest">回首页处理来访</a>'
  const entries=Object.values(model.requests).reverse()
  if(entries.length)body+='<h2>会面与请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
@@ -148,7 +153,7 @@ function render(){
  title='分享给朋友'
  const invitation=shareInvitation()
  const text=encodeURIComponent([invitation.text,invitation.url].filter(Boolean).join(' '))
- body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'这是我的私人 AI 助理，扫码就能直接聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">扫码和 '+escapeHtml(model.name)+' 的 banban 聊天</div>'+qr()+'<small>二维码长期有效，除非你主动更换</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存二维码','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
+ body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'这是 '+escapeHtml(assistantAvatarName())+'，扫码就能直接聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">和 '+escapeHtml(assistantAvatarName())+' 聊天</div>'+qrVisual()+'<small>二维码属于 '+escapeHtml(assistantAvatarName())+'，长期有效</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存二维码','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
  [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div></section>'+button('owner','返回我的 banban','link')
  if(location.protocol==='file:')body+='<small>本地预览分享邀请文字。跨设备联系需要上线访客页面和请求服务。</small>'
  }else if(page==='manage'&&!external){
@@ -222,8 +227,8 @@ root.addEventListener('change',async e=>{
 const go=next=>{page=next;render();scrollTo(0,0)}
 async function copy(value){try{await navigator.clipboard.writeText(value);notice('链接已复制')}catch{notice(value)}}
 function shareInvitation(){
- const title='和 '+model.name+' 的 banban 聊聊'
- return {title,text:/^https?:$/.test(location.protocol)?'这是我的私人助理，打开就能和它聊天。':title+'。扫码或打开链接，就能和我的 banban 聊天。',url:shareUrl()}
+ const title='和 '+assistantAvatarName()+' 聊聊'
+ return {title,text:/^https?:$/.test(location.protocol)?'这是 '+assistantAvatarName()+'，打开就能和它聊天。':title+'。扫码或打开链接，就能和 '+assistantAvatarName()+' 聊天。',url:shareUrl()}
 }
 function notice(s){document.querySelector('#notice').textContent=s}
 let voiceRecognition=null
