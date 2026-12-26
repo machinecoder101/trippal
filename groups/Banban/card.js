@@ -47,6 +47,26 @@ const assistantAvatarSource=()=>{
 }
 function face(name,description){return '<div class="face"><div class="faceKicker">PERSONAL AI ASSISTANT</div><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><strong class="faceRole">'+escapeHtml(name)+' 的个人 AI 助理</strong><p class="faceDescription">'+description+'</p></div>'}
 function qrVisual(){return '<div class="qrVisual"><div class="qrBadge"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"></div>'+qr()+'</div>'}
+async function assetDataUrl(source){
+ if(source.startsWith('data:'))return source
+ const response=await fetch(new URL(source,location.href))
+ if(!response.ok)throw Error('avatar asset unavailable')
+ const blob=await response.blob()
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})
+}
+function downloadBlob(blob,filename){const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function saveBusinessCard(){
+ try{
+  const avatar=await assetDataUrl(assistantAvatarSource())
+  const qrMarkup=qr().replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'')
+  const name=escapeHtml(assistantAvatarName()),owner=escapeHtml(model.name)
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1040" viewBox="0 0 720 1040"><defs><linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1f5ff"/><stop offset="1" stop-color="#e1ecff"/></linearGradient><clipPath id="avatarClip"><circle cx="360" cy="178" r="96"/></clipPath><clipPath id="badgeClip"><circle cx="360" cy="548" r="32"/></clipPath></defs><rect width="720" height="1040" rx="38" fill="#fff"/><path d="M38 0h644a38 38 0 0 1 38 38v455H0V38A38 38 0 0 1 38 0Z" fill="url(#top)"/><text x="360" y="58" text-anchor="middle" fill="#7890b2" font-size="15" font-weight="700" letter-spacing="2.4" font-family="Arial,sans-serif">PERSONAL AI ASSISTANT</text><circle cx="360" cy="178" r="104" fill="#fff"/><image href="${avatar}" x="264" y="82" width="192" height="192" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/><text x="360" y="336" text-anchor="middle" fill="#18283f" font-size="42" font-weight="750" font-family="Arial,'PingFang SC',sans-serif">${name} · banban</text><text x="360" y="380" text-anchor="middle" fill="#385b91" font-size="22" font-weight="650" font-family="Arial,'PingFang SC',sans-serif">${owner} 的个人 AI 助理</text><text x="360" y="424" text-anchor="middle" fill="#5a6e88" font-size="19" font-family="Arial,'PingFang SC',sans-serif">扫码后，朋友可以直接和 ${name} 聊天。</text><path d="M0 493H720" stroke="#c6d4e8" stroke-width="2" stroke-dasharray="7 8"/><rect x="148" y="548" width="424" height="365" rx="30" fill="#f4f7ff" stroke="#e4ebf8" stroke-width="2"/><rect x="246" y="602" width="228" height="228" rx="16" fill="#fff"/>${qrMarkup.replace(/<path/g,'<g transform="translate(246 602) scale(0.889)"><path').replace(/\/>\s*$/,'/></g>')}<circle cx="360" cy="548" r="38" fill="#fff" stroke="#fff" stroke-width="8"/><image href="${avatar}" x="328" y="516" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#badgeClip)"/><text x="360" y="874" text-anchor="middle" fill="#315793" font-size="22" font-weight="650" font-family="Arial,'PingFang SC',sans-serif">扫码和 ${name} 聊聊</text><text x="360" y="954" text-anchor="middle" fill="#5a6e88" font-size="17" font-family="Arial,'PingFang SC',sans-serif">这是 ${name} 的专属二维码</text></svg>`
+  const source=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})),image=new Image()
+  image.onload=()=>{const canvas=document.createElement('canvas');canvas.width=1440;canvas.height=2080;const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'banban-'+assistantAvatarName()+'-名片.png');else downloadBlob(new Blob([svg],{type:'image/svg+xml'}),'banban-'+assistantAvatarName()+'-名片.svg')},'image/png');URL.revokeObjectURL(source)}
+  image.onerror=()=>{URL.revokeObjectURL(source);downloadBlob(new Blob([svg],{type:'image/svg+xml'}),'banban-'+assistantAvatarName()+'-名片.svg')}
+  image.src=source
+ }catch{notice('名片保存失败，请稍后再试')}
+}
 function status(r){return {pending:'等待主人回复',proposed:'等待访客确认',confirmed:'双方已确认',declined:'已婉拒'}[r.state]}
 function summary(r){return '<section class="panel"><span class="status">'+status(r)+'</span><h1 class="title">'+escapeHtml(r.topic)+'</h1><div class="row"><small>参与人</small><b>'+escapeHtml(model.name)+'、'+escapeHtml(r.guest)+'</b></div><div class="row"><small>预计时长</small><b>'+r.minutes+' 分钟</b></div>'+(r.time?'<p class="times">'+display(r.time)+'</p>':'')+'</section>'}
 function input(label,id,value='',type='text',max=60){return '<label>'+label+'<input required id="'+id+'" type="'+type+'" maxlength="'+max+'" value="'+escapeHtml(value)+'"></label>'}
@@ -145,7 +165,7 @@ function render(){
  if(!external)tools=button('owner','我的 banban','link')
  if(page==='owner'){
  title='我的 banban';tools=button('manage','管理我的 banban','link')
- body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存二维码','soft')+button('visit','预览访客视角','soft')+'</div>'
+ body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存名片','soft')+button('visit','预览访客视角','soft')+'</div>'
  body+='<a class="soft" href="index.html#guest">回首页处理来访</a>'
  const entries=Object.values(model.requests).reverse()
  if(entries.length)body+='<h2>会面与请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
@@ -153,7 +173,7 @@ function render(){
  title='分享给朋友'
  const invitation=shareInvitation()
  const text=encodeURIComponent([invitation.text,invitation.url].filter(Boolean).join(' '))
- body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存二维码','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
+ body='<section class="shareCard"><div class="shareIdentity">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'</div><div class="shareCode"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码</small></div>'+button('shareNow','分享给朋友','cta')+'<div class="shareActions">'+button('download','保存名片','soft')+button('copyShare','复制链接','soft')+'</div></section><section class="shareApps"><h2>选择分享方式</h2><p>打开常用的聊天应用，选择要发送的朋友。</p><div class="shareTargets">'+
  [['WhatsApp','https://wa.me/?text='+text],['LINE','https://line.me/R/share?text='+text],['信息','sms:?body='+text]].map(([label,href])=>'<a class="soft" target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+'</a>').join('')+'</div></section>'+button('owner','返回我的 banban','link')
  if(location.protocol==='file:')body+='<small>本地预览分享邀请文字。跨设备联系需要上线访客页面和请求服务。</small>'
  }else if(page==='manage'&&!external){
@@ -303,7 +323,7 @@ root.addEventListener('click',async e=>{
  const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//banban//Meetings//ZH','BEGIN:VEVENT','UID:'+r.id+'@banban','DTSTAMP:'+timestamp(Date.now()),'DTSTART:'+timestamp(r.time),'DTEND:'+timestamp(r.time+r.minutes*60000),'SUMMARY:'+title,'END:VEVENT','END:VCALENDAR'].join('\r\n')
  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'text/calendar'}));link.href=url;link.download='banban 会面.ics';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return
  }
- if(a==='download'){const link=document.createElement('a');const url=URL.createObjectURL(new Blob([qr()],{type:'image/svg+xml'}));link.href=url;link.download='banban 联系二维码.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return}
+ if(a==='download')return saveBusinessCard()
  if(a==='rotate'){if(confirm('更换后，之前的联系链接和二维码会失效。继续吗？')){model.key=freshId();persist();go('owner')}return}
  if(['owner','manage','settings','visit','track','ownerReply','invite'].includes(a))go(a)
 })
