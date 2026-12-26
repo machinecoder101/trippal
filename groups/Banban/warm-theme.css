@@ -1,0 +1,199 @@
+/* banban warm companion system
+   Shared visual layer for the existing screens. Interaction and feature markup stay unchanged. */
+:root {
+  --bb-ink: #172233;
+  --bb-muted: #697589;
+  --bb-blue: #4f70d8;
+  --bb-blue-dark: #3658b9;
+  --bb-blue-soft: #eaf0ff;
+  --bb-peach: #fff1e8;
+  --bb-peach-ink: #b96842;
+  --bb-mint: #e9f7f1;
+  --bb-line: #e5e8ee;
+  --bb-surface: #fffefa;
+  --bb-canvas: #f7f8f6;
+  --bb-shadow: 0 14px 34px rgba(37, 53, 88, .09), 0 2px 7px rgba(37, 53, 88, .05);
+}
+
+html, body { background: var(--bb-canvas); color: var(--bb-ink); }
+button, input, textarea, select { font-family: inherit; }
+button:focus-visible, a:focus-visible { outline-color: #6c88e5 !important; }
+
+/* Home, group chat and shared conversation surfaces */
+#app {
+  background:
+    radial-gradient(circle at 82% 7%, rgba(255, 231, 215, .74), transparent 26%),
+    radial-gradient(circle at 8% 68%, rgba(226, 236, 255, .74), transparent 32%),
+    var(--bb-canvas) !important;
+  color: var(--bb-ink) !important;
+}
+#app > header {
+  background: rgba(255, 254, 250, .66) !important;
+  border-bottom: 1px solid rgba(229, 232, 238, .76);
+  backdrop-filter: blur(18px);
+}
+#app .homeNav .bare, #app .homeReset, #app .homeCardLink {
+  background: var(--bb-surface) !important;
+  border: 1px solid var(--bb-line);
+  box-shadow: 0 4px 16px rgba(37, 53, 88, .05);
+}
+#app .homeCardLink { border-radius: 18px; padding: 5px 9px 5px 6px; }
+#app .homeCardLink span { color: var(--bb-ink); }
+#app .homeCardLink small { color: var(--bb-muted); }
+#app .homeBanbanAvatar, #app .mascot, #app .chatline .mascot,
+#app .crew .mascot, #app .goHome .mascot, #app .reply .mascot {
+  border-radius: 50% !important;
+  object-fit: cover;
+  background: var(--bb-blue-soft);
+  box-shadow: 0 8px 18px rgba(61, 88, 157, .13);
+}
+#app .welcome .mascot { width: 82px; height: 82px; border: 5px solid rgba(255, 254, 250, .82); }
+#app .welcome { align-items: center; gap: 17px; margin-bottom: 28px; }
+#app .welcome h1 { color: var(--bb-ink); font-weight: 700; letter-spacing: -.8px; }
+#app .welcome p, #app .currentNeed, #app .shuffle { color: var(--bb-muted); }
+#app .suggestions { gap: 10px; }
+#app .suggest {
+  background: rgba(255, 254, 250, .96) !important;
+  border: 1px solid var(--bb-line) !important;
+  border-radius: 15px 20px 20px 20px !important;
+  box-shadow: 0 6px 18px rgba(37, 53, 88, .06) !important;
+  color: var(--bb-ink) !important;
+}
+#app .suggest svg:first-child { color: var(--bb-blue); }
+#app .dock { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+#app .dock .tools { margin-bottom: 10px; }
+#app .dock .tools .chip, #app .dock .tools .crewStart {
+  background: rgba(255, 254, 250, .95) !important;
+  border: 1px solid var(--bb-line) !important;
+  border-radius: 15px !important;
+  color: #53627a !important;
+  box-shadow: 0 3px 11px rgba(37, 53, 88, .04) !important;
+}
+#app .dock .tools .chip:first-child { color: var(--bb-blue-dark) !important; }
+#app .composer {
+  min-height: 56px;
+  height: 56px;
+  border: 1px solid #dfe3eb !important;
+  border-radius: 20px !important;
+  background: var(--bb-surface) !important;
+  box-shadow: var(--bb-shadow) !important;
+}
+#app .composer .send, .cardComposer .send, #visitorInput .sendInput {
+  background: var(--bb-blue) !important;
+}
+#app .composer.recording { background: var(--bb-blue-soft) !important; }
+#app .reply > div { background: var(--bb-surface) !important; border: 1px solid var(--bb-line); box-shadow: var(--bb-shadow); }
+#app .me { background: var(--bb-blue-soft) !important; border: 1px solid #d8e2ff; }
+#app .paper, #app .card, #app .passCard, #app .pollcard {
+  background: var(--bb-surface) !important;
+  border: 1px solid var(--bb-line) !important;
+  box-shadow: 0 7px 20px rgba(37, 53, 88, .06) !important;
+}
+#app .paper { border-radius: 18px; }
+#app .crew, #app .crew.talking, #app .inbox { background: var(--bb-canvas) !important; }
+#app .crew > header, #app .talking header, #app .talking nav { background: rgba(255, 254, 250, .82) !important; border-color: var(--bb-line); }
+#app .bubble { background: var(--bb-surface) !important; border: 1px solid var(--bb-line); box-shadow: 0 3px 12px rgba(37, 53, 88, .05); }
+#app .mine .bubble { background: var(--bb-blue-soft) !important; border-color: #d8e2ff; }
+#app .chatbar { background: rgba(255, 254, 250, .84) !important; border-color: var(--bb-line); }
+#app .chatbar textarea { border-color: #dfe3eb !important; border-radius: 16px !important; background: var(--bb-surface) !important; box-shadow: 0 3px 12px rgba(37, 53, 88, .04); }
+#app .chatbar .primary { background: var(--bb-blue) !important; }
+
+/* Sheets and drawer */
+#overlay { background: rgba(20, 33, 55, .34) !important; backdrop-filter: blur(3px); }
+#overlay .sheet {
+  background: var(--bb-surface) !important;
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 -18px 50px rgba(28, 42, 68, .14);
+}
+#overlay .sheet > .between { border-bottom: 1px solid var(--bb-line); padding-bottom: 12px; }
+#overlay .drawer .sheet { background: #fbfcfa !important; border: 0; box-shadow: 14px 0 44px rgba(28, 42, 68, .12); }
+#overlay .drawerFeature { border-radius: 15px; }
+#overlay .drawerFeatureIcon { background: var(--bb-blue-soft); color: var(--bb-blue-dark); }
+#overlay .drawerFeature:hover { background: #f1f4fb; }
+#overlay .accountEntry { background: var(--bb-surface); border-color: var(--bb-line); }
+#overlay .primary { background: var(--bb-blue) !important; }
+#overlay .soft, #overlay .enabled { background: var(--bb-blue-soft) !important; color: var(--bb-blue-dark) !important; }
+
+/* Call flow */
+#calls {
+  background:
+    radial-gradient(circle at 84% 5%, rgba(255, 231, 215, .82), transparent 25%),
+    radial-gradient(circle at 7% 62%, rgba(226, 236, 255, .82), transparent 32%),
+    var(--bb-canvas) !important;
+  color: var(--bb-ink) !important;
+  --blue: var(--bb-blue);
+  --ink: var(--bb-ink);
+  --muted: var(--bb-muted);
+  --line: var(--bb-line);
+}
+#calls nav, #calls .foot { background: rgba(255, 254, 250, .76) !important; border-color: var(--bb-line) !important; backdrop-filter: blur(18px); }
+#calls .status { background: var(--bb-peach) !important; color: var(--bb-peach-ink) !important; }
+#calls .introAvatar, #calls .messageAvatar, #calls .dialAvatar, #calls .liveAvatar { border-radius: 50% !important; background: var(--bb-blue-soft) !important; box-shadow: 0 8px 20px rgba(61, 88, 157, .12); }
+#calls .introAvatar .mascot, #calls .messageAvatar .mascot, #calls .dialAvatar .mascot, #calls .liveAvatar .mascot { border-radius: 50% !important; }
+#calls .callPlan, #calls .settingsSection, #calls .collection, #calls .callTaskChip,
+#calls .callSourceCard, #calls .callSummary, #calls .voiceOption, #calls .batchProgress {
+  background: var(--bb-surface) !important;
+  border-color: var(--bb-line) !important;
+  box-shadow: 0 7px 20px rgba(37, 53, 88, .06) !important;
+}
+#calls .callPlan, #calls .settingsSection { border-radius: 20px; }
+#calls .bubble { background: var(--bb-surface) !important; border: 1px solid var(--bb-line); box-shadow: var(--bb-shadow); }
+#calls .mine .bubble { background: var(--bb-blue-soft) !important; border-color: #d8e2ff; box-shadow: none; }
+#calls .callComposer { height: 56px; min-height: 56px; border: 1px solid #dfe3eb !important; border-radius: 20px !important; background: var(--bb-surface) !important; box-shadow: var(--bb-shadow) !important; }
+#calls .callComposer .send, #calls .cta { background: var(--bb-blue) !important; }
+#calls .pill, #calls .link { background: var(--bb-blue-soft); color: var(--bb-blue-dark); }
+#calls .languageOption.selected, #calls .voiceOption.selected { background: var(--bb-blue-soft) !important; border-color: #aabcf2 !important; color: var(--bb-blue-dark); }
+#calls .sourceHero, #calls .resultHero { color: var(--bb-ink); }
+#calls .resultIcon { background: var(--bb-mint); color: #218567; }
+
+/* Account and personal page */
+.profileShell { background: var(--bb-canvas) !important; }
+.profileTop { padding-top: 14px; }
+.topbar a, .topbar button { background: var(--bb-surface) !important; border: 1px solid var(--bb-line); box-shadow: 0 4px 14px rgba(37, 53, 88, .05); }
+.topbar .wordmark { color: var(--bb-ink); }
+.hero { padding: 28px 0 26px; }
+.ownerAvatar { background: var(--bb-blue-soft) !important; color: var(--bb-blue-dark) !important; box-shadow: 0 10px 24px rgba(61, 88, 157, .13); }
+.heroLabel { background: var(--bb-peach) !important; border-color: #f3dfd3 !important; color: var(--bb-peach-ink); }
+.heroTitle { color: var(--bb-ink); }
+.heroSub, .sectionSub, .profileCopy small, .assistantCopy small, .listCopy small { color: var(--bb-muted) !important; }
+.section { background: var(--bb-surface) !important; border-color: var(--bb-line) !important; border-radius: 20px; box-shadow: var(--bb-shadow); }
+.sectionButton, .listRow { background: var(--bb-surface) !important; }
+.sectionButton:hover, .listRow:hover { background: #f8f9fc !important; }
+.profileGlyph { background: var(--bb-blue-soft); color: var(--bb-blue-dark); }
+.assistantAvatar { box-shadow: 0 7px 16px rgba(61, 88, 157, .13); }
+.progress span { background: var(--bb-blue); }
+.listIcon.card, .listIcon.globe { background: var(--bb-blue-soft); color: var(--bb-blue-dark); }
+.listIcon.key { background: #f3ecff; color: #7655b5; }
+.listIcon.lock { background: var(--bb-mint); color: #218567; }
+
+/* Share card and all secondary full-page surfaces */
+body:has(.shareCard) { background: var(--bb-canvas) !important; }
+main .pass, main .shareCard, main .panel { background: var(--bb-surface) !important; border-color: var(--bb-line) !important; box-shadow: var(--bb-shadow) !important; }
+main .face, main .shareIdentity .face { background: linear-gradient(145deg, #eef3ff, #fff2e8) !important; }
+main .face img, main .shareIdentity .face img, main .qrBadge img { border-radius: 50% !important; }
+main .cta { background: var(--bb-blue) !important; }
+main .soft { border-color: var(--bb-line) !important; color: var(--bb-blue-dark) !important; background: var(--bb-blue-soft) !important; }
+main .entry { border-color: var(--bb-line) !important; box-shadow: 0 4px 14px rgba(37, 53, 88, .04); }
+main .qrVisual { background: #f5f7fc !important; border-color: #e3e7ef !important; }
+
+/* Email and management chat */
+.mailFullscreen { color: var(--bb-ink); }
+.mailFullHeader, .mailChatIntro { border-color: var(--bb-line) !important; }
+.mailBack, .mailHeaderAction { background: var(--bb-surface) !important; border: 1px solid var(--bb-line); }
+.mailChatBubble { background: var(--bb-surface) !important; border: 1px solid var(--bb-line); box-shadow: 0 4px 15px rgba(37, 53, 88, .05); }
+.mailChatMessage.mine .mailChatBubble { background: var(--bb-blue) !important; }
+.mailStartCard, .mailPermission, .mailDigestSummary, .mailActivityRow { background: var(--bb-surface) !important; border-color: var(--bb-line) !important; box-shadow: 0 6px 18px rgba(37, 53, 88, .05); }
+.mailProcessing { background: var(--bb-mint) !important; }
+.mailComposer .cardComposer { border: 1px solid #dfe3eb !important; border-radius: 20px !important; }
+
+@media (max-width: 700px) {
+  #app .welcome { display: flex; gap: 12px; margin-bottom: 20px; }
+  #app .welcome .mascot { width: 66px; height: 66px; margin: 0; }
+  #app .welcome h1 { font-size: 24px; }
+  #app .welcome p { font-size: 14px; }
+  #app .dock .tools { gap: 5px; }
+  #app .dock .tools .chip { padding-inline: 7px; font-size: 12px; }
+  #app .composer, #calls .callComposer { border-radius: 18px !important; }
+  #calls main { padding-inline: 13px; }
+  .profileTop, .content { padding-left: 14px; padding-right: 14px; }
+}
