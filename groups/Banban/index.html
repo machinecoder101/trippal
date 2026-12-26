@@ -397,11 +397,11 @@ const lastRoom=[0,0],pinned=[null,null]
 const currentRoom=()=>rooms()[pinned[+en]??lastRoom[+en]]
 const unseen=g=>dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
 const badge=n=>n?'<span class="readMark">'+(n>99?'99+':n)+'</span>':''
-function shortcut(){
+function shortcut(compact=false){
 let g=currentRoom()
-if(!g)return act(icon('people',17)+t('会话','Chats'),'groupList()','crewStart row')
+if(!g)return act(icon('people',17)+t(compact?'群聊':'会话',compact?'Chats':'Chats'),'groupList()','crewStart row')
 let i=rooms().indexOf(g)
-return '<div class="fastGroup"><button class="fastName" onpointerdown="holdSwitch(event)" onclick="if(!$(&quot;overlay&quot;).innerHTML)groupList()" oncontextmenu="event.preventDefault();groupPicker()" title="'+esc(g.name)+'">'+mosaic(g,0)+'<b>'+t('会话','Chats')+'</b>'+badge(unseen(g))+'</button>'+btn('down','groupPicker()',t('切换 banban 群','Switch groups'),'switchGroup')+'</div>'
+return '<div class="fastGroup"><button class="fastName" onpointerdown="holdSwitch(event)" onclick="if(!$(&quot;overlay&quot;).innerHTML)groupList()" oncontextmenu="event.preventDefault();groupPicker()" title="'+esc(g.name)+'">'+mosaic(g,0)+'<b>'+t(compact?'群聊':'会话','Chats')+'</b>'+badge(unseen(g))+'</button>'+btn('down','groupPicker()',t('切换 banban 群','Switch groups'),'switchGroup')+'</div>'
 }
 function holdSwitch(e){
 if(e.button!==0)return
@@ -1178,9 +1178,10 @@ $('hold').onkeyup=e=>{if(e.code==='Space')endSpeech()}
 window.addEventListener('blur',()=>endSpeech(true))
 function composer(){
 const room=currentRoom()
-const call=act(icon('phone',17,'#3475ff')+(room?t('打电话','Call'):t('帮我打电话','Call')),'phone()','chip')
-const tools=room?call+shotBtn():shotBtn()+emailShortcut()+call
-return `<div class="dock"><div class="tools">${shortcut()}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
+const compact=!room
+const call=act(icon('phone',17,'#3475ff')+t('打电话','Call'),'phone()','chip')
+const tools=room?call+shotBtn():shotBtn(true)+emailShortcut(true)+call
+return `<div class="dock"><div class="tools">${shortcut(compact)}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
 <button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>

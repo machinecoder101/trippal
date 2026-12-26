@@ -19,7 +19,7 @@ function saveItems(a){
  const old=$('daily')
  if(old)old.outerHTML=dailyHome()
 }
-function shotBtn(){return act(icon('search',18)+t('处理截图','Process screenshots'),'showShotChat()','chip extractShot')}
+function shotBtn(compact=false){return act(icon('search',18)+t(compact?'截图':'处理截图',compact?'Screenshots':'Process screenshots'),'showShotChat()','chip extractShot')}
 function taskRows(all){
  let rows=readDaily().map((v,i)=>({...v,i})).filter(v=>all||!v.done).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||(a.when||'9999').localeCompare(b.when||'9999'))
  return rows.slice(0,all?undefined:2).map(v=>'<div class="taskRow '+(v.done?'checked':'')+'"><button class="toggleTask" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="flipTask('+v.i+','+all+')">'+(v.done?icon('check',15):'')+'</button><button class="taskName" onclick="'+(v.mail?'mailDetail':'editTask')+'('+v.i+')">'+esc(v.name)+(v.mail?'<small>'+esc(mailStatus(v))+'</small>':'')+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</button></div>').join('')

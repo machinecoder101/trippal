@@ -1,7 +1,7 @@
 let mailFlowState={connected:false,provider:'',stage:'welcome',permissions:{read:true,send:false},messages:[],queueIndex:null}
 
-function emailShortcut(){
- return act('<span aria-hidden="true" style="color:#337b74">✉</span>'+t('处理邮件','Email'),'openEmail()','chip')
+function emailShortcut(compact=false){
+ return act('<span aria-hidden="true" style="color:#337b74">✉</span>'+t(compact?'邮件':'处理邮件','Email'),'openEmail()','chip')
 }
 function mailStatus(item){
  if(item.done)return t('已完成','Completed')
