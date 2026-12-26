@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">banban human assistant logo</title>
+  <desc id="desc">A friendly cartoon human assistant with dark hair on a soft blue circle</desc>
+  <defs>
+    <linearGradient id="background" x1="74" y1="60" x2="438" y2="454" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FBFF"/>
+      <stop offset="1" stop-color="#E9F2FF"/>
+    </linearGradient>
+    <linearGradient id="halo" x1="128" y1="84" x2="386" y2="402" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D9EEFF"/>
+      <stop offset="1" stop-color="#B8D9F6"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="197" y1="161" x2="320" y2="372" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE9DE"/>
+      <stop offset="1" stop-color="#F4BBAE"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="146" y1="109" x2="348" y2="278" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4A2E2E"/>
+      <stop offset="1" stop-color="#1E1820"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="158" y1="390" x2="356" y2="486" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#537CF1"/>
+      <stop offset="1" stop-color="#2452C8"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#5A78A6" flood-opacity=".2"/>
+    </filter>
+  </defs>
+  <rect x="18" y="18" width="476" height="476" rx="132" fill="url(#background)"/>
+  <circle cx="256" cy="244" r="180" fill="url(#halo)"/>
+  <path d="M148 493c8-71 49-110 108-110s100 39 108 110Z" fill="url(#shirt)" filter="url(#softShadow)"/>
+  <g transform="translate(-56 -62) scale(1.22)">
+  <path d="M224 354v61c0 19 14 32 32 32s32-13 32-32v-61Z" fill="url(#skin)"/>
+  <ellipse cx="163" cy="252" rx="23" ry="35" fill="#F4BBAE"/>
+  <ellipse cx="349" cy="252" rx="23" ry="35" fill="#F4BBAE"/>
+  <path d="M160 211c0-73 42-126 98-126s98 53 98 126v73c0 78-44 124-98 124s-98-46-98-124Z" fill="url(#skin)" filter="url(#softShadow)"/>
+  <path d="M160 236c-2-22-2-43 2-64 10-53 47-87 96-87 48 0 82 27 96 72 6 20 6 44 1 71l-34-17c-26-14-49-33-68-55-17 28-45 49-93 80Z" fill="url(#hair)"/>
+  <path d="M160 224c-8-57 4-108 42-135 33-24 77-28 110-4 38 27 49 75 43 125l-30-32c-25-17-43-41-57-67-16 37-49 67-108 94Z" fill="url(#hair)"/>
+  <path d="M160 223c-15 48-8 116 5 147 13-20 24-43 25-71l-2-93Z" fill="#2A1E22"/>
+  <path d="M352 220c12 45 8 104-6 137-9-19-17-38-17-63l3-77Z" fill="#2A1E22"/>
+  <path d="M207 237c19-13 37-13 55-2M305 235c-18-12-36-12-53-1" fill="none" stroke="#4A2E2E" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="227" cy="269" rx="22" ry="27" fill="#2A1E22"/>
+  <ellipse cx="285" cy="269" rx="22" ry="27" fill="#2A1E22"/>
+  <ellipse cx="228" cy="268" rx="12" ry="16" fill="#3F5A74"/>
+  <ellipse cx="286" cy="268" rx="12" ry="16" fill="#3F5A74"/>
+  <circle cx="232" cy="261" r="5" fill="#FFFFFF"/>
+  <circle cx="290" cy="261" r="5" fill="#FFFFFF"/>
+  <path d="M252 272c-3 13-5 24-3 30 4 3 9 3 14 0" fill="none" stroke="#D58D87" stroke-width="6" stroke-linecap="round"/>
+  <path d="M232 329c16 13 33 13 49 0" fill="none" stroke="#B95F63" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="194" cy="306" r="12" fill="#F49E9E" opacity=".32"/>
+  <circle cx="319" cy="306" r="12" fill="#F49E9E" opacity=".32"/>
+  </g>
+  <circle cx="385" cy="119" r="14" fill="#FFFFFF" opacity=".8"/>
+  <path d="M379 119h12M385 113v12" stroke="#5F8DF5" stroke-width="4" stroke-linecap="round"/>
+</svg>
