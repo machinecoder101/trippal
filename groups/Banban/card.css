@@ -46,3 +46,6 @@
 .cardComposer .send:hover,.manageComposer .cardComposer .send:hover,#visitorInput.cardComposer .send:hover{background:#1b55df}
 .cardComposer svg{width:24px;height:24px;margin:0}
 .cardComposer [hidden]{display:none!important}
+
+/* Avatar artwork is circular across sharing and conversation views. */
+.face img,.bookingHero img,.talkIdentity img,.memoryIntro img,.manageHero img{border-radius:50%;object-fit:cover}
