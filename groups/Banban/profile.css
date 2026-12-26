@@ -20,8 +20,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 .topbar a,.topbar button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#2b4059;background:#ffffff70;text-decoration:none}
 .topbar .wordmark{width:auto;padding:0 13px;border-radius:18px;font-weight:700;letter-spacing:-.04em;background:#ffffff90}
 .hero{text-align:center;padding:18px 0 24px}
-.heroAvatar{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 7px;box-shadow:0 9px 22px #4c7a6228;background:#fff}
-.heroLabel{display:inline-flex;align-items:center;min-height:38px;padding:5px 16px;border-radius:22px;background:#e7fae9;border:1px solid #c8edce;font-size:18px;font-weight:650;box-shadow:0 3px 10px #356c4211}
+.ownerAvatar{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;margin:0 auto 7px;background:linear-gradient(145deg,#486789,#233b5c);color:#fff;box-shadow:0 9px 22px #4c7a6228;font-size:29px;font-weight:700;letter-spacing:-.04em}
+.heroLabel{display:inline-flex;align-items:center;min-height:38px;padding:5px 16px;border-radius:22px;background:#eef3fb;border:1px solid #dae4f2;font-size:18px;font-weight:650;box-shadow:0 3px 10px #356c4211}
+.heroLabel.ownerLabel{background:#fff;border-color:#e7ebf3}
 .heroTitle{margin:20px 0 0;font-size:32px;letter-spacing:-1.1px;line-height:1.1}
 .heroSub{margin:7px 0 0;color:#64738a;font-size:14px}
 .content{width:min(100%,560px);margin:auto;padding:0 18px 36px}
@@ -38,6 +39,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 .profileCopy strong,.profileCopy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profileCopy strong{font-size:18px;font-weight:600}
 .profileCopy small{color:var(--muted);font-size:14px;margin-top:2px}
+.assistantSection{border-color:#e8eef8}
+.assistantRow{display:flex;align-items:center;gap:14px;min-height:76px}
+.assistantAvatar{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:#eef3fb;box-shadow:0 5px 14px #37527a20}
+.assistantCopy{min-width:0;flex:1}
+.assistantCopy strong,.assistantCopy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assistantCopy strong{font-size:18px;font-weight:650}
+.assistantCopy small{color:var(--muted);font-size:14px;margin-top:2px}
 .usageBody{padding:0 18px 17px}
 .usageLine{display:flex;justify-content:space-between;gap:12px;color:#66758d;font-size:14px}
 .usageLine strong{color:#a0a7b0;font-size:16px}
