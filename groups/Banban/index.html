@@ -1225,7 +1225,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header><div class="homeNav"><button class="homeReset" type="button" aria-label="${t('回到首页','Back home')}" title="${t('回到首页','Back home')}" onclick="goHomeStart()">${icon('new',19)}</button>${btn('menu','menu()',t('打开全部功能','Open all features'))}</div><div class="homeIdentity"><a class="homeCardLink" href="card.html" aria-label="${esc(assistantAvatarName())} · banban"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt=""><span><b>${esc(assistantAvatarName())}</b><small>· banban</small></span></a></div></header>`+
+$('app').innerHTML=`<header><div class="homeNav">${btn('menu','menu()',t('打开全部功能','Open all features'))}</div><div class="homeIdentity"><button class="homeReset" type="button" aria-label="${t('回到首页','Back home')}" title="${t('回到首页','Back home')}" onclick="goHomeStart()">${icon('new',19)}</button><a class="homeCardLink" href="card.html" aria-label="${esc(assistantAvatarName())} · banban"><img class="homeBanbanAvatar" src="${esc(assistantAvatarSource())}" alt=""><span><b>${esc(assistantAvatarName())}</b><small>· banban</small></span></a></div></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }
