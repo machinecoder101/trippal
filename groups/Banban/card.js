@@ -14,7 +14,8 @@ let current=hash.get('request'),channel='留言'
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const button=(action,title,style='cta')=>'<button class="'+style+'" data-action="'+action+'">'+title+'</button>'
 const cardIcon=k=>({up:'M12 19V5M6.5 10.5 12 5l5.5 5.5',camera:'M4 8.5h4l1.4-2h5.2l1.4 2H20v10.5H4Z'}[k]||'')
-const cardGlyph=k=>'<svg class="bbIcon bbIcon-'+k+'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(k==='camera'?'<path d="'+cardIcon('camera')+'"/><circle cx="12" cy="13.4" r="3.2"/>':k==='keyboard'?'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M7 9h.01M10 9h.01M13 9h.01M16 9h.01M7 12h.01M10 12h.01M13 12h.01M16 12h.01M8 15.5h8"/>':k==='up'?'<path d="'+cardIcon('up')+'"/>':k==='edit'?'<path d="M5 19.5h3.5L19 9a2.1 2.1 0 0 0-3-3L5 16v3.5Z"/><path d="m13.8 7.2 3 3"/>':'<circle cx="12" cy="12" r="9.3"/><path d="M12 8v8M8 12h8"/>')+'</svg>'
+const cardGlyph=k=>window.BanbanIconSvg(k,24,'currentColor')
+const backButton=()=>'<a class="cardBack" href="index.html#guest" aria-label="返回首页" title="返回首页">'+cardGlyph('back')+'</a>'
 function toggleCardComposer(button){
  const form=button.closest('.cardComposer'),input=form?.querySelector('textarea'),hold=form?.querySelector('.hold'),send=form?.querySelector('.send')
  if(!form||!input||!hold||!send)return
@@ -210,7 +211,7 @@ function render(){
  body+=button('returnLink','复制本次回访链接','soft')
  if(!external)body+=button('ownerReply','体验 '+name+' 的私人确认页','soft')
  }
- root.innerHTML='<header>'+(live||liveSession?'<span class="brand">banban</span>':'<a href="index.html#guest">‹ banban</a>')+'<strong>'+escapeHtml(title)+'</strong>'+tools+'</header>'+body+'<p id="notice" role="status"></p><p class="quiet">'+(live||liveSession?'同 Wi-Fi 体验':'本机交互原型 · 使用示例资料')+'</p>'
+ root.innerHTML='<header>'+backButton()+'<strong>'+escapeHtml(title)+'</strong>'+tools+'</header>'+body+'<p id="notice" role="status"></p><p class="quiet">'+(live||liveSession?'同 Wi-Fi 体验':'本机交互原型 · 使用示例资料')+'</p>'
 }
 let memoryDraft='',memorySource='',editingMemory='',memoryQuery='',managePrompt=''
 const memoryPrefix='banban.owner-memory.v1.'

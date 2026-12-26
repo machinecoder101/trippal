@@ -64,3 +64,8 @@
 .faceAvatarEdit{position:absolute;right:-7px;bottom:2px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:3px solid #fff;border-radius:50%;background:#2868f4;color:#fff;box-shadow:0 4px 12px #315b9a2b}
 .faceAvatarEdit svg{width:16px;height:16px;margin:0}
 .faceAvatarEdit:hover{background:#1f58d8}
+
+/* Use one compact, standard back control across every card state. */
+.cardBack{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #e5e8ee;border-radius:50%;background:#fffefa;color:#3658b9;box-shadow:0 4px 14px rgba(37,53,88,.05);text-decoration:none;transition:background .16s ease,transform .16s ease}
+.cardBack:hover{background:#eaf0ff;transform:translateX(-1px)}
+.cardBack .bbIcon{width:20px;height:20px}
