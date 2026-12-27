@@ -446,6 +446,7 @@ function drawerFeature(iconName,title,description,action){
 }
 function drawerFeatures(){
  return '<section class="drawerFeatures"><div class="drawerSectionTitle">'+t('全部功能','All features')+'</div>'+[
+  drawerFeature('list',t('待办事项','Tasks'),t('查看、添加和管理所有待办','View, add and manage tasks'),'showDaily()'),
   drawerFeature('scan',t('处理截图','Process screenshots'),t('提取待办，保存并搜索重要信息','Extract tasks and search saved information'),'showShotChat()'),
   drawerFeature('mail',t('处理邮件','Process email'),t('一次授权，整理整个收件箱','Authorize once and organize the full inbox'),'openEmail()'),
   drawerFeature('phoneOut',t('帮我打电话','Make a call'),t('和 banban 说清楚后启动通话','Brief banban, then start the call'),'phone()'),
@@ -545,7 +546,14 @@ $('overlay').className='drawer';const accountButton=document.querySelector('.dra
 }
 function stats(){closeSheet();modal('banban',profile())}
 function languageSettings(){modal(t('语言设置','Language settings'),act('中文','change(false)',en?'outline':'primary')+act('English','change(true)',en?'primary':'outline')+`<small>${t('只切换 banban 的界面语言。','Switch banban interface language only.')}</small>`)}
-function more(){modal(t('想让我帮什么忙？','How can I help?'),prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
+function chooseAttachment(kind){
+ const input=document.createElement('input');input.type='file';input.accept=kind==='image'?'image/*':'.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip,image/*';
+ input.onchange=()=>{const file=input.files?.[0];if(!file)return;if(kind==='image'){closeSheet();selectPhoto(file)}else{closeSheet();tip(t('已添加文件：','File added: ')+file.name)}};input.click()
+}
+function more(){
+ const body=act(icon('camera',18)+t('添加照片或截图','Add photo or screenshot'),'chooseAttachment(\'image\')','bare')+act(icon('file',18)+t('添加文件','Add a file'),'chooseAttachment(\'file\')','bare')+act(icon('scan',18)+t('处理截图','Process screenshots'),'closeSheet();showShotChat()','bare')
+ modal(t('添加内容','Add content'),body)
+}
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 const requestedAvatarEdit=new URLSearchParams(location.search).has('avatar')
 const humanAvatarNames=['Alex','Mia','Leo','Zoe','Kai','Ava','Noah','Lily','Theo','Emma','Luna','Max']
