@@ -347,7 +347,7 @@ header{padding:10px 8px}
 .founderPair>span,.founderPair img{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:2px solid white;background:#e8effa;color:#42649e}
 .founderPair img{margin-left:-9px;background:#eeedff}
 .newGroupForm .primary{min-height:46px}
-</style><link rel="stylesheet" href="daily.css?v=shot-chat-permission-20261226"><script src="meetings.js"></script><script src="daily.js?v=shot-chat-permission-20261226"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js?v=compact-home-20261226"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+</style><link rel="stylesheet" href="daily.css?v=input-layout-20261227"><script src="meetings.js"></script><script src="daily.js?v=input-layout-20261227"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js?v=input-layout-20261227"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
 
@@ -1136,7 +1136,7 @@ if(!sendAction('chat',{body:x,quote:d.quote}))addChat(group,person,x,d.quote)
 d.text='';d.quote=null
 render();$('note').focus({preventScroll:true})
 }
-let keyboard=false,voice=null,photo='',speechOK=false
+let keyboard=true,voice=null,photo='',speechOK=false
 const glyph=k=>window.BanbanIconSvg(k,24,'currentColor')
 function switchMode(text,focus=true){
 keyboard=text
@@ -1213,10 +1213,10 @@ const call=act(icon('phoneOut',17)+t('打电话','Call'),'phone()','chip')
 const tools=room?shotBtn():shotBtn(true)+emailShortcut(true)
 return `<div class="dock"><div class="tools">${shortcut(compact)}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
+<button type="button" aria-label="${t('拍照','Camera')}" onclick="$('capture').click()">${glyph('camera')}</button>
+<textarea rows="1" id="ask" aria-label="${t('给 banban 发消息','Message banban')}" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
 <button type="button" id="hold" class="hold">${t('按住说话','Hold to talk')}</button>
-<textarea rows="1" id="ask" aria-label="${t('给 banban 发消息','Message banban')}" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
-<button type="button" aria-label="${t('拍照','Camera')}" onclick="$('capture').click()">${glyph('camera')}</button>
 <button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
 <button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
 function render(){
@@ -1806,4 +1806,4 @@ account.init()
 loadVisitors()
 previewMeetingGroup()
 if(requestedAvatarEdit)setTimeout(()=>chooseAssistantAvatar(),0)
-</script><link rel="stylesheet" href="calls.css?v=icons-20261226"><link rel="stylesheet" href="warm-theme.css?v=20261226-3"><script src="calls.js?v=icons-20261226"></script></html>
+</script><link rel="stylesheet" href="calls.css?v=input-layout-20261227"><link rel="stylesheet" href="warm-theme.css?v=20261226-3"><script src="calls.js?v=input-layout-20261227"></script></html>

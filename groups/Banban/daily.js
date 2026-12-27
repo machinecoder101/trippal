@@ -47,14 +47,14 @@ function todoFullPage(body){
 function closeTodoPage(){render()}
 function todoTaskRows(history=false){
  const rows=readDaily().map((v,i)=>({...v,i})).filter(v=>history?v.done:!v.done).sort((a,b)=>(a.when||'9999').localeCompare(b.when||'9999'))
- return rows.map(v=>'<div class="todoTaskRow '+(v.done?'checked':'')+'"><button class="todoToggle" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="todoFlip('+v.i+')">'+(v.done?icon('check',14):'')+'</button><button class="todoTaskMain" onclick="editTask('+v.i+')"><span>'+esc(v.name)+'</span>'+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+(v.source==='截图'?'<em class="todoSourceMark">'+icon('scan',11)+t('截图','Screenshot')+'</em>':'')+'</button><span class="todoTaskArrow">›</span></div>').join('')
+ return rows.map(v=>'<div class="todoTaskRow '+(v.done?'checked':'')+'"><button class="todoToggle" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="todoFlip('+v.i+')">'+(v.done?icon('check',14):'')+'</button><button class="todoTaskMain" onclick="editTask('+v.i+')"><span>'+esc(v.name)+'</span>'+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+(v.source==='截图'?'<em class="todoSourceMark">'+icon('scan',11)+t('截图','Screenshot')+'</em>':'')+'</button><button class="todoTaskDelete" aria-label="'+t('删除待办','Delete task')+'" onclick="event.stopPropagation();todoDelete('+v.i+')">'+icon('close',15)+'</button></div>').join('')
 }
 function todoScreenshotRows(){
  const rows=readDaily().map((v,i)=>({...v,i})).filter(v=>v.source==='截图')
  return rows.map(v=>'<button class="todoShotRow" onclick="editTask('+v.i+')"><span class="todoShotIcon">'+icon('scan',17)+'</span><span><b>'+esc(v.name)+'</b>'+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</span><i>›</i></button>').join('')
 }
 function todoComposer(){
- return '<form id="todoComposer" class="composer todoComposer"><button type="button" class="todoVoice" aria-label="'+t('语音输入','Voice input')+'" onclick="tip(\''+t('按住说话功能会在 App 中启用','Hold-to-talk will be available in the app')+'\')">'+glyph('sound')+'</button><textarea id="todoInput" rows="1" autocomplete="off" placeholder="'+t('告诉 banban 你要做什么…','Tell banban what you need to do…')+'" aria-label="'+t('添加待办','Add a task')+'"></textarea><button type="button" aria-label="'+t('处理截图','Process screenshots')+'" onclick="showShotChat()">'+glyph('camera')+'</button><button type="button" aria-label="'+t('手动添加','Add manually')+'" onclick="todoFocusInput()">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="'+t('发送','Send')+'">'+icon('up',21)+'</button></form>'
+ return '<form id="todoComposer" class="composer todoComposer"><button type="button" aria-label="'+t('处理截图','Process screenshots')+'" onclick="showShotChat()">'+glyph('camera')+'</button><textarea id="todoInput" rows="1" autocomplete="off" placeholder="'+t('告诉 banban 你要做什么…','Tell banban what you need to do…')+'" aria-label="'+t('添加待办','Add a task')+'"></textarea><button type="button" class="todoVoice" aria-label="'+t('语音输入','Voice input')+'" onclick="tip(\''+t('按住说话功能会在 App 中启用','Hold-to-talk will be available in the app')+'\')">'+glyph('sound')+'</button><button type="button" aria-label="'+t('手动添加','Add manually')+'" onclick="todoFocusInput()">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="'+t('发送','Send')+'">'+icon('up',21)+'</button></form>'
 }
 let todoChatMessages=[]
 function todoChatRows(){
@@ -81,6 +81,7 @@ function todoChatSend(raw){
  todoWorkspace()
 }
 function todoFlip(i){const a=readDaily();if(!a[i])return;a[i].done=!a[i].done;saveDaily(a);todoWorkspace()}
+function todoDelete(i){const a=readDaily();if(!a[i])return;a.splice(i,1);saveDaily(a);todoWorkspace()}
 function taskFields(x){
  return '<div class="taskFields"><input aria-label="'+t('事项','Task')+'" class="todoText" placeholder="'+t('要做什么？','Task')+'" maxlength="240" value="'+esc(x.name)+'"><input aria-label="'+t('时间','Due time')+'" class="todoWhen" type="datetime-local" value="'+esc(x.when)+'"></div>'
 }
@@ -117,7 +118,7 @@ function shotChatRows(){
  return shotChatMessages.map(m=>'<div class="mailChatMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<img src="'+assistantAvatarSource()+'" alt="">':'')+'<div><small>'+t(m.who==='user'?'你':'banban',m.who==='user'?'You':'banban')+'</small><div class="mailChatBubble">'+m.text+'</div></div></div>').join('')
 }
 function shotComposer(){
- return '<form id="shotChatForm" class="composer shotChatComposer mailComposer"><button type="button" class="shotChatMode" aria-label="'+t('切换键盘','Switch keyboard')+'">'+glyph('keyboard')+'</button><textarea id="shotChatInput" rows="1" autocomplete="off" placeholder="'+t('告诉 banban 你想从截图里找什么…','Tell banban what to find in your screenshots…')+'" aria-label="'+t('询问截图内容','Ask about screenshots')+'"></textarea><button type="button" aria-label="'+t('添加截图','Add screenshot')+'" onclick="importShot()">'+glyph('camera')+'</button><button type="button" aria-label="'+t('更多','More')+'" onclick="shotWorkspace(\'permission\')">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="'+t('发送','Send')+'">'+icon('up',21)+'</button></form>'
+ return '<form id="shotChatForm" class="composer shotChatComposer mailComposer"><button type="button" aria-label="'+t('添加截图','Add screenshot')+'" onclick="importShot()">'+glyph('camera')+'</button><textarea id="shotChatInput" rows="1" autocomplete="off" placeholder="'+t('告诉 banban 你想从截图里找什么…','Tell banban what to find in your screenshots…')+'" aria-label="'+t('询问截图内容','Ask about screenshots')+'"></textarea><button type="button" class="shotChatMode" aria-label="'+t('切换键盘','Switch keyboard')+'">'+glyph('keyboard')+'</button><button type="button" aria-label="'+t('更多','More')+'" onclick="shotWorkspace(\'permission\')">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="'+t('发送','Send')+'">'+icon('up',21)+'</button></form>'
 }
 function shotStartCard(){
  return '<div class="mailStartCard"><div><b>'+t('你只需要给我一次授权','You only authorize once')+'</b><p>'+t('连接后我会自动读取最新截图，提取待办、时间、地址和重要信息。你不用再一张张手动上传。','After connecting, I will read new screenshots, extract tasks, dates, addresses and important details. You will not need to upload them one by one.')+'</p></div><button class="primary" onclick="connectShotLibrary()">'+t('连接我的相册','Connect my photos')+'</button></div>'
