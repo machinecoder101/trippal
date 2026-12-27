@@ -169,9 +169,13 @@
 .todoTaskMain span{min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
 .todoTaskMain small{color:#63748f;font-size:12px;white-space:nowrap}
 .todoTaskMain em{font-style:normal;color:#5978ad;background:#eef3ff;border-radius:8px;padding:2px 6px;font-size:10px;white-space:nowrap}
+.todoTaskMain .todoSourceMark{display:inline-flex;align-items:center;gap:3px;color:#7353c7;background:#f1ebff;border:1px solid #e0d5fb;border-radius:8px;padding:2px 6px;font-size:10px;white-space:nowrap}
+.todoSourceMark svg{width:11px;height:11px;flex:none}
 .todoTaskRow.checked .todoTaskMain span{color:#7b8798;text-decoration:line-through}
 .todoTaskArrow{font-size:24px;color:#a1a9b4;font-weight:300}
 .todoEmpty{margin:4px 0 2px;color:#71809a;font-size:13px}
+.todoHistoryPanel{background:#f7f9fd}
+.todoHistoryPanel .todoTaskRow{opacity:.84}
 .todoShotPanel{background:#fbfcff}
 .todoShotRow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:1px solid #edf0f6;text-align:left}
 .todoShotIcon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:10px;background:#f0ebff;color:#7553c7}
