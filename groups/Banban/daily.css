@@ -136,3 +136,54 @@
 .shotExtractChat{display:grid;gap:12px}.shotExtractPreview{display:grid;gap:4px;margin-top:9px;padding-top:9px;border-top:1px solid #e7edf7;color:#435b80;font-size:14px}.shotExtractPreview div{overflow-wrap:anywhere}
 .shotFullscreen{width:min(760px,calc(100% - 34px));min-height:100%;margin:0 auto;padding:18px 0 26px;display:flex;flex-direction:column;text-align:left}.shotFullHeader{display:flex;align-items:center;gap:12px;height:48px;margin-bottom:10px}.shotFullHeader h1{flex:1;text-align:center;margin:0;font-size:20px}.shotFullHeader>span{width:38px}.shotBack{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#2e4a78;transform:rotate(180deg)}.shotBack:hover{background:#eaf1ff}.shotFullscreen .shotChat{flex:1;min-height:calc(100svh - 108px);gap:14px}.shotFullscreen .shotChatLog{max-height:none;min-height:0;padding:8px 2px}.shotFullscreen .shotChatIntro{padding:5px 2px 14px}.shotFullscreen .shotChatComposer{margin-top:auto}.shotImportPage,.shotReading,.shotExtractChat{width:100%;max-width:660px;margin:auto}.shotImportPage{display:grid;gap:12px;text-align:center}.shotImportPage .shotEntry{margin:12px 0}.shotImportPage small{display:block;color:#65748b;margin-top:4px}.shotReading{display:grid;gap:14px;text-align:center}.shotReading #shotPreview{max-height:55svh}.shotReading #reading{padding:16px;border-radius:16px;background:#f2f6ff;color:#526990}.shotFullscreen .shotExtractChat{margin-top:8px}.shotFullscreen .shotExtractChat .extractEditor{margin-top:4px}
 .extractShot svg,.homeAvatarButton>svg,.shotPermissionList b svg{color:#111}
+
+/* Full-page conversational task workspace. */
+.todoFullscreen{width:min(760px,calc(100% - 34px));min-height:100%;margin:0 auto;padding:18px 0 26px;display:flex;flex-direction:column;text-align:left;color:#182334}
+.todoFullHeader{display:flex;align-items:center;gap:12px;height:48px;margin-bottom:10px}
+.todoFullHeader h1{flex:1;text-align:center;margin:0;font-size:20px;letter-spacing:-.2px}
+.todoFullHeader>span{width:38px}
+.todoBack{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#2e4a78}
+.todoBack:hover{background:#eaf1ff}
+.todoChat{display:flex;flex-direction:column;gap:14px;min-height:calc(100svh - 108px)}
+.todoChatLog{display:flex;flex-direction:column;gap:12px;padding:8px 2px 0}
+.todoChatMessage{display:flex;align-items:flex-start;gap:8px;max-width:92%}
+.todoChatMessage.mine{align-self:flex-end;justify-content:flex-end}
+.todoChatMessage>img{width:28px;height:28px;object-fit:contain;margin-top:17px}
+.todoChatMessage>div{min-width:0}
+.todoChatMessage small{display:block;color:#71809a;font-size:12px;margin:0 4px 3px}
+.todoChatMessage.mine small{text-align:right}
+.todoChatBubble{padding:10px 13px;background:#fff;border:1px solid #e7ebf3;border-radius:5px 17px 17px;box-shadow:0 3px 14px #344f7a0a;line-height:1.5;overflow-wrap:anywhere}
+.todoChatMessage.mine .todoChatBubble{background:#dce9ff;border-color:#dce9ff;border-radius:17px 5px 17px 17px}
+.todoPanel{background:#fff;border:1px solid #e7ebf3;border-radius:20px;box-shadow:0 6px 22px #344f7a0b;padding:16px}
+.todoPanelHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.todoPanelHead h2{margin:0;font-size:18px;letter-spacing:-.25px}
+.todoPanelHead p{margin:3px 0 0;color:#71809a;font-size:13px}
+.todoPanelAction{display:inline-flex;align-items:center;gap:5px;flex:none;padding:8px 11px;border:1px solid #dbe3f2;border-radius:14px;background:#f5f8ff;color:#2d5db6;font-size:12px;white-space:nowrap}
+.todoPanelAction:hover{background:#edf3ff}
+.todoPanelCount{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#edf3ff;color:#2868d6;font-size:13px;font-weight:700}
+.todoTaskList,.todoShotList{display:grid;gap:0}
+.todoTaskRow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf0f6}
+.todoToggle{display:grid;place-items:center;width:23px;height:23px;flex:none;border:1.6px solid #aabeeb;border-radius:50%;color:#fff}
+.todoTaskRow.checked .todoToggle{background:#286aff}
+.todoTaskMain{display:flex;align-items:baseline;gap:7px;flex:1;min-width:0;text-align:left}
+.todoTaskMain span{min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.todoTaskMain small{color:#63748f;font-size:12px;white-space:nowrap}
+.todoTaskMain em{font-style:normal;color:#5978ad;background:#eef3ff;border-radius:8px;padding:2px 6px;font-size:10px;white-space:nowrap}
+.todoTaskRow.checked .todoTaskMain span{color:#7b8798;text-decoration:line-through}
+.todoTaskArrow{font-size:24px;color:#a1a9b4;font-weight:300}
+.todoEmpty{margin:4px 0 2px;color:#71809a;font-size:13px}
+.todoShotPanel{background:#fbfcff}
+.todoShotRow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:1px solid #edf0f6;text-align:left}
+.todoShotIcon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:10px;background:#f0ebff;color:#7553c7}
+.todoShotRow>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.todoShotRow b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.todoShotRow small{font-size:12px;color:#6c7d95}
+.todoShotRow i{font-style:normal;color:#8492a8;font-size:20px}
+.todoComposer{margin-top:auto;width:100%;gap:0;padding:0 5px;min-height:48px;border:1px solid #dfe4e2;border-radius:15px;background:#fff;box-shadow:0 5px 16px #00000015,0 1px 5px #00000005}
+.todoComposer textarea{flex:1;min-width:0;width:auto;height:48px;min-height:0;max-height:130px;resize:none;border:0;outline:0;background:transparent;padding:12px 4px;line-height:24px;font:inherit}
+.todoComposer textarea::placeholder{color:#999;font-size:14px}
+.todoComposer button{flex:none;display:grid;place-items:center;width:38px;height:48px;border-radius:14px;color:#152033}
+.todoComposer button:hover{background:transparent}
+.todoComposer .send{height:32px;width:32px;margin:0 3px;border-radius:50%;background:#286afa;color:#fff}
+.todoComposer .send:hover{background:#1b55df}
+@media(max-width:700px){.todoFullscreen{width:calc(100% - 22px);padding-top:12px}.todoPanel{padding:14px;border-radius:18px}.todoPanelAction{padding-inline:9px}.todoPanelHead{gap:8px}.todoPanelHead h2{font-size:17px}.todoTaskMain{display:grid;gap:2px}.todoTaskMain small{white-space:normal}.todoChat{min-height:calc(100svh - 92px)}}

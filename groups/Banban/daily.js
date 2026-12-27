@@ -40,9 +40,46 @@ function removeInfo(i){
  showInfo()
 }
 function flipTask(i,all){const a=readDaily();if(!a[i])return;a[i].done=!a[i].done;saveDaily(a);if(all)showDaily()}
-function showDaily(){
- modal(t('待办事项','Tasks'),'<div class="between"><small>'+t('仅本机保存，不发到群里','On this device only')+'</small>'+shotBtn()+'</div><section class="allTasks">'+(taskRows(true)||'<p>'+t('还没有待办，选一张截图试试。','Import a screenshot to get started.')+'</p>')+'</section>'+act(t('手动添加','Add manually'),'editTask(-1)','outline'))
+function todoFullPage(body){
+ $('app').innerHTML='<main class="todoFullscreen"><header class="todoFullHeader"><button class="todoBack" type="button" aria-label="'+t('返回首页','Back home')+'" onclick="closeTodoPage()">'+icon('back',21)+'</button><h1>'+t('待办事项','Tasks')+'</h1><span></span></header>'+body+'</main>'
+ document.body.style.overflow=''
 }
+function closeTodoPage(){render()}
+function todoTaskRows(){
+ const rows=readDaily().map((v,i)=>({...v,i})).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||(a.when||'9999').localeCompare(b.when||'9999'))
+ return rows.map(v=>'<div class="todoTaskRow '+(v.done?'checked':'')+'"><button class="todoToggle" aria-label="'+t(v.done?'恢复':'完成',v.done?'Restore':'Complete')+'" onclick="todoFlip('+v.i+')">'+(v.done?icon('check',14):'')+'</button><button class="todoTaskMain" onclick="editTask('+v.i+')"><span>'+esc(v.name)+'</span>'+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+(v.source?'<em>'+esc(v.source)+'</em>':'')+'</button><span class="todoTaskArrow">›</span></div>').join('')
+}
+function todoScreenshotRows(){
+ const rows=readDaily().map((v,i)=>({...v,i})).filter(v=>v.source==='截图')
+ return rows.map(v=>'<button class="todoShotRow" onclick="editTask('+v.i+')"><span class="todoShotIcon">'+icon('scan',17)+'</span><span><b>'+esc(v.name)+'</b>'+(v.when?'<small>'+esc(v.when.replace('T',' '))+'</small>':'')+'</span><i>›</i></button>').join('')
+}
+function todoComposer(){
+ return '<form id="todoComposer" class="composer todoComposer"><button type="button" class="todoVoice" aria-label="'+t('语音输入','Voice input')+'" onclick="tip(\''+t('按住说话功能会在 App 中启用','Hold-to-talk will be available in the app')+'\')">'+glyph('sound')+'</button><textarea id="todoInput" rows="1" autocomplete="off" placeholder="'+t('告诉 banban 你要做什么…','Tell banban what you need to do…')+'" aria-label="'+t('添加待办','Add a task')+'"></textarea><button type="button" aria-label="'+t('处理截图','Process screenshots')+'" onclick="showShotChat()">'+glyph('camera')+'</button><button type="button" aria-label="'+t('手动添加','Add manually')+'" onclick="todoFocusInput()">'+glyph('plus')+'</button><button type="submit" class="send" aria-label="'+t('发送','Send')+'">'+icon('up',21)+'</button></form>'
+}
+let todoChatMessages=[]
+function todoChatRows(){
+ return todoChatMessages.map(m=>'<div class="todoChatMessage '+(m.who==='user'?'mine':'assistant')+'">'+(m.who==='assistant'?'<img src="'+assistantAvatarSource()+'" alt="">':'')+'<div><small>'+t(m.who==='user'?'你':'banban',m.who==='user'?'You':'banban')+'</small><div class="todoChatBubble">'+m.text+'</div></div></div>').join('')
+}
+function todoWorkspace(){
+ const all=readDaily(),pending=all.filter(v=>!v.done).length,shotRows=todoScreenshotRows()
+ const intro='<div class="todoChatMessage assistant"><img src="'+assistantAvatarSource()+'" alt=""><div><small>banban</small><div class="todoChatBubble">'+t('把要做的事情直接告诉我。我会帮你记下、安排时间，也会把截图里提取出的事项放在这里。','Tell me what needs to be done. I will save it, schedule it, and keep screenshot-derived tasks here.')+'</div></div></div>'
+ const list='<section class="todoPanel"><div class="todoPanelHead"><div><h2>'+t('接下来要做','Up next')+'</h2><p>'+t(pending+' 件待处理 · 仅保存在本机',''+pending+' pending · Stored on this device')+'</p></div><button class="todoPanelAction" onclick="showShotChat()">'+icon('scan',16)+t('从截图提取','From screenshot')+'</button></div><div class="todoTaskList">'+(todoTaskRows()||'<p class="todoEmpty">'+t('还没有待办，直接在下面告诉 banban。','No tasks yet. Tell banban below.')+'</p>')+'</div></section>'
+ const shots='<section class="todoPanel todoShotPanel"><div class="todoPanelHead"><div><h2>'+t('截图里生成的','From screenshots')+'</h2><p>'+t('banban 提取出的待办会自动归档在这里','Tasks extracted by banban appear here')+'</p></div><span class="todoPanelCount">'+readDaily().filter(v=>v.source==='截图').length+'</span></div><div class="todoShotList">'+(shotRows||'<p class="todoEmpty">'+t('处理截图后，生成的事项会出现在这里。','Tasks from processed screenshots will appear here.')+'</p>')+'</div></section>'
+ todoFullPage('<section class="todoChat"><div class="todoChatLog">'+(todoChatRows()||intro)+'</div>'+list+shots+todoComposer()+'</section>')
+ const form=$('todoComposer'),input=$('todoInput')
+ if(form)form.onsubmit=e=>{e.preventDefault();todoChatSend(input.value)}
+ if(input)input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();todoChatSend(input.value)}}
+}
+function showDaily(){todoChatMessages=[];todoWorkspace()}
+function todoFocusInput(){const input=$('todoInput');if(input){input.focus();input.placeholder=t('说一句，我来帮你记下…','Say it and I will save it…')}}
+function todoChatSend(raw){
+ const text=String(raw||'').trim();if(!text)return
+ const name=text.replace(/^(帮我|请|添加|记下|创建|安排|待办)\s*/,'').replace(/[。！!]+$/,'').trim()||text
+ saveDaily([{name,when:parseWhen(text),done:false},...readDaily()])
+ todoChatMessages.push({who:'user',text:esc(text)},{who:'assistant',text:t('记下了。我会把它放进你的待办。','Got it. I added it to your tasks.')})
+ todoWorkspace()
+}
+function todoFlip(i){const a=readDaily();if(!a[i])return;a[i].done=!a[i].done;saveDaily(a);todoWorkspace()}
 function taskFields(x){
  return '<div class="taskFields"><input aria-label="'+t('事项','Task')+'" class="todoText" placeholder="'+t('要做什么？','Task')+'" maxlength="240" value="'+esc(x.name)+'"><input aria-label="'+t('时间','Due time')+'" class="todoWhen" type="datetime-local" value="'+esc(x.when)+'"></div>'
 }
@@ -306,7 +343,7 @@ function saveExtraction(){
  const marked=[...document.querySelectorAll('.extractItem')].filter(row=>row.querySelector('.keepItem').checked)
  const entries=marked.map(row=>{
    const kind=row.querySelector('.itemKind').value
-   return {kind,name:row.querySelector('.extractText').value.trim(),when:kind==='task'?row.querySelector('.todoWhen').value:'',done:false}
+   return {kind,name:row.querySelector('.extractText').value.trim(),when:kind==='task'?row.querySelector('.todoWhen').value:'',done:false,source:'截图'}
  })
  if(!entries.length||entries.some(item=>!item.name))return tip(t('请勾选并填写要保存的内容','Select items with text'))
  saveItems([...entries,...readSavedItems()])
