@@ -32,7 +32,7 @@ const address=(param,value)=>location.href.split('#')[0]+'#'+param+'='+encodeURI
 const requestLink=()=>address('request',current)
 const shareUrl=()=>{
  if(liveSession?.visit)return liveSession.visit
- const params=new URLSearchParams({invite:model.key,name:model.name,assistant:assistantAvatarName(),avatar:assistantAvatarId()})
+ const params=new URLSearchParams({invite:model.key,name:model.name,assistant:assistantAvatarName(),avatar:assistantAvatarId(),ownerAvatar:ownerAvatarId()})
  return location.href.split('#')[0]+'#'+params.toString()
 }
 const localTime=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16)
@@ -53,7 +53,9 @@ const assistantAvatarSource=()=>{
  if(custom)return custom
  return 'avatars/'+avatarFile(assistantAvatarId())
 }
-if(hash.has('invite')||hash.has('visit'))invitePreview={key:hash.get('invite')||hash.get('visit'),name:hash.get('name')||model.name,assistant:hash.get('assistant')||'',avatar:hash.get('avatar')||''}
+const ownerAvatarId=()=>{const id=localStorage.getItem('banban.owner.avatar');return humanAvatarIds.has(id)?id:''}
+const ownerAvatarSource=()=>localStorage.getItem('banban.owner.avatar.custom')||(ownerAvatarId()?'avatars/'+avatarFile(ownerAvatarId()):'')
+if(hash.has('invite')||hash.has('visit'))invitePreview={key:hash.get('invite')||hash.get('visit'),name:hash.get('name')||model.name,assistant:hash.get('assistant')||'',avatar:hash.get('avatar')||'',ownerAvatar:hash.get('ownerAvatar')||''}
 function face(name,description){return '<div class="face"><div class="faceKicker">PERSONAL AI ASSISTANT</div><div class="faceAvatarRow"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"><button class="faceAvatarEdit" data-action="editAvatar" aria-label="更换 banban 头像">'+cardGlyph('edit')+'</button></div><h1>'+escapeHtml(assistantAvatarName())+' · banban</h1><strong class="faceRole">'+escapeHtml(name)+' 的个人 AI 助理</strong><p class="faceDescription">'+description+'</p></div>'}
 function qrVisual(){return '<div class="qrVisual"><div class="qrBadge"><img src="'+assistantAvatarSource()+'" alt="'+assistantAvatarName()+'"></div>'+qr()+'</div>'}
 async function assetDataUrl(source){
@@ -130,7 +132,9 @@ function visitorConversation(){
 }
 function inviteLanding(){
  const assistant=escapeHtml(assistantAvatarName()),owner=escapeHtml(invitePreview?.name||model.name)
- return '<section class="inviteLanding"><div class="inviteEyebrow">A PERSONAL INVITATION</div><div class="inviteAvatar"><img src="'+assistantAvatarSource()+'" alt="'+assistant+'"><span class="inviteOnline"></span></div><p class="inviteOverline">'+owner+' 把他的 banban 交给你</p><h1>直接和 '+assistant+' 聊</h1><p class="inviteIntro">这是 '+owner+' 的个人 AI 助理。它认识 '+owner+' 的习惯，也能替你们传话、安排事情。下载后，你会直接进入这个对话。</p><div class="inviteTeaser"><div class="inviteTeaserHead"><img src="'+assistantAvatarSource()+'" alt=""><span><b>'+assistant+' · banban</b><small>已为你准备好</small></span><i></i></div><div class="inviteTeaserBubble">你好，我是 '+assistant+'。<br>下载 banban 后，直接告诉我你想和 '+owner+' 说什么。</div></div><div class="invitePreview"><div class="invitePreviewDot"></div><span>专属邀请 · 不需要搜索，打开就是 '+assistant+'.banban</span></div><button class="cta inviteDownload" data-action="downloadApp">下载 banban，开始和 '+assistant+' 聊天</button><p class="inviteFootnote">打开 App 后会自动进入这个对话</p><div class="inviteBenefits"><span>传话给 '+owner+'</span><span>约个时间</span><span>继续聊天</span></div><button class="inviteLearn" data-action="inviteLearn">先看看这是怎么工作的</button></section>'
+ const ownerAvatar=invitePreview?.ownerAvatar&&humanAvatarIds.has(invitePreview.ownerAvatar)?'avatars/'+avatarFile(invitePreview.ownerAvatar):ownerAvatarSource()
+ const ownerMark=ownerAvatar?'<img src="'+ownerAvatar+'" alt="'+owner+'">':'<span class="inviteOwnerInitial" aria-label="未设置头像"></span>'
+ return '<section class="inviteLanding"><div class="inviteEyebrow">A PERSONAL INVITATION</div><div class="inviteFrom"><div class="inviteOwnerAvatar">'+ownerMark+'<span class="inviteOwnerOnline"></span></div><div class="inviteFromCopy"><small>邀请人</small><strong>'+owner+'</strong><span>邀请你认识他的 banban</span></div></div><div class="inviteConnector" aria-hidden="true">↓</div><div class="inviteAvatar"><img src="'+assistantAvatarSource()+'" alt="'+assistant+'"><span class="inviteOnline"></span></div><p class="inviteOverline">'+assistant+' · banban</p><h1>直接和 '+assistant+' 聊</h1><p class="inviteIntro">这是 '+owner+' 的个人 AI 助理。它认识 '+owner+' 的习惯，也能替你们传话、安排事情。下载后，你会直接进入这个对话。</p><div class="inviteTeaser"><div class="inviteTeaserHead"><img src="'+assistantAvatarSource()+'" alt=""><span><b>'+assistant+' · banban</b><small>已为你准备好</small></span><i></i></div><div class="inviteTeaserBubble">你好，我是 '+assistant+'。<br>下载 banban 后，直接告诉我你想和 '+owner+' 说什么。</div></div><div class="invitePreview"><div class="invitePreviewDot"></div><span>专属邀请 · 不需要搜索，打开就是 '+assistant+'.banban</span></div><button class="cta inviteDownload" data-action="downloadApp">下载 banban，开始和 '+assistant+' 聊天</button><p class="inviteFootnote">打开 App 后会自动进入这个对话</p><div class="inviteBenefits"><span>传话给 '+owner+'</span><span>约个时间</span><span>继续聊天</span></div><button class="inviteLearn" data-action="inviteLearn">先看看这是怎么工作的</button></section>'
 }
 async function visitorSays(words){
  if(!words)return
@@ -326,8 +330,9 @@ root.addEventListener('click',async e=>{
  if(a==='share')return go('share')
  if(a==='downloadApp'){
   const key=invitePreview?.key||model.key
-  const params=new URLSearchParams({invite:key,assistant:assistantAvatarName(),avatar:assistantAvatarId(),name:invitePreview?.name||model.name})
-  localStorage.setItem('banban.pending.invite',JSON.stringify({key,assistant:assistantAvatarName(),avatar:assistantAvatarId(),name:invitePreview?.name||model.name,time:Date.now()}))
+  const ownerAvatar=invitePreview?.ownerAvatar||ownerAvatarId()
+  const params=new URLSearchParams({invite:key,assistant:assistantAvatarName(),avatar:assistantAvatarId(),ownerAvatar,name:invitePreview?.name||model.name})
+  localStorage.setItem('banban.pending.invite',JSON.stringify({key,assistant:assistantAvatarName(),avatar:assistantAvatarId(),ownerAvatar,name:invitePreview?.name||model.name,time:Date.now()}))
   location.href='index.html?'+params.toString()+'#guest';return
  }
  if(a==='inviteLearn')return notice('打开 banban 后会直接进入 '+assistantAvatarName()+'.banban 的聊天')
