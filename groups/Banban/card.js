@@ -182,10 +182,7 @@ function render(){
  if(!external)tools=button('owner',cardGlyph('user')+'<span>我的 banban</span>','topAction')
  if(page==='owner'){
  title='我的 banban';tools=button('manage',cardGlyph('settings')+'<span>管理我的 banban</span>','topAction')
- body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存名片','soft')+button('visit','预览访客视角','soft')+'</div>'
- body+='<a class="soft" href="index.html#guest">回首页处理来访</a>'
- const entries=Object.values(model.requests).reverse()
- if(entries.length)body+='<h2>会面与请求</h2>'+entries.map(v=>button('open:'+v.id,'<span>'+escapeHtml(v.topic)+'<small>'+escapeHtml(v.guest)+' · '+status(v)+'</small></span>›','entry')).join('')
+ body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section><div class="ownerActions">'+button('share','分享我的 banban','cta')+button('download','保存名片','soft')+'</div>'
  }else if(page==='share'){
  title='分享给朋友'
  const invitation=shareInvitation()

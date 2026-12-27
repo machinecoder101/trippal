@@ -158,3 +158,20 @@
   .inviteQrCode{width:94px;height:94px;padding:5px}
   .inviteQrCode svg{width:84px;height:84px}
 }
+
+/* Keep the owner page focused on its two primary actions */
+.ownerActions{
+  display:flex;
+  gap:10px;
+  width:min(100%,580px);
+  margin:14px auto 0;
+}
+.ownerActions>*{
+  flex:1;
+  min-width:0;
+  margin:0;
+}
+@media (max-width:420px){
+  .ownerActions{gap:8px;margin-top:12px}
+  .ownerActions>*{padding-left:10px;padding-right:10px}
+}
