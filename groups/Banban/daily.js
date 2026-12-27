@@ -77,7 +77,7 @@ function todoChatSend(raw){
  const text=String(raw||'').trim();if(!text)return
  const name=text.replace(/^(帮我|请|添加|记下|创建|安排|待办)\s*/,'').replace(/[。！!]+$/,'').trim()||text
  saveDaily([{name,when:parseWhen(text),done:false},...readDaily()])
- todoChatMessages.push({who:'user',text:esc(text)},{who:'assistant',text:t('记下了。我会把它放进你的待办。','Got it. I added it to your tasks.')})
+ todoChatMessages.push({who:'user',text:esc(text)})
  todoWorkspace()
 }
 function todoFlip(i){const a=readDaily();if(!a[i])return;a[i].done=!a[i].done;saveDaily(a);todoWorkspace()}
