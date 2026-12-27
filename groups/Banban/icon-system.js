@@ -18,6 +18,7 @@
     share:'M7 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9.2 9.5l5.6-2.8M9.2 10.8l5.6 4.1', scan:'M4 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4', key:'M14.5 9a4.5 4.5 0 1 0-8.3 2.4L4 13.6v3h3v-2h2v-2.1A4.5 4.5 0 0 0 14.5 9ZM18 5v3M20 7h-4', lock:'M6 10h12v10H6zM8.5 10V7a3.5 3.5 0 0 1 7 0v3', alert:'M12 4 21 20H3Z M12 9v5M12 17.5h.01', new:'M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5M6 6l3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18', file:'M6 4h8l4 4v12H6Z M14 4v4h4 M9 12h6M9 15.5h6', contact:'M12 5.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM5 20c.7-3.1 3-4.8 7-4.8s6.3 1.7 7 4.8'
   }
   const custom={
+    menu:'<rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/>',
     camera:'<path d="M4 8.5h4l1.4-2h5.2l1.4 2H20v10.5H4Z"/><circle cx="12" cy="13.4" r="3.2"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
     keyboard:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M7 9h.01M10 9h.01M13 9h.01M16 9h.01M7 12h.01M10 12h.01M13 12h.01M16 12h.01M8 15.5h8"/>',

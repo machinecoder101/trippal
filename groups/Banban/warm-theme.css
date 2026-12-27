@@ -417,6 +417,11 @@ body:has(#cardApp) {
   border: 1px solid var(--bb-line);
   box-shadow: 0 4px 16px rgba(37, 53, 88, .05);
 }
+#app .homeNav .bare .bbIcon-menu {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.35;
+}
 #app .homeCardLink { border-radius: 18px; padding: 5px 9px 5px 6px; }
 #app .homeCardLink span { color: var(--bb-ink); }
 #app .homeCardLink small { color: var(--bb-muted); }
