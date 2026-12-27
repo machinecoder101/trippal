@@ -347,6 +347,17 @@ header{padding:10px 8px}
 .founderPair>span,.founderPair img{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:2px solid white;background:#e8effa;color:#42649e}
 .founderPair img{margin-left:-9px;background:#eeedff}
 .newGroupForm .primary{min-height:46px}
+
+/* Handshake-connected group experience */
+.connectedCrew{height:100dvh;display:flex;flex-direction:column;background:#f2f5fa;color:#1d2a3b}
+.connectedCrew>header{background:#fff;border-bottom:1px solid #e4eaf2;padding:10px max(14px,calc((100% - 680px)/2));gap:8px}
+.connectedTitle{text-align:center;min-width:0;flex:1}.connectedTitle h1{font-size:18px;letter-spacing:-.3px}.connectedTitle small{font-size:11px;color:#6f7f95}
+.connectedBoard{flex:1;overflow:auto;padding:14px max(14px,calc((100% - 640px)/2)) 24px}
+.connectedSummary{background:#fff;border:1px solid #dfe7f3;border-radius:20px;box-shadow:0 7px 24px #304c7310;overflow:hidden}.connectedSummaryHead{display:flex;align-items:center;gap:9px;padding:13px 14px;border-bottom:1px solid #eef2f7}.connectedSummaryIcon{width:30px;height:30px;border-radius:10px;background:#edf3ff;color:#416ed7;display:grid;place-items:center}.connectedSummaryHead div{display:grid;gap:0;flex:1}.connectedSummaryHead b{font-size:14px}.connectedSummaryHead small{font-size:11px;color:#8491a5}.connectedSummaryHead button{font-size:12px;color:#5a7196;padding:5px 6px}.connectedSummaryBody{padding:12px 15px 14px}.connectedSummaryBody p{font-size:14px;line-height:1.65;color:#40516a}.connectedSummaryMeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.connectedSummaryMeta span{padding:4px 8px;border-radius:999px;background:#f1f5fb;color:#59708f;font-size:11px}.connectedSummary.collapsed .connectedSummaryBody{display:none}
+.connectedMembers{display:flex;justify-content:center;gap:18px;padding:18px 4px 11px}.connectedMembers>div{display:grid;justify-items:center;gap:5px}.connectedMembers small{font-size:10px;color:#66758d;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.connectedAvatar{position:relative;width:38px;height:38px;flex:none}.connectedAvatar img{display:block;width:38px;height:38px;border-radius:50%;object-fit:cover;background:#e8eef9;border:2px solid #fff;box-shadow:0 3px 10px #304d7a1c}.connectedAvatar.assistant img{border-color:#c9d9ff}.connectedAvatar span{position:absolute;right:-1px;bottom:0;width:10px;height:10px;border-radius:50%;background:#37b77b;border:2px solid #fff}.connectedHandshake{display:flex;align-items:center;justify-content:center;gap:6px;color:#6d7d94;font-size:11px;margin:2px 0 15px}.connectedHandshake svg{color:#6788c8}.connectedMessages{display:grid;gap:14px}.connectedMessage{display:flex;align-items:flex-start;gap:8px}.connectedMessage.assistant{background:#edf3ff;border-radius:15px;padding:10px 11px;margin:0 2px}.connectedMessage>div:last-child{min-width:0}.connectedMessage small{display:block;color:#7c899c;font-size:11px;margin-bottom:3px}.connectedMessage p{font-size:14px;line-height:1.55;color:#283950}.connectedMessage .connectedAvatar{width:32px;height:32px}.connectedMessage .connectedAvatar img{width:32px;height:32px}.connectedComposer{display:flex;gap:8px;align-items:flex-end;background:#fff;border-top:1px solid #e1e7ef;padding:9px max(12px,calc((100% - 640px)/2)) calc(10px + env(safe-area-inset-bottom))}.connectedComposer textarea{flex:1;resize:none;max-height:110px;border:1px solid #dce4ef;border-radius:18px;padding:9px 13px;background:#f7f9fc;line-height:1.4;outline:none}.connectedComposer textarea:focus{border-color:#89a8e8;background:#fff}.connectedComposer .primary{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center;background:#4b72db}
+.connectedRoomRow{background:linear-gradient(90deg,#f3f7ff,#fff);border:1px solid #e0e9fa}.connectedRoomBadge{width:39px;height:39px;border-radius:13px;background:#e9f0ff;color:#4e74d2;display:grid;place-items:center;flex:none}.connectedRoomCopy{display:grid;gap:2px;min-width:0;flex:1}.connectedRoomCopy>span:first-child{display:flex;align-items:center;gap:5px;min-width:0}.connectedRoomCopy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.connectedRoomTag{font-size:10px;color:#4470d4;background:#e6efff;padding:2px 6px;border-radius:999px;white-space:nowrap}.connectedRoomCopy time{margin-left:auto;font-size:11px;color:#8a97a9;white-space:nowrap}.connectedRoomCopy .snippet{color:#58719a}
+.connectedMemberList{display:grid;gap:8px}.connectedMemberRow{display:flex;align-items:center;gap:10px;padding:8px 0}.connectedMemberRow span:last-child{display:grid}.connectedMemberRow small{font-size:11px;color:#8390a4}
+@media(max-width:390px){.connectedMembers{gap:12px}.connectedMembers small{font-size:9px}.connectedSummaryBody p{font-size:13px}}
 </style><link rel="stylesheet" href="daily.css?v=input-layout-20261227"><script src="meetings.js"></script><script src="daily.js?v=input-layout-20261227"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js?v=input-layout-20261227"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
@@ -598,11 +609,19 @@ return `<main class="now"><div class="focusBody greeting">${avatar()}<h1>${t('�
 }
 paths.people='M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M17 13q5 1 4 7'
 const circles=[[],[]]
-let group=null, section=0,person=0
+Object.assign(paths,{link:'M7 17 17 7M8 7h9v9M5 12a7 7 0 0 0 7 7h3M19 12a7 7 0 0 0-7-7H9',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z'})
+let group=null, section=0,person=0,connectedDemoOpen=false
+let connectedMessages=[
+ {role:'human',name:'Tim',avatar:'human_01',text:'我们周五把方案过一遍？',time:'14:02'},
+ {role:'assistant',name:'Alex · banban',avatar:'human_01',text:'我把刚才的重点整理好了：周五下午见面，先确认方案，再决定下一步。',time:'14:03'},
+ {role:'human',name:'Sam',avatar:'human_03',text:'可以，下午 3 点怎么样？',time:'14:05'},
+ {role:'assistant',name:'Mia · banban',avatar:'human_03',text:'Sam 周五 15:00 有空。我建议先锁定这个时间，地点可以稍后补充。',time:'14:05'}
+]
 const rooms=()=>circles[+en]
 function poll(title,ideas){return {title,ideas:ideas.map(([name,info])=>({name,info,votes:{}}))}}
 
-function enterGroup(index){direct=null;chatOrigin=null;
+function openConnectedGroup(){closeSheet();connectedDemoOpen=true;listing=false;group=null;direct=null;render()}
+function enterGroup(index){connectedDemoOpen=false;direct=null;chatOrigin=null;
 closeSheet();listing=false;lastRoom[+en]=index;group=rooms()[index];person=guests.get(group)?.id||0;section=2;render()
 }
 let listing=false,groupSearch='',listScroll=0
@@ -637,7 +656,7 @@ ${n===1||n===3?'<path stroke="#fff5d4" stroke-width="3.5" stroke-linecap="round"
 function mosaic(g,count){
 return '<span class="mosaic '+(g.people.length>=4?'crowd':'')+'">'+avatar()+g.people.slice(0,8).map((_,i)=>portrait(g,i)).join('')+(count?'<span class="count">'+Math.min(99,count)+'</span>':'')+'</span>'
 }
-function groupList(){direct=null;
+function groupList(){connectedDemoOpen=false;direct=null;
 closeSheet()
 if(!group){groupSearch='';listScroll=0}
 group=null;listing=true;render();loadVisitors()
@@ -661,13 +680,12 @@ let media=event?.photo&&g.photos?.find(p=>p.id===event.photo)
 return g.people[i]+' · '+(event?.photo?(media?(isClip(media)?t('[视频]','[Video]'):t('[图片]','[Photo]')):t('[已删除]','[Removed]')):x)
 }
 function roomRows(){
-if(!rooms().length&&!visitorNotes.length)return '<div class="firstGroup">'+avatar()+'<h2>'+t('还没有会话','No conversations yet')+'</h2><p>'+t('分享你的 banban 接待朋友，也可以先建一个群。','Share your banban or start a group.')+'</p><a href="card.html">'+t('分享我的 banban','Share my banban')+'</a></div>'
 let rows=rooms().map((g,i)=>({g,i,time:g.chat.at(-1)?.[2]||g.created||0})).filter(({g})=>[g.name,botName(),groupKind(g),...g.people].some(x=>x.toLowerCase().includes(groupSearch.toLowerCase().trim()))).sort((a,b)=>b.time-a.time||b.i-a.i)
 const groupEntries=rows.map(({g,i,time})=>{
 let unread=dmCount(g,dmSelf(g))+Math.max(0,g.chat.length-(readCounts.get(g)??g.chat.length))
 return {time,html:act(mosaic(g,unread)+'<span class="roomDetails"><span><b>'+esc(g.name)+'</b><span class="amount">('+(g.people.length+1)+')</span><time>'+relativeDay(time)+'</time></span><span class="snippet">'+groupKind(g)+' · '+esc(recent(g))+'</span></span>','enterGroup('+i+')','roomRow')}
 })
-const results=[...groupEntries,...visitorEntries()].sort((a,b)=>b.time-a.time).map(row=>row.html).join('')||'<center class="muted" style="margin:40px">'+t('没有匹配的会话','No group or member found')+'</center>'
+const connectedQuery='tim sam 分身 banban 连接';const connectedMatch=!groupSearch||connectedQuery.includes(groupSearch.toLowerCase().trim());const connectedEntry=connectedMatch?{time:Date.now(),html:act('<span class="connectedRoomBadge">'+icon('link',16)+'</span><span class="connectedRoomCopy"><span><b>Tim × Sam</b><span class="amount">(4)</span><span class="connectedRoomTag">分身已连接</span><time>刚刚</time></span><span class="snippet">固定 4 人 · 摘要已更新</span></span>','openConnectedGroup()','roomRow connectedRoomRow')}:null;const results=[...(connectedEntry?[connectedEntry]:[]),...groupEntries,...visitorEntries()].sort((a,b)=>b.time-a.time).map(row=>row.html).join('')||'<center class="muted" style="margin:40px">'+t('没有匹配的会话','No group or member found')+'</center>'
 return results
 }
 function listPage(){
@@ -702,6 +720,15 @@ function tab(i){section=i;render()}
 function face(i){return portrait(group,i)}
 function namesOf(a){return a.map(i=>group.people[i]).join(t('、',', '))}
 function counts(o){return [0,1,2].map(v=>group.people.flatMap((_,i)=>o.votes[i]===v?[i]:[]))}
+function connectedAvatar(item){return '<div class="connectedAvatar '+item.role+'"><img src="avatars/'+item.avatar+'.png" alt=""><span></span></div>'}
+function connectedCrewPage(){
+ const members=[{role:'human',name:'你',avatar:'human_01'},{role:'assistant',name:'Alex · banban',avatar:'human_01'},{role:'human',name:'Sam',avatar:'human_03'},{role:'assistant',name:'Mia · banban',avatar:'human_03'}]
+ const messages=connectedMessages.map(m=>'<div class="connectedMessage '+m.role+'">'+connectedAvatar(m)+'<div><small>'+esc(m.name)+' · '+m.time+'</small><p>'+esc(m.text)+'</p></div></div>').join('')
+ return '<section class="connectedCrew"><header><button class="bare" onclick="groupList()" aria-label="返回群聊">'+icon('back',20)+'</button><div class="connectedTitle"><h1>Tim × Sam</h1><small>分身已连接 · 固定 4 人</small></div><button class="bare" onclick="connectedMembers()" aria-label="查看成员">'+icon('people',20)+'</button></header><main class="connectedBoard"><section class="connectedSummary"><div class="connectedSummaryHead"><span class="connectedSummaryIcon">'+icon('spark',18)+'</span><div><b>banban 会话摘要</b><small>刚刚自动更新</small></div><button onclick="toggleConnectedSummary(this)">收起</button></div><div class="connectedSummaryBody"><p>Tim 和 Sam 正在讨论周五的方案。双方都倾向于周五 15:00 见面，先确认方案，再补充地点。</p><div class="connectedSummaryMeta"><span>2 个共识</span><span>1 个待办</span><span>4 位成员</span></div></div></section><section class="connectedMembers">'+members.map(m=>'<div>'+connectedAvatar(m)+'<small>'+m.name+'</small></div>').join('')+'</section><div class="connectedHandshake">'+icon('link',15)+'<span>双方 banban 已握手，所有角色共享同一份上下文</span></div><section class="connectedMessages">'+messages+'</section></main><form class="connectedComposer" onsubmit="event.preventDefault();sendConnectedMessage()"><textarea id="connectedDraft" rows="1" placeholder="发消息给 Tim、Sam 和双方 banban" oninput="this.style.height=&quot;auto&quot;;this.style.height=this.scrollHeight+&quot;px&quot;"></textarea><button class="primary" aria-label="发送">'+icon('up',18)+'</button></form></section>'
+}
+function sendConnectedMessage(){const input=document.querySelector('#connectedDraft');const text=input?.value.trim();if(!text)return;connectedMessages.push({role:'human',name:'你',avatar:'human_01',text,time:'刚刚'});render();setTimeout(()=>document.querySelector('.connectedMessages')?.lastElementChild?.scrollIntoView({block:'end'}),0)}
+function toggleConnectedSummary(button){const card=button.closest('.connectedSummary');card.classList.toggle('collapsed');button.textContent=card.classList.contains('collapsed')?'展开':'收起'}
+function connectedMembers(){modal('群成员','<div class="connectedMemberList">'+[{n:'你',r:'本人'},{n:'Alex · banban',r:'你的分身'},{n:'Sam',r:'朋友'},{n:'Mia · banban',r:'朋友的分身'}].map((m,i)=>'<div class="connectedMemberRow">'+connectedAvatar({role:i%2?'assistant':'human',name:m.n,avatar:i<2?'human_01':'human_03'})+'<span><b>'+m.n+'</b><small>'+m.r+'</small></span></div>').join('')+'</div>')}
 function crewPage(){
 let g=group,chat=section===2,unread=group.chat.length-(readCounts.get(group)??group.chat.length)
 return `<section class="crew ${chat?'talking':''}"><header>${btn('back','groupList()',t('返回 banban 群','Back to groups'))}<button class="toGroup" onclick="groupPicker()"><h2>${esc(g.name)}${icon('down',14)}</h2><small>${roomSize(g)}</small></button><button class="goHome" aria-label="${t('回到私人 banban','Personal assistant')}" onclick="privateHome()">${avatar()}</button><span class="memberOpener">${btn('people','membersSheet()',t('群成员','Members'))}<span id="dmBadge" class="readMark">${dmCount(g,person)||''}</span></span></header>${chat?'':'<nav>'+act(icon('back',16)+t('返回群聊','Back to chat'),'tab(2)','bare')+act(t('群记录','Group records'),'groupRecords()','bare')+'</nav>'}
@@ -1231,6 +1258,7 @@ queueSave()
 finishRecording(true);stopPlayback();endSpeech(true)
 document.title=t('banban · banban','banban · Personal assistant')
 if(shotChatOpen){renderShotChat();return}
+if(connectedDemoOpen){$('app').innerHTML=connectedCrewPage();return}
 if(listing){$('app').innerHTML=listPage();$('roomRows').scrollTop=listScroll;return}
 if(group&&direct!==null){$('app').innerHTML=dmPage();wireGroupMic();updateComposer();$('dmBoard').scrollTop=$('dmBoard').scrollHeight;return}
 if(group){initSocial(group);syncGroup(group);$('app').innerHTML=crewPage();if($('note')){
