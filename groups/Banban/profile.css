@@ -16,6 +16,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 #profileApp{min-height:100svh}
 .profileShell{min-height:100svh;background:linear-gradient(158deg,#dcf8dd 0,#eefcf0 19%,#f6f8fc 45%,#f6f8fc 100%)}
 .profileTop{width:min(100%,560px);margin:auto;padding:18px 18px 0}
+.profileTop:has(.connectionHeaderAdd){position:relative}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .topbar a,.topbar button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#2b4059;background:#ffffff70;text-decoration:none}
 .topbarSpacer{width:42px;height:42px;display:block}
@@ -62,6 +63,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 .connectionApps{display:flex;align-items:center;gap:10px;overflow:hidden}
 .appTile{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;position:relative;background:#f1f3f8;border:1px solid #e7eaf0;font-weight:800;font-size:22px}
 .appTile.gmail{background:#fff1f2;color:#d93245}.appTile.calendar{background:#edf4ff;color:#3470e5}.appTile.meituan{background:#fff4e8;color:#ed7c2f}.appTile.ctrip{background:#eef9ff;color:#1d92d0}
+.appTile.outlook{background:#eef5ff;color:#2878cf}.appTile.wechat{background:#eaf8ef;color:#28a45b}.appTile.whatsapp{background:#e9f9f0;color:#1a9b60}.appTile.instagram{background:#fff0f5;color:#c94073}.appTile.x{background:#f0f2f5;color:#111827}.appTile.uber{background:#f0f2f3;color:#111827}.appTile.agoda{background:#fff0f0;color:#e84a4a}.appTile.airbnb{background:#fff0f1;color:#e65363}.appTile.taobao{background:#fff2eb;color:#ed6d32}.appTile.amazon{background:#fff8e8;color:#d48514}.appTile.notion{background:#f2f3f5;color:#1b1e23}.appTile.slack{background:#f6efff;color:#7a4bb5}.appTile.zoom{background:#edf4ff;color:#2e75db}
 .appTile.add{background:#f7f8fb;color:#9ea6b3;font-size:28px;font-weight:350}
 .appTile::after{content:"";position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border:3px solid #fff;border-radius:50%;background:#36b37e}
 .appTile:not(.connected)::after{background:#cad0da}
@@ -77,6 +79,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 .listIcon.globe{background:#e8f6f2;color:#2c9670}
 .listCopy{flex:1;min-width:0}.listCopy strong,.listCopy small{display:block}.listCopy strong{font-size:16px;font-weight:650}.listCopy small{color:var(--muted);font-size:13px;margin-top:2px}.listArrow{font-size:25px;color:#a1a9b4;font-weight:300}
 .detailHeader{display:flex;align-items:center;gap:11px;padding:4px 0 18px}.detailHeader button{width:38px;height:38px;border-radius:50%;background:#ffffff90;font-size:25px;color:#2d4562}.detailHeader h1{margin:0;font-size:25px;letter-spacing:-.6px}
+.connectionHeaderAdd{position:absolute;right:18px;top:18px;width:38px;height:38px;border-radius:50%;background:#182334;color:#fff;font-size:25px;line-height:1;font-weight:300;box-shadow:0 8px 18px #18233422}
 .detailIntro{color:#66758d;font-size:14px;margin:-6px 0 16px}
 .connectionList{display:grid;gap:10px}
 .connectionItem{display:flex;align-items:center;gap:12px;padding:13px;background:#fff;border:1px solid #edf0f5;border-radius:17px}
@@ -86,4 +89,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #86adff;outline-offset:3p
 .connectionAction{padding:8px 11px;border-radius:12px;background:#edf3ff;color:#2b63d3;font-size:13px;font-weight:650;white-space:nowrap}.connectionAction.connected{background:#ecf8f0;color:#25895f}
 .secretList{display:grid;gap:9px;margin-top:12px}.secretItem{padding:13px 14px;border-radius:15px;background:#f8f9fc;border:1px solid #edf0f5}.secretItem strong{display:block;font-size:14px}.secretItem small{display:block;margin-top:3px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .emptyState{padding:30px 14px;text-align:center;color:#6b7890}.emptyState strong{display:block;color:var(--ink);font-size:16px;margin-bottom:5px}
+.connectionSecurityCard{display:flex;align-items:center;gap:12px;padding:15px 16px;margin:0 0 14px;border:1px solid #dcebe3;border-radius:19px;background:linear-gradient(135deg,#f3fff7,#fff)}
+.securityIcon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#dff4e8;color:#2b9363;flex:none}
+.connectionSecurityCard strong,.connectionSecurityCard span{display:block}.connectionSecurityCard strong{font-size:14px}.connectionSecurityCard span{margin-top:2px;color:#718099;font-size:12px}
+.connectionTabs{display:flex;gap:8px;overflow:auto;padding:0 1px 12px;scrollbar-width:none}.connectionTabs::-webkit-scrollbar{display:none}
+.connectionTab{white-space:nowrap;padding:8px 14px;border-radius:18px;background:#edf1f6;color:#66758d;font-size:13px;font-weight:650}.connectionTab.active{background:#182334;color:#fff}
+.enabledSection{margin:0 0 16px;padding:16px;border:1px solid #e8edf4;border-radius:20px;background:#fff}.connectionCategoryHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}.connectionCategoryHeader h2{margin:0;font-size:17px}.connectionCategoryHeader span{display:block;color:#7b879a;font-size:12px;margin-top:2px}.connectionCategoryHeader button{color:#2e6af0;font-size:12px;font-weight:650;white-space:nowrap}
+.enabledApps{display:flex;gap:14px;overflow:auto;padding:2px 0 1px;scrollbar-width:none}.enabledApps::-webkit-scrollbar{display:none}.enabledApp{display:grid;justify-items:center;gap:5px;min-width:58px}.enabledApp .appTile{width:46px;height:46px;border-radius:14px;font-size:18px}.enabledApp span{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#718099;font-size:11px}
+.connectionSearchWrap{display:flex;align-items:center;gap:8px;padding:0 14px;margin:0 0 18px;border:1px solid #e2e7ef;border-radius:16px;background:#fff;color:#8a96a8;box-shadow:0 5px 18px #2e49750b}.connectionSearchWrap input{width:100%;min-width:0;border:0;outline:0;padding:12px 0;background:transparent;color:var(--ink);font-size:14px}.connectionSearchWrap input::placeholder{color:#99a4b4}
+.connectionCatalog{display:grid;gap:18px}.connectionCategorySection{padding:16px;border:1px solid #e8edf4;border-radius:20px;background:#fff}.connectionCategorySection .connectionCategoryHeader{margin-bottom:12px}.connectionCategorySection .connectionList{gap:8px}.connectionCategorySection .connectionItem{padding:10px 0;border:0;border-radius:0;border-top:1px solid #f0f2f6}.connectionCategorySection .connectionItem:first-child{border-top:0;padding-top:0}.connectionCategorySection .connectionItem:last-child{padding-bottom:0}.connectionCategorySection .connectionItem .appTile{width:43px;height:43px;border-radius:13px;font-size:18px}.connectionEmpty{border:1px solid #e8edf4;border-radius:20px;background:#fff}
 @media(max-width:380px){.profileTop,.content{padding-left:13px;padding-right:13px}.heroTitle{font-size:29px}.sectionButton,.usageBody,.connectionBody,.listRow{padding-left:14px;padding-right:14px}.appTile,.connectionNames span{width:48px}.connectionNames{gap:7px}}
