@@ -369,6 +369,12 @@ med:'M9.2 4.5h5.6v5.6h5.7v5.7h-5.7v5.7H9.2v-5.7H3.5v-5.7h5.7Z',check:'M4.5 12.5 
 const icon=(k,s=21,c='#111111')=>window.BanbanIconSvg(k,s,c)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const $=id=>document.getElementById(id)
+const incomingInvite=new URLSearchParams(location.search).get('invite')
+if(incomingInvite){
+ const incoming=new URLSearchParams(location.search)
+ const params=new URLSearchParams({visit:incomingInvite,entry:'app',name:incoming.get('name')||'',assistant:incoming.get('assistant')||'',avatar:incoming.get('avatar')||''})
+ location.replace('card.html#'+params.toString())
+}
 let en=false
 const t=(a,b)=>en?b:a
 const act=(label,fn,cls='primary')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
