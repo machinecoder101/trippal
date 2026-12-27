@@ -734,7 +734,7 @@ return results
 function listPage(){
 return `<section class="inbox"><div class="roomsWrap"><header>${btn('back','listing=false;render()',t('返回','Back'))}<h1>${t('Chats','Chats')}</h1><div class="chatHeaderActions"><button class="chatHeaderButton" aria-label="搜索" onclick="toggleChatSearch()">${icon('search',21)}</button><button class="chatHeaderButton" aria-label="添加" onclick="quickAddMenu()">${icon('plus',22)}</button></div></header>
 ${listSearchOpen?`<label class="roomSearch">${icon('search',18)}<input autofocus type="search" value="${esc(groupSearch)}" placeholder="${t('搜索群聊、朋友或 banban','Search chats, friends or banban')}" oninput="groupSearch=this.value;listScroll=0;$('roomRows').innerHTML=roomRows()"></label>`:''}
-<div id="roomRows" onscroll="listScroll=this.scrollTop">${roomRows()}</div><footer>${remember?t('群聊资料保存在本机 · 刷新后需重新连接','Text saved locally · Reconnect when you reopen'):t('刷新将清空 · 可在个人设置中开启保存','Refresh clears local data · Enable saving in Settings')}</footer></div></section>`
+<div id="roomRows" onscroll="listScroll=this.scrollTop">${roomRows()}</div></div></section>`
 }
 
 paths.share='M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2'
