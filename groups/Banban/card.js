@@ -163,7 +163,7 @@ async function sendRelay(text,event){
 function render(){
  const name=escapeHtml(model.name),r=model.requests[current]
  let body='',title='',tools=''
- if(!external)tools=button('owner','我的 banban','link')
+ if(!external)tools=button('owner',cardGlyph('user')+'<span>我的 banban</span>','topAction')
  if(page==='owner'){
  title='我的 banban';tools=button('manage',cardGlyph('settings')+'<span>管理我的 banban</span>','topAction')
  body='<section class="pass">'+face(model.name,'扫码后，朋友可以直接和 '+escapeHtml(assistantAvatarName())+' 聊天。')+'<div class="qr"><div class="shareCodeLabel">扫码和 '+escapeHtml(assistantAvatarName())+' 聊聊</div>'+qrVisual()+'<small>'+(model.policy==='paused'?'已暂停接收请求':'这是 '+escapeHtml(assistantAvatarName())+' 的专属二维码')+'</small></div></section>'+button('share','分享我的 banban')+'<div class="actions">'+button('download','保存名片','soft')+button('visit','预览访客视角','soft')+'</div>'

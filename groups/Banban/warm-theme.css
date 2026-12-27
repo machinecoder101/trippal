@@ -81,6 +81,14 @@ body > header,
 #cardApp > header .link {
   margin: 0;
 }
+#cardApp > header .topAction {
+  min-height: 40px;
+  padding-inline: 13px;
+  color: var(--bb-ink);
+  background: rgba(255, 254, 250, .94);
+  border-color: var(--bb-line);
+}
+#cardApp > header .topAction .bbIcon { width: 16px; height: 16px; stroke: var(--bb-blue-dark); }
 
 .profileTop {
   padding-top: 10px !important;
