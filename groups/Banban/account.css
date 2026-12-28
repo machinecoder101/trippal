@@ -79,3 +79,31 @@
 .phoneGate #requestCode:disabled{opacity:1;background:#c6d8fa;color:#345888}
 .phoneGate .authLink{font-size:14px}
 .phoneGate .authRow{border-color:#dce5f4}
+
+/* Provider sign-in marks and two-step registration */
+.socialLogin{display:grid;gap:8px;margin:2px 0 4px}
+.socialHeading{display:flex;align-items:center;gap:9px;color:#6b7a92;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.socialHeading i{height:1px;background:#dfe7f2;flex:1}
+.socialEntry{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:9px 13px;border:1px solid #dce5f3;border-radius:15px;background:#fff;text-align:left;box-shadow:0 3px 12px #35577708}
+.socialEntry:hover{background:#f8fbff;border-color:#b9cceb}
+.socialEntry>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.socialEntry b{font-size:14px;color:#263a5c}
+.socialEntry small{font-size:12px;color:#71819b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.providerMark{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:10px;font-weight:750;font-size:15px;letter-spacing:-.04em}
+.providerMark svg{width:21px;height:21px;display:block}
+.providerMark.google{background:#fff1ef;color:#df4438}
+.providerMark.apple{background:#f0f2f5;color:#121820;font-size:18px}
+.providerMark.line{background:#e4f8ed;color:#05a95d}
+.providerMark.linkedin{background:#e5f0ff;color:#0a66c2;font-size:13px}
+.providerMark.wechat{background:#e5f8ec;color:#1aad67;font-size:12px}
+.socialIdentity{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #dce5f3;background:#f8faff;border-radius:15px}
+.socialIdentity>div{display:grid;gap:2px;min-width:0}
+.socialIdentity b{font-size:15px;color:#293e63;overflow-wrap:anywhere}
+.socialIdentity small{color:#73839a;font-size:12px}
+.authSteps{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 14px}
+.authSteps b{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#e9eef7;color:#7a89a1;font-size:12px}
+.authSteps b.active{background:#286afa;color:#fff}
+.authSteps b.done{background:#dff5ea;color:#16835f}
+.authSteps i{width:42px;height:2px;background:#e1e8f3}
+.authRequired{display:block;text-align:center;padding:10px 12px;border-radius:12px;background:#f4f7fc;color:#63738d;font-size:12px;line-height:1.45}
+.compact{margin-top:-5px}

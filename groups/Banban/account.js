@@ -12,10 +12,25 @@ const demoAuth=demoMode?{
 }:null
 const backend=api||demoAuth
 let guest=false,userInfo=null,region='CN',entry='',accepted=false,challenge=null,busy=false,epoch=0,clock,portraitChoice=0,pendingProfileAvatar='',profileStep=0
-const valid=u=>u?.phoneVerified===true&&u?.authMethod==='sms'&&!!u.id&&!!u.maskedPhone
+const valid=u=>u?.phoneVerified===true&&['sms','gmail','apple','line','linkedin','wechat'].includes(u.authMethod)&&!!u.id&&!!u.maskedPhone
 const ready=()=>valid(userInfo)&&!userInfo.newUser
 const online=()=>typeof backend?.sendCode==='function'&&typeof backend.verify==='function'&&!!backend.termsURL&&!!backend.privacyURL
-const unavailable=()=>t('短信验证暂未开放，可先使用游客模式。','SMS sign-in is unavailable. Continue as a guest.')
+const unavailable=()=>t('登录服务暂未连接，可先使用游客模式。','Sign-in service is not connected. Continue as a guest.')
+const providers=[
+ {id:'gmail',label:'Gmail',sub:'使用 Google 账号登录',en:'Continue with Google',tone:'google'},
+ {id:'apple',label:'Apple',sub:'使用 Apple 账号登录',en:'Continue with Apple',tone:'apple'},
+ {id:'line',label:'LINE',sub:'使用 LINE 账号登录',en:'Continue with LINE',tone:'line'},
+ {id:'linkedin',label:'LinkedIn',sub:'使用 LinkedIn 账号登录',en:'Continue with LinkedIn',tone:'linkedin'},
+ {id:'wechat',label:'微信',sub:'使用微信账号登录',en:'Continue with WeChat',tone:'wechat'}
+]
+const providerLogo=id=>({
+ gmail:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M3.2 5.2A2.2 2.2 0 0 1 5.4 3h13.2a2.2 2.2 0 0 1 2.2 2.2v13.6a2.2 2.2 0 0 1-2.2 2.2H5.4a2.2 2.2 0 0 1-2.2-2.2Z"/><path fill="#fff" d="M5.1 7.1 12 12.4l6.9-5.3v2.5L12 15 5.1 9.6Z"/><path fill="#C5221F" d="M5.1 18.7V9.6L12 15l6.9-5.4v9.1L12 13.4Z" opacity=".28"/></svg>',
+ apple:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.8 12.8c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.7-1.7-3.3-1.7-1.4-.2-2.7.8-3.4.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.6 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-.1 2.8-1.2.9-1.2 1.3-2.4 1.3-2.5-.1 0-2.4-.9-2.4-4.6ZM14.8 6.4c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.6 1.4-.6.7-1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2Z"/></svg>',
+ line:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11.1c0 2.7 1.5 5.1 4 6.6L5 21l3.8-2.1c1 .3 2.1.4 3.2.4 5.5 0 10-3.6 10-8.2S17.5 3 12 3Z"/><text x="12" y="14.2" text-anchor="middle" font-size="5.2" font-weight="800" fill="#fff" font-family="Arial,sans-serif">LINE</text></svg>',
+ linkedin:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="2.4" fill="currentColor"/><text x="12" y="16.2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="Arial,sans-serif">in</text></svg>',
+ wechat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 4C7.5 4 3 7.6 3 12.1c0 2.4 1.4 4.6 3.7 6L6 21l3.4-1.9c1.1.3 2.1.4 3.2.4 5.5 0 10-3.3 10-7.5S18.5 4 13 4Z"/><path fill="#fff" d="M9 11.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Zm7 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"/></svg>'
+}[id]||'')
+const providerButton=p=>button('<span class="providerMark '+p.tone+'">'+providerLogo(p.id)+'</span><span><b>'+p.label+'</b><small>'+t(p.sub,p.en)+'</small></span>'+icon('next',17),'socialLogin(\''+p.id+'\')','socialEntry')
 const profileAvatarKey=()=> 'banban.profile.avatar.'+(userInfo?.id||'guest')
 const savedProfileAvatar=()=>localStorage.getItem(profileAvatarKey())||''
 const ownerAvatarKey='banban.owner.avatar'
@@ -80,18 +95,27 @@ screen(t('紧急联络','Emergency contacts'),'<h3>'+t('泰国','Thailand')+'</h
 function contact(){
 challenge=null
 let name=!guest&&invitation?readInviteName(invitation[4]):''
-screen('',`<div class="authHero">${avatar()}<h1>${title()}</h1><p>${name?esc(name):t('欢迎来到 banban','Welcome to banban')}</p></div>
-<form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div>
-<small id="format"></small><small class="whyPhone">${icon('shield',16)}${t('用于验证你的身份。','Verify your identity.')}</small>
-<button class="primary" id="requestCode" disabled>${t('获取短信验证码','Send SMS code')}</button></form>
+screen('',`<div class="authSteps"><b class="active">1</b><i></i><b>2</b></div><div class="authHero">${avatar()}<h1>${t('选择登录方式','Choose a sign-in method')}</h1><p>${name?esc(name):t('先用一个账号开始','Start with one account')}</p></div>
+<div class="socialLogin"><div class="socialHeading"><span>${t('第一步 · 选择一个账号','Step 1 · Choose an account')}</span><i></i></div>${providers.map(providerButton).join('')}</div>
 ${online()?`<div class="consent"><input id="accept" type="checkbox" ${accepted?'checked':''} onchange="account.agree(this.checked)" aria-label="${t('同意条款','Agree to terms')}"><span>${t('我已阅读并同意','I agree to the ')}${button(t('《用户协议》','Terms'),"legal(false)",'inlineLink')}${t('和',' and ')}${button(t('《隐私政策》','Privacy Policy'),"legal(true)",'inlineLink')}</span></div>`:'<small class="authNotice">'+unavailable()+'</small>'}
-${button(guest?t('返回继续使用','Return to app'):t('跳过注册，直接体验','Continue as guest'),'skip()',online()?'outline':'primary')}
-<div class="between">${button(t('收不到验证码？','No code?'),'recover()','authLink')}${button(t('紧急联络','Emergency contacts'),'emergency()','authLink')}</div>`)
-if(demoMode){let notice=document.createElement('small');notice.className='authNotice';notice.textContent=t('演示模式：输入 1234，验证码也是 1234。','Demo mode: enter 1234, then use 1234 as the code.');document.querySelector('.phoneGate .consent')?.replaceWith(notice)}
-if(guest&&online())document.querySelector('.authHero p').textContent=t('登录会结束游客使用，请先保存所需资料。','Signing in ends guest access. Save your data first.')
+<small class="authRequired">${t('下一步还需要验证手机号。两步都完成后才会创建 banban 账号。','Phone verification is required next. Your banban account is created after both steps.')}</small>
+<div class="between">${button(t('紧急联络','Emergency contacts'),'emergency()','authLink')}${guest?button(t('返回继续使用','Return to app'),'skip()','authLink'):''}</div>`)
+if(guest&&online())document.querySelector('.authHero p').textContent=t('登录会结束游客使用，请先保存所需资料。','Signing in ends guest access.')
 if(!guest)document.querySelector('.phoneGate .sheet>.between').innerHTML=button(t('English','简体中文'),'language()','authLink')
-validate()
 }
+function socialLogin(provider){
+ if(busy)return
+ if(!accepted&&online())return error(t('请先阅读并同意协议及隐私政策','Please accept the terms first.'))
+ if(typeof backend?.authorize!=='function'&&typeof backend?.oauth!=='function')return error(t('该登录服务暂未连接，请稍后再试。','This sign-in service is not connected yet.'))
+ busy=true;error(t('正在打开授权…','Opening authorization…'))
+ let fn=typeof backend.authorize==='function'?backend.authorize:backend.oauth
+ Promise.resolve(fn.call(backend,{provider,scopes:provider==='gmail'?['openid','profile','email']:['openid','profile']})).then(r=>{if(!r)return;providerProfile={...r,authMethod:provider};entry=providerProfile.phone||providerProfile.phoneNumber||'';contactPhone(provider)}).catch(e=>error(e?.code==='cancelled'?t('已取消授权','Authorization cancelled'):t('授权失败，请稍后重试','Authorization failed. Try again.'))).finally(()=>{busy=false})
+}
+function contactPhone(provider){
+ screen(t('验证手机号','Verify phone number'),`<div class="authSteps"><b class="done">1</b><i></i><b class="active">2</b></div><div class="authHero compact">${avatar()}<h1>${t('验证你的手机号','Verify your phone')}</h1><p>${t('这是注册 banban 的第二步','Step 2 of creating your banban account')}</p></div><div class="socialIdentity"><span class="providerMark ${providerProfile?.authMethod||provider}">${providerLogo(providerProfile?.authMethod||provider)}</span><div><b>${esc(providerProfile?.name||provider)}</b><small>${t('姓名和头像已获取','Name and avatar received')}</small></div></div><form class="stack" onsubmit="event.preventDefault();account.send()"><div class="contactField"><button type="button" onclick="account.regions()">+${libphonenumber.getCountryCallingCode(region)}${icon('down',15)}</button><input id="identity" autocomplete="tel-national" type="tel" required maxlength="24" value="${esc(entry)}" placeholder="${t('请输入手机号','Phone number')}" aria-label="${t('手机号','Phone number')}" oninput="account.validate()"></div><small id="format"></small><small class="whyPhone">${icon('shield',16,'#087850')}${t('手机号只用于验证账号，不会展示给其他人。','Your phone verifies the account and is never shown to others.')}</small><button class="primary" id="requestCode" disabled>${t('发送验证码并继续','Send code and continue')}</button></form>${button(t('返回选择登录方式','Back to sign-in methods'),'contact()','authLink')}`,'contact()')
+ validate()
+}
+
 function validate(){
 let v=val('identity'),value=''
 entry=v
@@ -138,7 +162,7 @@ if(!accepted&&!demoMode)return error(t('请先阅读并同意协议及隐私政�
 issue(value)
 }
 function issue(value){
-run('sendCode',{phone:value,accepted},r=>{challenge={...r,value};code()})
+run('sendCode',{phone:value,accepted,provider:providerProfile?.authMethod,providerUserId:providerProfile?.id,providerProfile},r=>{challenge={...r,value};code()})
 }
 function code(){
 let length=demoMode?4:6
@@ -147,6 +171,7 @@ function tick(){let n=Math.max(0,Math.ceil((challenge.retryAt-Date.now())/1000))
 tick();clock=setInterval(tick,1000)
 }
 function complete(u){
+u={...providerProfile,...u,authMethod:u?.authMethod||providerProfile?.authMethod||'sms'}
 if(!valid(u))return error(t('手机号尚未验证，请重试','Phone verification required. Try again.'))
 if(guest){guest=false;location.reload();return}
 userInfo=u
@@ -240,10 +265,10 @@ if(kind==='logout'||kind==='delete'){remember=false;try{localStorage.removeItem(
 if(!valid(u))return error(t('请重新验证','Please verify again'));userInfo=u;kind==='revoke'?devices():security()
 })
 }
-return {skip,selectAvatar(i){portraitChoice=i;pendingProfileAvatar='';if($('profilePick'))$('profilePick').innerHTML=avatarChoices();if($('onboardingAvatar'))$('onboardingAvatar').innerHTML=profilePreview()},onboarding,nextProfileStep,previewAvatar,entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,
+return {skip,socialLogin,contactPhone,selectAvatar(i){portraitChoice=i;pendingProfileAvatar='';if($('profilePick'))$('profilePick').innerHTML=avatarChoices();if($('onboardingAvatar'))$('onboardingAvatar').innerHTML=profilePreview()},onboarding,nextProfileStep,previewAvatar,entryPoint,leave,legal,recover,contact,regions,filter,validate,send,reset,edit,saveProfile,hub,security,devices,confirmAction,perform,language,emergency,
 agree(v){accepted=v;validate()},pick(c){region=c;contact()},
 digits(){let n=$('otp');n.value=n.value.replace(/\D/g,'');$('verify').disabled=n.value.length!==(demoMode?4:6)||busy},
-verify(){let code=val('otp');if(new RegExp('^\\d{'+(demoMode?4:6)+'}$').test(code))run('verify',{challengeId:challenge.id,code},complete)},
+verify(){let code=val('otp');if(new RegExp('^\\d{'+(demoMode?4:6)+'}$').test(code))run('verify',{challengeId:challenge.id,code,provider:providerProfile?.authMethod,providerUserId:providerProfile?.id},complete)},
 retry(){if(Date.now()>=challenge.retryAt)issue(challenge.value)},
 get required(){return !guest&&!ready()},get signed(){return ready()},
 get id(){return ready()?userInfo.id:null},
