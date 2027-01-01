@@ -72,6 +72,12 @@ header .bare:hover{background:#ffffff80}
 .suggest:hover,.tools .chip:hover{background:#f8fbff}
 .shuffle{font-size:14px;color:#697790;margin-top:8px;padding-left:1px}
 .dock{flex:none;margin:0 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom));width:min(738px,calc(100% - 28px))}
+.bottomTabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:4px;margin-top:10px;padding:5px;border:1px solid #e6e9f0;border-radius:28px;background:#fff;box-shadow:0 5px 16px #0000000d,0 1px 5px #00000005}
+.bottomTabs button{display:grid;place-items:center;min-height:46px;border-radius:23px;color:#53617a;transition:background .18s ease,color .18s ease,transform .18s ease}
+.bottomTabs button:hover{background:#f5f7fb;color:#286afa}
+.bottomTabs button.active{background:#eef1f5;color:#111827}
+.bottomTabs button:focus-visible{outline:3px solid #e7a095;outline-offset:-2px}
+.bottomTabs svg{width:23px;height:23px;stroke-width:2.15}
 .tools{gap:9px;margin-bottom:12px;overflow:auto;scrollbar-width:none}
 .tools .chip{padding:7px 13px;border:1px solid #e6e9f0;background:white;font-weight:450;white-space:nowrap;font-size:14px}
 .tools .enabled{background:#e6f7ef;color:#087850}
@@ -465,6 +471,7 @@ const hostName=()=>nickname||t('群主','Host')
 function editName(){modal(t('建群昵称','Host name'),field('nickname',t('用于新建的 banban 群','For new groups'),hostName(),14)+act(t('保存','Save'),'saveName()'))}
 function saveName(){if(reserved(val('nickname')))return tip(t('请换一个昵称','Choose another name'));if(!val('nickname'))return tip(t('请输入昵称','Enter a name'));nickname=val('nickname');stats()}
 Object.assign(paths,{menu:'M3 7H21M3 16H15',new:'M12 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V13M9 15L10 11 19 2 22 5 13 14Z',plus:'M5 12H19M12 5V19',arrow:'M19 18V5H6M19 5 5 19',chat:'M21 11a9 9 0 0 1-12 9L3 21 4 16A9 9 0 1 1 21 11'})
+Object.assign(paths,{compass:'M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12ZM15.5 8.5 13 13 8.5 15.5 11 11Z',archive:'M4 7H20V20H4ZM3 4H21V7H3Z M8 12H16'})
 const prompts=()=>t(['帮我打电话，订今晚的双人晚餐','联系接机司机，问在哪里见面','问问酒店能不能延迟退房','帮我问医院有没有中文导诊','问问商场今天几点关门'],['Call to book dinner for two tonight','Ask my driver where to meet','Ask my hotel about late checkout','Find English assistance at a hospital','Ask when the mall closes'])
 let focusTask={}
 const mobile=matchMedia('(max-width:700px)')
@@ -1298,6 +1305,7 @@ const room=currentRoom()
 const call=act(icon('phone',17,'#3475ff')+(room?t('打电话','Call'):t('帮我打电话','Call')),'phone()','chip')
 const receive=act(icon('phone',17,'#5e6fd0')+t('帮我接电话','Answer calls'),'receiveCall()','chip')
 const tools=room?receive+call+shotBtn():shotBtn()+emailShortcut()
+const tabs=`<nav class="bottomTabs" aria-label="${t('主要功能','Primary navigation')}"><button class="active" aria-label="${t('会话','Chats')}" title="${t('会话','Chats')}" onclick="privateHome()">${icon('chat')}</button><button aria-label="${t('任务模板','Task templates')}" title="${t('任务模板','Task templates')}" onclick="openTemplates()">${icon('compass')}</button><button aria-label="${t('群聊','Groups')}" title="${t('群聊','Groups')}" onclick="groupList()">${icon('people')}</button><button aria-label="${t('待办事项','Tasks')}" title="${t('待办事项','Tasks')}" onclick="showDaily()">${icon('archive')}</button><button aria-label="${t('我的账户','My account')}" title="${t('我的账户','My account')}" onclick="stats()">${icon('user')}</button></nav>`
 return `<div class="dock"><div class="tools">${shortcut()}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
@@ -1305,7 +1313,7 @@ return `<div class="dock"><div class="tools">${shortcut()}${tools}</div><div cla
 <textarea rows="1" id="ask" aria-label="${t('给 banban 发消息','Message banban')}" placeholder="${t('发消息或按住说话...','Message or hold to talk...')}" oninput="draft=this.value;resizeInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitText()}">${esc(draft)}</textarea>
 <button type="button" aria-label="${t('拍照','Camera')}" onclick="$('capture').click()">${glyph('camera')}</button>
 <button type="button" id="extras" aria-label="${t('更多','More')}" onclick="more()">${glyph('plus')}</button>
-<button class="send" id="send" aria-label="Send">${icon('up')}</button></form></div>`}
+<button class="send" id="send" aria-label="Send">${icon('up')}</button></form>${tabs}</div>`}
 function render(){
 if(account.required)return
 queueSave()
