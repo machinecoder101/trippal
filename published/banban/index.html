@@ -363,6 +363,62 @@ header{padding:10px 8px}
 .templateEmpty{padding:32px 18px;text-align:center;color:#75839a;background:#fff;border:1px dashed #dce6f2;border-radius:18px}
 .templateNote{padding:12px 14px;background:#f4f7fc;border-radius:14px;color:#64738b;font-size:12px;line-height:1.55;margin-top:8px}
 @media(max-width:520px){.templateBody{width:calc(100% - 22px);padding-top:10px}.templateHero{padding:15px}.templateHero h2{font-size:18px}.templateGrid{grid-template-columns:1fr;gap:9px}.templateCard{min-height:152px}.templateCard.featured{grid-column:auto;min-height:154px;grid-template-columns:38px 1fr}.templateCard.featured .templateAction{grid-column:2;margin-top:8px}.templateTabs{margin-bottom:14px}.templateSection{margin-bottom:18px}}
+
+/* Impeccable companion system */
+:root{--ink:#18232d;--muted:#687680;--paper:#fffdf9;--canvas:#f7f6f2;--line:#e7e5df;--accent:#e36b5d;--accent-soft:#fff0eb;--blue-soft:#eaf2ff}
+body{background:var(--canvas);color:var(--ink)}
+#app{background:var(--canvas);color:var(--ink)}
+#app>header{background:rgba(247,246,242,.92);border-bottom:1px solid rgba(231,229,223,.8);backdrop-filter:blur(14px);padding:14px max(16px,calc((100% - 760px)/2))}
+#app>header .bare{border:1px solid var(--line);background:var(--paper);border-radius:13px;box-shadow:0 2px 9px rgba(37,43,40,.05)}
+#app>header .homeCardLink{display:flex;align-items:center;gap:7px;color:#53616b;font-size:13px;font-weight:650;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+#app>header .homeCardLink:hover{background:#fff}
+.landing{width:min(720px,calc(100% - 34px))}
+.empty{padding-top:clamp(40px,12vh,120px)}
+.welcome{gap:18px;margin-bottom:28px}
+.welcome .mascot{width:92px;height:92px;filter:drop-shadow(0 10px 14px rgba(218,105,89,.18))}
+.welcome h1{font-size:31px;letter-spacing:-.8px}
+.welcome p{color:#6a767c}
+.suggestions{gap:10px}
+.suggest{border:1px solid var(--line)!important;background:var(--paper);box-shadow:0 5px 18px rgba(47,55,51,.06);border-radius:13px 22px 22px 22px;padding:13px 17px 13px 13px}
+.suggest svg:first-child{color:var(--accent)}
+.suggest:hover{border-color:#efc7bd!important;background:#fff}
+.shuffle{color:#8b6b64}
+.tools .chip{border-color:var(--line);background:var(--paper);box-shadow:0 2px 8px rgba(47,55,51,.04)}
+.tools .chip svg{color:var(--accent)}
+.tools .enabled{background:var(--accent-soft);color:#b74d40;border-color:#f5d2c9}
+.composer{border:1px solid var(--line);box-shadow:0 10px 25px rgba(42,48,43,.08),0 1px 3px rgba(42,48,43,.05)}
+.composer:focus-within{border-color:#e9a69b;box-shadow:0 10px 28px rgba(227,107,93,.13)}
+.composer .send{background:var(--accent)}
+.composer .send:hover{background:#c9574b}
+.templatePage{background:var(--canvas);color:var(--ink)}
+.templatePage header{background:rgba(247,246,242,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.templatePage .backBtn,.templatePage .templateProfile{border:1px solid var(--line);background:var(--paper);color:#5c6a72;box-shadow:0 2px 8px rgba(37,43,40,.05)}
+.templatePage .backBtn:hover,.templatePage .templateProfile:hover{background:#fff}
+.templateHero{background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 30px rgba(47,55,51,.06);border-radius:20px}
+.templateHero .mascot{filter:drop-shadow(0 7px 10px rgba(218,105,89,.17))}
+.templateHero h2{color:var(--ink)}
+.templateHero p{color:var(--muted)}
+.templateTabs{padding:3px 1px 7px}
+.templateTabs button{display:flex;align-items:center;gap:6px;background:transparent;border-color:transparent;color:#647078;padding:9px 12px;border-radius:12px}
+.templateTabs button:hover{background:#fff;border-color:var(--line)}
+.templateTabs button.active{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 6px 14px rgba(24,35,45,.14)}
+.categoryGlyph{display:grid;place-items:center;width:21px;height:21px;border-radius:7px;color:currentColor}
+.templateTabs button.active .categoryGlyph{background:rgba(255,255,255,.15)}
+.templateCard{background:var(--paper);border-color:var(--line);box-shadow:0 6px 18px rgba(47,55,51,.055);border-radius:16px}
+.templateCard:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(47,55,51,.11);border-color:#dfcfc8}
+.templateIcon{border-radius:11px;background:var(--accent-soft);color:var(--accent)}
+.templateCard[data-category=benefits] .templateIcon{background:#f2edff;color:#765ac6}
+.templateCard[data-category=shopping] .templateIcon{background:#fff5dc;color:#b07814}
+.templateCard[data-category=travel] .templateIcon{background:#e9f5ef;color:#37845c}
+.templateCard[data-category=people] .templateIcon{background:#eaf2ff;color:#4a70ba}
+.templateCard[data-category=health] .templateIcon{background:#ffe9ef;color:#c45172}
+.templateCard[data-category=work] .templateIcon{background:#e8f4f4;color:#368383}
+.templateCard.featured{background:#fff7f3;border-color:#f1d7cf}
+.templateCard.featured .templateAction button{background:var(--accent)}
+.templateCard.featured .templateAction button:hover{background:#c9574b}
+.templateCard .templateAction{color:#b95347}
+.templateCard .templateAction button{color:#b95347}
+.templateNote{background:#f0efeb;border:1px solid #e4e1db;color:#717b7d}
 </style><link rel="stylesheet" href="daily.css?v=shot-chat-20261225"><script src="meetings.js"></script><script src="daily.js?v=shot-chat-20261225"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
@@ -547,7 +603,7 @@ $('overlay').className='drawer';document.querySelector('.drawer .stack').insertA
 function stats(){closeSheet();modal('banban',profile())}
 function languageSettings(){modal(t('语言设置','Language settings'),act('中文','change(false)',en?'outline':'primary')+act('English','change(true)',en?'primary':'outline')+`<small>${t('只切换 banban 的界面语言。','Switch banban interface language only.')}</small>`)}
 function more(){modal(t('想让我帮什么忙？','How can I help?'),act(icon('list')+t('任务模板','Task templates'),'openTemplates()','soft')+prompts().map((p,i)=>act(icon(['food','car','bed','med','bag'][i])+titles()[i],`startRequest(${i})`,'bare')).join('')+act(t('紧急联络卡','Emergency contacts'),'help()','outline'))}
-Object.assign(paths,{mail:'M3 5H21V19H3Z M3 6 12 13 21 6',calendar:'M5 4H19Q21 4 21 6V19Q21 21 19 21H5Q3 21 3 19V6Q3 4 5 4ZM8 2V6M16 2V6M3 10H21',spark:'M12 2 14 9 21 12 14 14 12 21 10 14 3 12 10 9Z'})
+Object.assign(paths,{mail:'M3 5H21V19H3Z M3 6 12 13 21 6',wallet:'M3 7H21V20H3ZM3 9H18Q21 9 21 12V15H17A2 2 0 0 1 17 11H21',people:'M16 21V19A4 4 0 0 0 12 15H8A4 4 0 0 0 4 19V21M10 11A4 4 0 1 0 10 3A4 4 0 0 0 10 11ZM20 21V19A4 4 0 0 0 17 15.1M16 3.1A4 4 0 0 1 16 11.1',heart:'M20.8 8.5C20.8 14 12 20.5 12 20.5S3.2 14 3.2 8.5A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.4Z',briefcase:'M4 7H20V21H4ZM8 7V5A2 2 0 0 1 10 3H14A2 2 0 0 1 16 5V7M4 12H20M10 12V14H14V12',calendar:'M5 4H19Q21 4 21 6V19Q21 21 19 21H5Q3 21 3 19V6Q3 4 5 4ZM8 2V6M16 2V6M3 10H21',spark:'M12 2 14 9 21 12 14 14 12 21 10 14 3 12 10 9Z'})
 let templatesOpen=false,templateCategory='forYou'
 const templateData=[
  {id:'email',cat:'work',frequency:'每天都会用',title:['处理我的收件箱','Manage my inbox'],desc:['连接 Gmail 后，banban 先汇总全部重要邮件，再提取待办、风险和需要你决定的事项。','Connect Gmail. banban summarizes the important messages, tasks, risks and decisions first.'],icon:'mail',featured:true},
@@ -566,7 +622,7 @@ const templateData=[
  {id:'custom',cat:'forYou',frequency:'任何时候',title:['直接告诉我想完成什么','Describe any outcome'],desc:['不需要先选分类，用一句话告诉 banban 你想完成的结果。','Skip categories and describe the outcome in one sentence.'],icon:'spark'}
 ]
 const templateCats=()=>[
- ['forYou',t('为你推荐','For you')],['benefits',t('福利与财务收益','Benefits')],['shopping',t('购物','Shopping')],['travel',t('旅行','Travel')],['people',t('人际关系','People')],['culture',t('文化与休闲','Culture')],['home',t('家庭与生活','Home & life')],['health',t('健康','Health')],['work',t('工作与学习','Work & study')]
+ ['forYou',t('为你推荐','For you'),'spark'],['benefits',t('福利与财务收益','Benefits'),'wallet'],['shopping',t('购物','Shopping'),'bag'],['travel',t('旅行','Travel'),'pin'],['people',t('人际关系','People'),'people'],['culture',t('文化与休闲','Culture'),'spark'],['home',t('家庭与生活','Home & life'),'home'],['health',t('健康','Health'),'heart'],['work',t('工作与学习','Work & study'),'briefcase']
 ]
 function templateTitle(item){return en?item.title[1]:item.title[0]}
 function templateDesc(item){return en?item.desc[1]:item.desc[0]}
@@ -590,8 +646,8 @@ function templatePage(){
  const categories=templateCats(),filtered=templateCategory==='forYou'?templateData.filter(x=>x.featured||x.cat==='forYou'):templateData.filter(x=>x.cat===templateCategory)
  const featured=templateCategory==='forYou'?filtered.filter(x=>x.featured):[]
  const rest=templateCategory==='forYou'?filtered.filter(x=>!x.featured):filtered
- const card=x=>'<article class="templateCard '+(x.featured?'featured':'')+'"><span class="templateIcon">'+icon(x.icon,20)+'</span><div><h3>'+templateTitle(x)+'</h3><p>'+templateDesc(x)+'</p></div><div class="templateAction"><span>'+t(x.frequency,'Task template')+'</span><button onclick="startTemplate(\''+x.id+'\')">'+t('开始','Start')+' '+icon('next',14)+'</button></div></article>'
- return '<section class="templatePage"><header><button class="backBtn" aria-label="'+t('返回首页','Back home')+'" onclick="templatesOpen=false;render()">'+icon('back',21)+'</button><h1>'+t('任务模板','Task templates')+'</h1><button class="templateProfile" aria-label="'+t('我的 banban','My banban')+'" onclick="stats()">'+avatar()+'</button></header><main class="templateBody"><section class="templateHero">'+avatar()+'<div><h2>'+t('从生活场景开始','Start with a life scenario')+'</h2><p>'+t('按 Pickle 的生活场景整理常用任务。选中后，banban 会继续使用原来的聊天、授权和确认流程。','Browse common tasks by Pickle-style life scenarios. After you choose one, banban keeps the same chat, authorization and confirmation flow.')+'</p></div></section><nav class="templateTabs" aria-label="'+t('任务分类','Task categories')+'">'+categories.map(([id,label])=>'<button class="'+(templateCategory===id?'active':'')+'" onclick="templateCategory=\''+id+'\';render()">'+label+'</button>').join('')+'</nav>'+(featured.length?'<section class="templateSection"><div class="templateSectionHead"><h2>'+t('为你推荐','Recommended for you')+'</h2><small>'+t('先从这些高频任务开始','Start with these frequent tasks')+'</small></div><div class="templateGrid">'+featured.map(card).join('')+'</div></section>':'')+'<section class="templateSection"><div class="templateSectionHead"><h2>'+t('场景任务','Scenario tasks')+'</h2><small>'+rest.length+' '+t('个模板','templates')+'</small></div><div class="templateGrid">'+(rest.length?rest.map(card).join(''):'<div class="templateEmpty">'+t('这个分类还没有任务模板','No templates in this category yet')+'</div>')+'</div><div class="templateNote">'+t('任务模板只负责帮你开始。真正的聊天、授权、确认和结果反馈，都继续使用 banban 原来的页面。','Templates only help you start. Chat, authorization, confirmation and results continue in the existing banban flows.')+'</div></section></main></section>'
+ const card=x=>'<article class="templateCard '+(x.featured?'featured':'')+'" data-category="'+x.cat+'"><span class="templateIcon">'+icon(x.icon,20)+'</span><div><h3>'+templateTitle(x)+'</h3><p>'+templateDesc(x)+'</p></div><div class="templateAction"><span>'+t(x.frequency,'Task template')+'</span><button onclick="startTemplate(\''+x.id+'\')">'+t('开始','Start')+' '+icon('next',14)+'</button></div></article>'
+ return '<section class="templatePage"><header><button class="backBtn" aria-label="'+t('返回首页','Back home')+'" onclick="templatesOpen=false;render()">'+icon('back',21)+'</button><h1>'+t('任务模板','Task templates')+'</h1><button class="templateProfile" aria-label="'+t('我的 banban','My banban')+'" onclick="stats()">'+avatar()+'</button></header><main class="templateBody"><section class="templateHero">'+avatar()+'<div><h2>'+t('从生活场景开始','Start with a life scenario')+'</h2><p>'+t('按 Pickle 的生活场景整理常用任务。选中后，banban 会继续使用原来的聊天、授权和确认流程。','Browse common tasks by Pickle-style life scenarios. After you choose one, banban keeps the same chat, authorization and confirmation flow.')+'</p></div></section><nav class="templateTabs" aria-label="'+t('任务分类','Task categories')+'">'+categories.map(([id,label,ico])=>'<button class="'+(templateCategory===id?'active':'')+'" onclick="templateCategory=\''+id+'\';render()"><span class="categoryGlyph">'+icon(ico,15)+'</span>'+label+'</button>').join('')+'</nav>'+(featured.length?'<section class="templateSection"><div class="templateSectionHead"><h2>'+t('为你推荐','Recommended for you')+'</h2><small>'+t('先从这些高频任务开始','Start with these frequent tasks')+'</small></div><div class="templateGrid">'+featured.map(card).join('')+'</div></section>':'')+'<section class="templateSection"><div class="templateSectionHead"><h2>'+t('场景任务','Scenario tasks')+'</h2><small>'+rest.length+' '+t('个模板','templates')+'</small></div><div class="templateGrid">'+(rest.length?rest.map(card).join(''):'<div class="templateEmpty">'+t('这个分类还没有任务模板','No templates in this category yet')+'</div>')+'</div><div class="templateNote">'+t('任务模板只负责帮你开始。真正的聊天、授权、确认和结果反馈，都继续使用 banban 原来的页面。','Templates only help you start. Chat, authorization, confirmation and results continue in the existing banban flows.')+'</div></section></main></section>'
 }
 Object.assign(paths,{refresh:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',plus:'M12 2a10 10 0 1 0 .01 0M7 12h10M12 7v10'})
 const avatarOptions=[['panda_head','耳机熊猫'],['duck_reporter','小鸭记者'],['monster_furry','乱毛怪'],['octopus_helper','章鱼助手'],['bunny_detective','兔兔侦探'],['corgi_checklist','柯基清单官'],['koala_orbit','宇宙考拉'],['cat_idea','灵感猫'],['bear_robot','齿轮熊'],['duck_voice','播报小鸭'],['hippo_chat','聊天河马'],['hedgehog_battery','电量刺猬'],['raccoon_device','设备浣熊'],['dinosaur_cloud','云朵小恐龙'],['sheep_reader','阅读绵羊'],['bat_analyst','分析蝙蝠']]
