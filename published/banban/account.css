@@ -1,0 +1,85 @@
+.drawer .sheet{display:flex;flex-direction:column;overflow:hidden}
+.drawer .sheet>.stack{overflow:auto;display:flex;flex-direction:column;flex:1}
+.drawer .stack>*{flex-shrink:0}
+.drawer .sheet>.stack>.roomLink{flex:0 0 auto}
+.accountEntry{display:flex;align-items:center;text-align:left;gap:12px;padding:14px;background:white;border:1px solid #e6edf9;border-radius:19px;min-width:0;width:100%}
+.drawer .accountEntry{margin-top:auto;position:sticky;bottom:0;box-shadow:0 0 14px #eaf0f8}
+.accountEntry span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.accountEntry b,.accountEntry small{display:block}
+.authFace{display:grid;place-items:center;background:#e9f1ff;color:#205ac9;width:44px;height:44px;border-radius:50%}
+.accountLayer .sheet{background:linear-gradient(160deg,#eaf1ff 0,#f8fcff 125px,#fff 290px);padding:18px 24px calc(23px + env(safe-area-inset-bottom));color:#17243e}
+.accountLayer h2{display:flex;align-items:center;gap:10px;font-size:18px}
+.accountLayer .sheet>.between>button,.authBack{height:40px;display:flex;align-items:center}
+.authBack{font-size:13px;color:#465b7d;padding-right:7px}
+.accountLayer .sheet>.stack{gap:13px;grid-template-columns:minmax(0,1fr)}
+.authHero{text-align:center;margin:-15px 0 10px;overflow-wrap:anywhere}
+.authHero h1{font-size:25px;letter-spacing:-.4px;margin:10px 0 4px}
+.authHero p,.accountLayer p,.accountLayer small{color:#53627c}
+.authHero p{font-size:15px}
+.accountLayer .primary,.accountLayer .outline{height:50px;border-radius:16px;font-size:16px;display:flex;justify-content:center;align-items:center;gap:9px}
+.authLink,.inlineLink{color:#205ac9;font-size:14px}
+.inlineLink{font-size:inherit}
+.authLink{min-height:40px}
+.accountLayer button:disabled{opacity:.48;cursor:default}
+.accountLayer .consent{display:flex;align-items:flex-start;justify-content:center;gap:7px;color:#53627c;font-size:13px}
+.accountLayer #accept{width:16px;height:16px;margin:2px 0;flex:none;accent-color:#296aff}
+.authNotice{background:#f2f6ff;color:#465b7d;font-size:13px;padding:11px 14px;border-radius:13px}
+.authRow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px;border-bottom:1px solid #e8edf5}
+.authRow span{flex:1;overflow-wrap:anywhere}
+.accountLayer #codes{max-height:49dvh;overflow:auto}
+.accountLayer input:not([type=checkbox]),.contactField{height:52px;background:#f0f4fb;border-radius:14px}
+.contactField{display:flex;align-items:center}
+.contactField button{flex:none;padding:0 12px;border-right:1px solid #ccd6e4}
+.accountLayer #otp{text-align:center;font-size:24px;letter-spacing:.4em;font-variant-numeric:tabular-nums}
+.accountLayer #authError{color:#af3244}
+.accountLayer #authError:empty,#format:empty{display:none}
+.accountLayer .danger{background:#c42d43}
+@media(max-width:360px){.accountLayer .sheet{padding-inline:16px}.accountLayer .sheet>.stack{gap:9px}}
+.profilePick{display:flex;justify-content:center;gap:7px}
+.profilePick button{width:48px;height:48px;display:grid;place-items:center;font-size:23px;border-radius:50%;background:#f0f5ff;border:2px solid transparent}
+.profilePick button[aria-pressed=true]{border-color:#296aff}
+.profilePick .mascot,.authFace .mascot{width:34px;height:34px}
+.accountLayer .sheet:focus{outline:none}
+#overlay.phoneGate{background:radial-gradient(ellipse at 80% 8%,#e1f5ff,transparent 53%),linear-gradient(160deg,#e3eaff,#f8faff 76%);align-items:center}
+.phoneGate .sheet{background:transparent;max-height:100dvh;padding:22px 24px calc(28px + env(safe-area-inset-bottom))}
+.phoneGate .sheet>.between{justify-content:flex-end;min-height:40px}
+.phoneGate .sheet>.between:has(h2){justify-content:flex-start}
+.phoneGate .authHero{margin:0 0 18px}
+.phoneGate .authHero .mascot{width:96px;height:96px}
+.phoneGate .authHero p{overflow-wrap:anywhere}
+.phoneGate input:not([type=checkbox]),.phoneGate .contactField{background:#fff}
+.phoneGate .contactField{box-shadow:0 4px 20px #3453800a}
+.phoneGate .contactField button{min-height:42px}
+.phoneGate .whyPhone{display:flex;align-items:center;gap:5px}
+.phoneGate .authNotice{text-align:center;background:#ffffffaa}
+.phoneGate #requestCode:disabled{opacity:1;background:#c6d8fa;color:#345888}
+.phoneGate .authLink{font-size:14px}
+.phoneGate .authRow{border-color:#dce5f4}
+.socialLogin{display:grid;gap:8px;margin:2px 0 4px}
+.socialHeading{display:flex;align-items:center;gap:9px;color:#6b7a92;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.socialHeading i{height:1px;background:#dfe7f2;flex:1}
+.socialEntry{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:9px 13px;border:1px solid #dce5f3;border-radius:15px;background:#fff;text-align:left;box-shadow:0 3px 12px #35577708}
+.socialEntry:hover{background:#f8fbff;border-color:#b9cceb}
+.socialEntry>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.socialEntry b{font-size:14px;color:#263a5c}
+.socialEntry small{font-size:12px;color:#71819b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.providerMark{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:10px;font-weight:750;font-size:15px;letter-spacing:-.04em}
+.providerMark svg{width:21px;height:21px;display:block}
+.providerMark.google{background:#fff1ef;color:#df4438}
+.providerMark.apple{background:#f0f2f5;color:#121820;font-size:18px}
+.providerMark.line{background:#e4f8ed;color:#05a95d}
+.providerMark.linkedin{background:#e5f0ff;color:#0a66c2;font-size:13px}
+.providerMark.wechat{background:#e5f8ec;color:#1aad67;font-size:12px}
+.authDivider{display:flex;align-items:center;gap:10px;color:#7b899f;font-size:12px;margin:1px 0 0}
+.authDivider:before,.authDivider:after{content:"";height:1px;background:#e4eaf3;flex:1}
+.compact{margin-top:-5px}
+.socialIdentity{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #dce5f3;background:#f8faff;border-radius:15px}
+.socialIdentity>div{display:grid;gap:2px;min-width:0}
+.socialIdentity b{font-size:15px;color:#293e63;overflow-wrap:anywhere}
+.socialIdentity small{color:#73839a;font-size:12px}
+.authSteps{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 14px}
+.authSteps b{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#e9eef7;color:#7a89a1;font-size:12px}
+.authSteps b.active{background:#286afa;color:#fff}
+.authSteps b.done{background:#dff5ea;color:#16835f}
+.authSteps i{width:42px;height:2px;background:#e1e8f3}
+.authRequired{display:block;text-align:center;padding:10px 12px;border-radius:12px;background:#f4f7fc;color:#63738d;font-size:12px;line-height:1.45}

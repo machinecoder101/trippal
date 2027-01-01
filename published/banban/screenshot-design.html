@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>banban · 处理截图</title>
+<style>
+  @font-face { font-family: Heiti; src: local("STHeiti Light"), local("Hiragino Sans GB"); }
+  :root { --ink:#171a21; --muted:#7e8492; --line:#e9eaf0; --blue:#5468d9; --blue-soft:#eef1ff; --mint:#e5f7ef; --mint-ink:#248261; --paper:#fbfbfd; }
+  *{box-sizing:border-box} body{margin:0;background:#eef0f5;color:var(--ink);font-family:Heiti,-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;display:flex;justify-content:center;min-height:100vh}
+  .phone{width:390px;min-height:844px;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 20px 70px rgba(40,47,80,.18)}
+  .status{height:48px;padding:18px 22px 0;display:flex;justify-content:space-between;font:600 13px -apple-system,sans-serif;letter-spacing:.1px}
+  .top{height:76px;padding:14px 22px 12px;display:flex;align-items:center;justify-content:space-between}
+  .back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #e8e9ef;display:grid;place-items:center;font:26px -apple-system;color:#20242b}
+  .title{text-align:center;flex:1;margin-left:10px}.title h1{font-size:23px;margin:0 0 4px;font-weight:700;letter-spacing:-.4px}.title p{margin:0;color:var(--muted);font-size:12px}
+  .search{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#555d70;font-size:22px}
+  .switch{margin:4px 18px 18px;background:#f0f1f6;border-radius:17px;padding:4px;display:flex;gap:4px}.tab{height:46px;flex:1;border-radius:14px;border:0;background:transparent;color:#747a88;font-size:16px;font-weight:600}.tab.active{background:#fff;color:var(--ink);box-shadow:0 3px 12px rgba(32,36,56,.08)}.count{font-size:12px;color:#9297a4;margin-left:4px}
+  .hero{margin:0 18px 16px;padding:18px 18px 17px;background:linear-gradient(135deg,#eff2ff,#f8f8ff);border:1px solid #e0e4ff;border-radius:20px}.hero-top{display:flex;align-items:center;gap:11px}.spark{width:36px;height:36px;border-radius:13px;background:#5d6ee0;color:white;display:grid;place-items:center;font-size:18px}.hero strong{font-size:16px}.hero p{margin:10px 0 0;color:#666d7b;font-size:13px;line-height:1.55}.hero b{color:#4c5fcb}
+  .section{padding:0 18px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 10px}.section-head h2{font-size:15px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
+  .item{background:white;border:1px solid var(--line);border-radius:17px;padding:15px 14px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;box-shadow:0 3px 12px rgba(25,28,44,.025)}.check{width:23px;height:23px;border-radius:8px;border:2px solid #b8becd;flex:none;margin-top:1px}.item.from-shot .check{background:var(--blue);border-color:var(--blue);position:relative}.item.from-shot .check:after{content:'✓';color:#fff;position:absolute;left:3px;top:-3px;font:18px -apple-system}.item-main{min-width:0;flex:1}.item-title{font-size:15px;line-height:1.4;font-weight:600}.item-meta{display:flex;gap:6px;align-items:center;margin-top:7px;font-size:11px;color:#8b91a0}.tag{padding:4px 7px;border-radius:7px;background:var(--mint);color:var(--mint-ink)}.shot{padding:4px 7px;border-radius:7px;background:#f0f1f6;color:#6c7382}.dots{color:#9ca1af;font-size:20px;line-height:16px}
+  .save-preview{margin:0 18px 100px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px}.preview-row{display:flex;gap:12px;align-items:center}.thumb{width:54px;height:54px;border-radius:12px;background:linear-gradient(145deg,#151923,#394263);display:grid;place-items:center;color:white;font-size:20px}.preview-copy{flex:1}.preview-copy strong{font-size:14px}.preview-copy p{margin:4px 0 0;font-size:12px;color:var(--muted)}.saved{font-size:12px;color:#248261;background:#e5f7ef;padding:6px 9px;border-radius:9px}
+  .composer{position:absolute;bottom:0;left:0;right:0;background:rgba(251,251,253,.94);backdrop-filter:blur(16px);padding:12px 15px 18px;border-top:1px solid #e7e8ee}.input{height:52px;background:#fff;border:1px solid #e3e5ec;border-radius:19px;display:flex;align-items:center;padding:0 13px;gap:10px;box-shadow:0 5px 18px rgba(30,35,65,.05)}.mic{font-size:20px;color:#70788a}.placeholder{flex:1;color:#a3a8b4;font-size:14px}.camera{font-size:21px;color:#2d3442}.send{width:31px;height:31px;border-radius:11px;background:#5a6bd9;color:#fff;display:grid;place-items:center;font-size:17px}
+</style>
+</head>
+<body><main class="phone">
+  <div class="status"><span>00:11</span><span>▮▮▮ 5G　▰</span></div>
+  <header class="top"><div class="back">‹</div><div class="title"><h1>处理截图</h1><p>AI 已理解你的截图</p></div><div class="search">⌕</div></header>
+  <nav class="switch"><button class="tab active">待办 <span class="count">3</span></button><button class="tab">收藏 <span class="count">12</span></button></nav>
+  <section class="hero"><div class="hero-top"><div class="spark">✦</div><strong>这张截图里有 3 件值得处理的事</strong></div><p>已提取需要行动的内容。重要信息会自动进入收藏，之后可以直接搜索。</p></section>
+  <section class="section"><div class="section-head"><h2>待办事项</h2><span>来自截图的内容</span></div>
+    <article class="item from-shot"><div class="check"></div><div class="item-main"><div class="item-title">查看 LastKV 开源项目</div><div class="item-meta"><span class="shot">▣ 截图</span><span>刚刚识别</span></div></div><div class="dots">···</div></article>
+    <article class="item from-shot"><div class="check"></div><div class="item-main"><div class="item-title">整理 Qwen4 实测数据</div><div class="item-meta"><span class="shot">▣ 截图</span><span>刚刚识别</span></div></div><div class="dots">···</div></article>
+    <article class="item"><div class="check"></div><div class="item-main"><div class="item-title">联系蔡泽凡确认项目资料</div><div class="item-meta"><span class="tag">待处理</span><span>手动添加</span></div></div><div class="dots">···</div></article>
+  </section>
+  <section class="section"><div class="section-head"><h2>最近收藏</h2><span>查看全部收藏 ›</span></div></section>
+  <section class="save-preview"><div class="preview-row"><div class="thumb">▧</div><div class="preview-copy"><strong>LastKV 开源资讯帖</strong><p>项目 · Qwen4 · KV Cache</p></div><div class="saved">已收藏</div></div></section>
+  <div class="composer"><div class="input"><div class="mic">◉</div><div class="placeholder">告诉 banban 你想从截图中找什么</div><div class="camera">⌁</div><div class="send">↑</div></div></div>
+</main></body></html>
