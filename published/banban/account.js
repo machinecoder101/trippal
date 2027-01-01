@@ -52,7 +52,7 @@ if(first&&invitation)joinPrompt()
 else render()
 }
 function entryPoint(){
-if(guest)return button('<span class="authFace">'+icon('user',20)+'</span><span><b>'+t('游客','Guest')+'</b><small>'+t('手机号登录','Sign in by phone')+'</small></span>'+icon('next',18),'contact()','accountEntry')
+if(guest)return '<div class="accountEntry guestMode"><span class="authFace">'+icon('user',20)+'</span><span><b>'+t('游客模式','Guest mode')+'</b><small>'+t('无需登录，直接体验首页','Explore the home screen without signing in')+'</small></span></div>'
 let u=userInfo
 return button('<span class="authFace">'+(['','🌿','⛵','🌙','☀️'][u.avatarIndex]||avatar())+'</span><span><b>'+esc(u.nickname)+'</b><small>'+esc(u.maskedPhone)+'</small></span>'+icon('next',18),'hub()','accountEntry')
 }
@@ -226,10 +226,8 @@ en=localPreview?false:(invitation?invitation[3]==='1':!navigator.language.toLowe
 document.documentElement.lang=en?'en':'zh-CN'
 region=en?'US':'CN'
 if(valid(api?.session))return complete(api.session)
-// Local previews stay usable without registration. Production domains keep the normal auth flow.
-if(localPreview)return skip()
-if(location.hash==='#guest')return skip()
-contact()
+// 首页设计默认直接开放，登录仅作为后续账号能力，不阻挡体验。
+return skip()
 }
 }
 })()
