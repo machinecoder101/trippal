@@ -364,11 +364,13 @@ header{padding:10px 8px}
 .templateNote{padding:12px 14px;background:#f4f7fc;border-radius:14px;color:#64738b;font-size:12px;line-height:1.55;margin-top:8px}
 @media(max-width:520px){.templateBody{width:calc(100% - 22px);padding-top:10px}.templateHero{padding:15px}.templateHero h2{font-size:18px}.templateGrid{grid-template-columns:1fr;gap:9px}.templateCard{min-height:152px}.templateCard.featured{grid-column:auto;min-height:154px;grid-template-columns:38px 1fr}.templateCard.featured .templateAction{grid-column:2;margin-top:8px}.templateTabs{margin-bottom:14px}.templateSection{margin-bottom:18px}}
 
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&display=swap');
 /* Impeccable companion system */
-:root{--ink:#18232d;--muted:#687680;--paper:#fffdf9;--canvas:#f7f6f2;--line:#e7e5df;--accent:#e36b5d;--accent-soft:#fff0eb;--blue-soft:#eaf2ff}
+:root{--ink:#18232d;--muted:#687680;--paper:#fffdf9;--canvas:#f7f6f2;--line:#e7e5df;--accent:#286afa;--peach:#e36b5d;--accent-soft:#eaf2ff;--blue-soft:#eaf2ff}
 body{background:var(--canvas);color:var(--ink)}
+h1,h2,h3,.templatePage header h1{font-family:'DM Sans','PingFang SC','Helvetica Neue',Arial,sans-serif}
 #app{background:var(--canvas);color:var(--ink)}
-#app>header{background:rgba(247,246,242,.92);border-bottom:1px solid rgba(231,229,223,.8);backdrop-filter:blur(14px);padding:14px max(16px,calc((100% - 760px)/2))}
+#app>header{background:var(--canvas);border-bottom:1px solid rgba(231,229,223,.8);padding:14px max(16px,calc((100% - 760px)/2))}
 #app>header .bare{border:1px solid var(--line);background:var(--paper);border-radius:13px;box-shadow:0 2px 9px rgba(37,43,40,.05)}
 #app>header .homeCardLink{display:flex;align-items:center;gap:7px;color:#53616b;font-size:13px;font-weight:650;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
 #app>header .homeCardLink:hover{background:#fff}
@@ -380,18 +382,18 @@ body{background:var(--canvas);color:var(--ink)}
 .welcome p{color:#6a767c}
 .suggestions{gap:10px}
 .suggest{border:1px solid var(--line)!important;background:var(--paper);box-shadow:0 5px 18px rgba(47,55,51,.06);border-radius:13px 22px 22px 22px;padding:13px 17px 13px 13px}
-.suggest svg:first-child{color:var(--accent)}
+.suggest svg:first-child{color:var(--peach)}
 .suggest:hover{border-color:#efc7bd!important;background:#fff}
 .shuffle{color:#8b6b64}
 .tools .chip{border-color:var(--line);background:var(--paper);box-shadow:0 2px 8px rgba(47,55,51,.04)}
-.tools .chip svg{color:var(--accent)}
+.tools .chip svg{color:#286afa}
 .tools .enabled{background:var(--accent-soft);color:#b74d40;border-color:#f5d2c9}
 .composer{border:1px solid var(--line);box-shadow:0 10px 25px rgba(42,48,43,.08),0 1px 3px rgba(42,48,43,.05)}
 .composer:focus-within{border-color:#e9a69b;box-shadow:0 10px 28px rgba(227,107,93,.13)}
-.composer .send{background:var(--accent)}
-.composer .send:hover{background:#c9574b}
+.composer .send{background:#286afa}
+.composer .send:hover{background:#1b55df}
 .templatePage{background:var(--canvas);color:var(--ink)}
-.templatePage header{background:rgba(247,246,242,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.templatePage header{background:var(--canvas);border-bottom:1px solid var(--line)}
 .templatePage .backBtn,.templatePage .templateProfile{border:1px solid var(--line);background:var(--paper);color:#5c6a72;box-shadow:0 2px 8px rgba(37,43,40,.05)}
 .templatePage .backBtn:hover,.templatePage .templateProfile:hover{background:#fff}
 .templateHero{background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 30px rgba(47,55,51,.06);border-radius:20px}
@@ -414,11 +416,12 @@ body{background:var(--canvas);color:var(--ink)}
 .templateCard[data-category=health] .templateIcon{background:#ffe9ef;color:#c45172}
 .templateCard[data-category=work] .templateIcon{background:#e8f4f4;color:#368383}
 .templateCard.featured{background:#fff7f3;border-color:#f1d7cf}
-.templateCard.featured .templateAction button{background:var(--accent)}
-.templateCard.featured .templateAction button:hover{background:#c9574b}
-.templateCard .templateAction{color:#b95347}
-.templateCard .templateAction button{color:#b95347}
+.templateCard.featured .templateAction button{background:#286afa}
+.templateCard.featured .templateAction button:hover{background:#1b55df}
+.templateCard .templateAction{color:#286afa}
+.templateCard .templateAction button{color:#286afa}
 .templateNote{background:#f0efeb;border:1px solid #e4e1db;color:#717b7d}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e7a095;outline-offset:3px}
 </style><link rel="stylesheet" href="daily.css?v=shot-chat-20261225"><script src="meetings.js"></script><script src="daily.js?v=shot-chat-20261225"></script><script src="chat-help.js"></script><script src="conversations.js"></script><script src="email.js"></script><script src="sms.js"></script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <image id="bird" width="110" height="110" href="fluffy.png"/>
 </defs></svg>
@@ -1294,7 +1297,7 @@ function composer(){
 const room=currentRoom()
 const call=act(icon('phone',17,'#3475ff')+(room?t('打电话','Call'):t('帮我打电话','Call')),'phone()','chip')
 const receive=act(icon('phone',17,'#5e6fd0')+t('帮我接电话','Answer calls'),'receiveCall()','chip')
-const tools=room?receive+call+shotBtn():shotBtn()+smsShortcut()+emailShortcut()+receive+call
+const tools=room?receive+call+shotBtn():shotBtn()+emailShortcut()
 return `<div class="dock"><div class="tools">${shortcut()}${tools}</div><div class="preview" id="preview">${photo?'<img src="'+photo+'" alt="Photo">'+act(icon('close',17),'removePhoto()',''):''}</div><form class="composer" onsubmit="event.preventDefault();submitText()">
 <input hidden id="capture" type="file" accept="image/*" capture="environment" onchange="selectPhoto(this.files[0]);this.value=''">
 <button type="button" id="toggle" onclick="switchMode(!keyboard)"></button>
@@ -1318,7 +1321,7 @@ let board=document.querySelector('.board')
 board.onscroll=()=>{if(board.scrollHeight-board.clientHeight-board.scrollTop<40)$('jumpChat').hidden=true}
 }
 return}
-$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><span class="cardIcon" aria-hidden="true">▦</span>${t('我的 banban','My banban')}</a></header>`+
+$('app').innerHTML=`<header>${btn('menu','menu()',t('打开菜单','Open menu'))}<a class="homeCardLink" href="card.html" aria-label="${t('我的 banban','My banban')}"><span class="cardIcon" aria-hidden="true">${icon('user',16)}</span>${t('我的 banban','My banban')}</a></header>`+
 (focusTask.reply?present():welcome())+composer()
 setupBar()
 }
